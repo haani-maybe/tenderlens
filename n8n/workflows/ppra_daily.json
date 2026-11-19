@@ -1,0 +1,352 @@
+{
+  "name": "TenderLens — PPRA daily ingestion",
+  "nodes": [
+    {
+      "id": "schedule",
+      "name": "Every day 06:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 6 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "listing-pages",
+      "name": "Listing pages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [1, 2, 3].map((page) => ({ json: { page } }));"
+      }
+    },
+    {
+      "id": "fetch-listing",
+      "name": "Fetch listing",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "=https://epms.ppra.gov.pk/public/tenders/active-tenders?page={{ $json.page }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "TenderLens/0.1 (daily notice check)"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 3000
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "parse-listing",
+      "name": "Parse listing",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Parsers for epms.ppra.gov.pk pages. Used verbatim inside the n8n Code nodes (see build_workflow.js).\nconst BASE = \"https://epms.ppra.gov.pk\";\n\nfunction text(s) {\n  return (s || \"\").replace(/<[^>]+>/g, \" \").replace(/&amp;/g, \"&\").replace(/\\s+/g, \" \").trim();\n}\n\n// Active-tenders listing -> [{source_id, title, agency, category, sector, closing, detail_url}]\nfunction parseListing(html) {\n  const out = [];\n  for (const row of html.split(/(?=<tr class=\"cb-rt-main\")/).slice(1)) {\n    const id = (row.match(/tender-details\\/([A-Z0-9]+)/) || [])[1];\n    if (!id) continue;\n    const title = text((row.match(/data-label=\"Tender Details\">\\s*<span>\\s*<strong>([\\s\\S]*?)<\\/strong>/) || [])[1]);\n    const day = text((row.match(/data-label=\"Closing\">\\s*<strong[^>]*>([\\s\\S]*?)<\\/strong>/) || [])[1]);\n    const time = text((row.match(/data-label=\"Closing\">[\\s\\S]*?<small[^>]*>([\\s\\S]*?)<\\/small>/) || [])[1]);\n    const agency = text((row.match(/Organization<\\/span>\\s*<span[^>]*>\\s*<strong>([\\s\\S]*?)<\\/strong>/) || [])[1]);\n    const category = text((row.match(/Procurement Category<\\/span>\\s*<span[^>]*>\\s*<span[^>]*>([\\s\\S]*?)<\\/span>/) || [])[1]);\n    const sector = text((row.match(/>Sector<\\/span>\\s*<span[^>]*>\\s*<span[^>]*>([\\s\\S]*?)<\\/span>/) || [])[1]);\n    out.push({ source_id: id, title, agency, category, sector, closing: `${day} ${time}`.trim(),\n               detail_url: `${BASE}/public/tenders/tender-details/${id}` });\n  }\n  return out;\n}\n\n// Tender detail page -> pdf_url of the bidding document (or null if none attached)\nfunction parseDetail(html) {\n  for (const m of html.matchAll(/<a\\s[^>]*href=\"(\\/pdf\\?file=[^\"]+)\"[^>]*>([\\s\\S]*?)<\\/a>/g)) {\n    if (/tender document/i.test(text(m[2]))) return BASE + m[1];\n  }\n  return null;\n}\n\n\nconst seen = new Set();\nconst out = [];\nfor (const item of $input.all()) {\n  for (const t of parseListing(item.json.data || \"\")) {\n    if (!seen.has(t.source_id)) { seen.add(t.source_id); out.push({ json: t }); }\n  }\n}\nreturn out;"
+      }
+    },
+    {
+      "id": "fetch-detail",
+      "name": "Fetch detail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json.detail_url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "TenderLens/0.1 (daily notice check)"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 3000
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "parse-detail",
+      "name": "Parse detail",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Parsers for epms.ppra.gov.pk pages. Used verbatim inside the n8n Code nodes (see build_workflow.js).\nconst BASE = \"https://epms.ppra.gov.pk\";\n\nfunction text(s) {\n  return (s || \"\").replace(/<[^>]+>/g, \" \").replace(/&amp;/g, \"&\").replace(/\\s+/g, \" \").trim();\n}\n\n// Active-tenders listing -> [{source_id, title, agency, category, sector, closing, detail_url}]\nfunction parseListing(html) {\n  const out = [];\n  for (const row of html.split(/(?=<tr class=\"cb-rt-main\")/).slice(1)) {\n    const id = (row.match(/tender-details\\/([A-Z0-9]+)/) || [])[1];\n    if (!id) continue;\n    const title = text((row.match(/data-label=\"Tender Details\">\\s*<span>\\s*<strong>([\\s\\S]*?)<\\/strong>/) || [])[1]);\n    const day = text((row.match(/data-label=\"Closing\">\\s*<strong[^>]*>([\\s\\S]*?)<\\/strong>/) || [])[1]);\n    const time = text((row.match(/data-label=\"Closing\">[\\s\\S]*?<small[^>]*>([\\s\\S]*?)<\\/small>/) || [])[1]);\n    const agency = text((row.match(/Organization<\\/span>\\s*<span[^>]*>\\s*<strong>([\\s\\S]*?)<\\/strong>/) || [])[1]);\n    const category = text((row.match(/Procurement Category<\\/span>\\s*<span[^>]*>\\s*<span[^>]*>([\\s\\S]*?)<\\/span>/) || [])[1]);\n    const sector = text((row.match(/>Sector<\\/span>\\s*<span[^>]*>\\s*<span[^>]*>([\\s\\S]*?)<\\/span>/) || [])[1]);\n    out.push({ source_id: id, title, agency, category, sector, closing: `${day} ${time}`.trim(),\n               detail_url: `${BASE}/public/tenders/tender-details/${id}` });\n  }\n  return out;\n}\n\n// Tender detail page -> pdf_url of the bidding document (or null if none attached)\nfunction parseDetail(html) {\n  for (const m of html.matchAll(/<a\\s[^>]*href=\"(\\/pdf\\?file=[^\"]+)\"[^>]*>([\\s\\S]*?)<\\/a>/g)) {\n    if (/tender document/i.test(text(m[2]))) return BASE + m[1];\n  }\n  return null;\n}\n\n\nconst listing = $(\"Parse listing\").all();\nconst out = [];\n$input.all().forEach((item, i) => {\n  const pdf_url = item.json.data ? parseDetail(item.json.data) : null;\n  if (pdf_url) out.push({ json: { ...listing[i].json, pdf_url } });\n});\nreturn out;"
+      }
+    },
+    {
+      "id": "send-to-tenderlens",
+      "name": "Send to TenderLens",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.BACKEND_URL }}/ingest/tenders",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Ingest-Token",
+              "value": "={{ $env.INGEST_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ source: \"ppra\", ...$json }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 10000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "summarise",
+      "name": "Summarise",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst results = $input.all().map((i) => i.json);\nconst listed = $(\"Parse listing\").all().length;\nconst withPdf = $(\"Parse detail\").all().length;\nconst failed = results.filter((r) => r.error).length;\nconst duplicates = results.filter((r) => r.duplicate === true).length;\nconst added = results.filter((r) => r.duplicate === false).length;\nconst problems = [];\nif (listed === 0) problems.push(\"No tenders parsed from the PPRA listing (site layout may have changed or site is down).\");\nif (failed > 0) problems.push(failed + \" tender(s) failed to ingest; they will be retried tomorrow.\");\nreturn [{ json: { listed, withPdf, noDocument: listed - withPdf, added, duplicates, failed, problems, alert: problems.length > 0 } }];"
+      }
+    },
+    {
+      "id": "if",
+      "name": "Problems?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.alert }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "email",
+      "name": "Email alert",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1980,
+        -80
+      ],
+      "parameters": {
+        "fromEmail": "={{ $env.ALERT_EMAIL_FROM }}",
+        "toEmail": "={{ $env.ALERT_EMAIL_TO }}",
+        "subject": "TenderLens ingestion needs attention",
+        "emailFormat": "text",
+        "text": "={{ $json.problems.join(\"\n\") + \"\n\nlisted=\" + $json.listed + \" added=\" + $json.added + \" duplicates=\" + $json.duplicates + \" failed=\" + $json.failed }}",
+        "options": {}
+      },
+      "credentials": {},
+      "notes": "Attach an SMTP credential (e.g. Gmail app password) in n8n before enabling."
+    }
+  ],
+  "connections": {
+    "Every day 06:00": {
+      "main": [
+        [
+          {
+            "node": "Listing pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listing pages": {
+      "main": [
+        [
+          {
+            "node": "Fetch listing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch listing": {
+      "main": [
+        [
+          {
+            "node": "Parse listing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse listing": {
+      "main": [
+        [
+          {
+            "node": "Fetch detail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch detail": {
+      "main": [
+        [
+          {
+            "node": "Parse detail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse detail": {
+      "main": [
+        [
+          {
+            "node": "Send to TenderLens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to TenderLens": {
+      "main": [
+        [
+          {
+            "node": "Summarise",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarise": {
+      "main": [
+        [
+          {
+            "node": "Problems?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Problems?": {
+      "main": [
+        [
+          {
+            "node": "Email alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Karachi"
+  },
+  "active": false
+}

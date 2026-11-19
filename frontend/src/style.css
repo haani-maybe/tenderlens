@@ -1,0 +1,24 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #1c2430; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px; }
+h1 { margin: 0 0 4px; }
+.card { background: #fff; border: 1px solid #dfe3e8; border-radius: 8px; padding: 16px; margin: 16px 0; }
+label { display: block; margin: 8px 0 2px; font-size: 14px; }
+input[type=text], input[type=number], textarea { width: 100%; box-sizing: border-box; padding: 6px; }
+button { padding: 8px 14px; cursor: pointer; }
+.verdict { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+.met { background: #d6f5dd; color: #11652a; }
+.not_met { background: #fbd9d9; color: #8f1d1d; }
+.needs_review { background: #fdf0c8; color: #7a5a00; }
+.quote { color: #5b6573; font-size: 13px; border-left: 3px solid #c9d0d8; padding-left: 8px; margin: 6px 0; }
+.muted { color: #5b6573; font-size: 13px; }
+.relevant { background: #d6f5dd; color: #11652a; }
+.borderline { background: #fdf0c8; color: #7a5a00; }
+.err { color: #8f1d1d; margin-top: 8px; }
+.tabs { display: flex; gap: 8px; margin: 16px 0; }
+.tabs button { background: #fff; border: 1px solid #dfe3e8; border-radius: 6px; }
+.tabs button.active { background: #1c2430; color: #fff; }
+.row { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+label.inline { display: inline; margin: 0; }
+.chips { margin-top: 6px; }
+.chip { display: inline-block; background: #eef1f4; border-radius: 10px; padding: 1px 8px; margin: 2px 4px 2px 0; font-size: 12px; }
+select { width: 100%; padding: 6px; }

@@ -1,0 +1,139 @@
+"""Single entry point for model calls. Swap implementations via settings."""
+import json
+import re
+
+import httpx
+
+from ..config import settings
+from ..services.embeddings import normalize
+from .prompts import EXTRACT_V1, QA_V1
+
+
+class AIGateway:
+    def extract_requirements(self, pages: list[str]) -> dict:
+        raise NotImplementedError
+
+    def answer_question(self, question: str, passages: list[dict]) -> dict:
+        raise NotImplementedError
+
+    def embed(self, texts: list[str], kind: str = "document") -> list[list[float]]:
+        """kind: "document" (tenders) or "query" (firm profile). Returns unit-length vectors."""
+        raise NotImplementedError
+
+
+def _passages(passages: list[dict]) -> str:
+    return "\n".join(f"[PAGE {p['page']}]\n{p['text']}\n" for p in passages)
+
+
+def _document(pages: list[str]) -> str:
+    return "\n".join(f"[PAGE {i + 1}]\n{t}" for i, t in enumerate(pages))
+
+
+class GeminiGateway(AIGateway):
+    URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+    def _call(self, model: str, prompt: str) -> dict:
+        r = httpx.post(
+            self.URL.format(model=model),
+            headers={"x-goog-api-key": settings.gemini_api_key},
+            json={
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"responseMimeType": "application/json", "temperature": 0},
+            },
+            timeout=120,
+        )
+        r.raise_for_status()
+        return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+
+    def extract_requirements(self, pages: list[str]) -> dict:
+        prompt = EXTRACT_V1.replace("{document}", _document(pages))
+        try:
+            return self._call(settings.gemini_extract_model, prompt)
+        except (ValueError, KeyError, httpx.HTTPError):
+            # fallback chain: retry on the larger model
+            return self._call(settings.gemini_reason_model, prompt)
+
+
+    def answer_question(self, question: str, passages: list[dict]) -> dict:
+        prompt = QA_V1.replace("{question}", question).replace("{passages}", _passages(passages))
+        return self._call(settings.gemini_reason_model, prompt)
+
+
+    def embed(self, texts: list[str], kind: str = "document") -> list[list[float]]:
+        task = "RETRIEVAL_QUERY" if kind == "query" else "RETRIEVAL_DOCUMENT"
+        model = f"models/{settings.embed_model}"
+        r = httpx.post(
+            f"https://generativelanguage.googleapis.com/v1beta/{model}:batchEmbedContents",
+            headers={"x-goog-api-key": settings.gemini_api_key},
+            json={"requests": [{"model": model, "content": {"parts": [{"text": t[:8000]}]}, "taskType": task,
+                                "outputDimensionality": 768} for t in texts]},
+            timeout=60,
+        )
+        r.raise_for_status()
+        return [normalize(e["values"]) for e in r.json()["embeddings"]]
+
+
+_NUM = r"(?:Rs\.?|PKR)\s*([\d,\.]+)\s*(million|billion|crore|lac|lakh)?"
+_MULT = {"million": 10**6, "billion": 10**9, "crore": 10**7, "lac": 10**5, "lakh": 10**5, "": 1}
+_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
+
+
+def _amount(m: re.Match) -> int:
+    n = float(m.group(1).replace(",", "").rstrip("."))
+    return int(n * _MULT[(m.group(2) or "").lower()])
+
+
+class MockGateway(AIGateway):
+    """Offline regex extractor so the app runs without an API key (not production quality)."""
+
+    def extract_requirements(self, pages: list[str]) -> dict:
+        out: dict = {"required_documents": [], "criteria": [], "bid_security_forms": []}
+        for i, text in enumerate(pages, start=1):
+            for line in (ln.strip() for ln in text.splitlines()):
+                low = line.lower()
+                m = re.search(_NUM, line, re.I)
+                d = re.search(r"(?:closing|deadline|last date)[^\d]*(\d{4}-\d{2}-\d{2})", low)
+                if d:
+                    out["closing_date"] = d.group(1)
+                if "turnover" in low and m:
+                    y = re.search(r"(\d+)\s*(?:financial\s+)?years", low)
+                    out["criteria"].append({"type": "min_turnover", "text": line, "quote": line, "page": i,
+                                            "amount_pkr": _amount(m), "years": int(y.group(1)) if y else 1})
+                elif "similar" in low and ("contract" in low or "assignment" in low):
+                    c = re.search(r"\b(\d+|one|two|three|four|five)\b", low)
+                    cnt = None
+                    if c:
+                        cnt = int(c.group(1)) if c.group(1).isdigit() else _WORDS[c.group(1)]
+                    out["criteria"].append({"type": "similar_contracts", "text": line, "quote": line, "page": i,
+                                            "count": cnt, "amount_pkr": _amount(m) if m else None})
+                elif "years" in low and "experience" in low:
+                    y = re.search(r"(\d+)\s*years", low)
+                    out["criteria"].append({"type": "min_experience_years", "text": line, "quote": line,
+                                            "page": i, "years": int(y.group(1)) if y else None})
+                elif "epads" in low and "regist" in low:
+                    out["criteria"].append({"type": "epads_registration", "text": line, "quote": line, "page": i})
+                elif "active taxpayer" in low:
+                    out["criteria"].append({"type": "atl_status", "text": line, "quote": line, "page": i})
+                elif "bid security" in low and m:
+                    out["bid_security_amount_pkr"] = _amount(m)
+                    out["bid_security_forms"] = [f for f in ("pay order", "bank guarantee", "demand draft",
+                                                             "call deposit") if f in low]
+                elif low.startswith(("- ", "* ")) and ("certificate" in low or "affidavit" in low):
+                    out["required_documents"].append({"text": line.lstrip("-* "), "quote": line, "page": i})
+        out["title"] = next((ln.strip() for ln in pages[0].splitlines() if ln.strip()), "") if pages else ""
+        return out
+
+
+    def answer_question(self, question: str, passages: list[dict]) -> dict:
+        """Extractive: return the best-matching line of the top passage."""
+        if not passages:
+            return {"answer": "Not stated in the document.", "citations": []}
+        q = set(re.findall(r"[a-z0-9]+", question.lower()))
+        top = passages[0]
+        lines = [ln.strip() for ln in top["text"].splitlines() if ln.strip()]
+        best = max(lines, key=lambda ln: len(q & set(re.findall(r"[a-z0-9]+", ln.lower()))))
+        return {"answer": best, "citations": [{"page": top["page"], "quote": best}]}
+
+
+def get_gateway() -> AIGateway:
+    return GeminiGateway() if settings.gemini_api_key else MockGateway()

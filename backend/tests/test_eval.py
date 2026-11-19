@@ -1,0 +1,131 @@
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from types import SimpleNamespace
+
+import pytest
+
+from eval.cli import build_pairs, evaluate_extraction, evaluate_relevance, evaluate_retrieval, parse_label
+from eval.metrics import kappa, mrr, pick_threshold, prf, recall_at_k, sweep_threshold
+
+
+def test_prf_and_macro_f1():
+    m = prf([1, 1, 1, 0, 0, 0], [1, 1, 0, 1, 0, 0])
+    assert (m["tp"], m["fp"], m["fn"], m["tn"]) == (2, 1, 1, 2)
+    assert m["precision"] == pytest.approx(2 / 3) and m["recall"] == pytest.approx(2 / 3)
+    assert m["macro_f1"] == pytest.approx(2 / 3)
+    assert prf([0, 0], [0, 0])["f1"] == 0.0  # no division by zero
+
+
+def test_kappa():
+    assert kappa([1, 0, 1, 0], [1, 0, 1, 0]) == 1.0
+    assert kappa([1, 1, 0, 0], [1, 0, 1, 0]) == pytest.approx(0.0)
+    assert kappa([1, 1, 1], [1, 1, 1]) == 1.0
+    with pytest.raises(ValueError):
+        kappa([1], [1, 0])
+
+
+def test_ranking_metrics():
+    ranks = [1, 3, None, 7]
+    assert recall_at_k(ranks, 5) == 0.5
+    assert mrr(ranks) == pytest.approx((1 + 1 / 3 + 1 / 7) / 4)
+
+
+def test_sweep_and_pick_threshold():
+    y = [1, 1, 1, 0, 0]
+    rule_pos = [True, False, False, False, False]
+    sims = [None, 0.8, 0.6, 0.5, 0.2]
+    rows = sweep_threshold(y, rule_pos, sims, [0.9, 0.7, 0.55, 0.4])
+    by_t = {r["threshold"]: r for r in rows}
+    assert by_t[0.9]["recall"] == pytest.approx(1 / 3)
+    assert by_t[0.55]["recall"] == 1.0 and by_t[0.55]["fp"] == 0
+    assert by_t[0.4]["fp"] == 1
+    best = pick_threshold(rows, 0.9)
+    assert best["threshold"] == 0.55  # best macro-F1 among those with recall >= 0.9
+    assert pick_threshold(rows[:1], 0.9) is None
+
+
+def test_parse_label():
+    assert [parse_label(x) for x in ["1", "Y", "yes", "0", "No", "", "maybe"]] == [1, 1, 1, 0, 0, None, None]
+
+
+def test_build_pairs_mixes_top_and_random_and_is_deterministic():
+    firm = SimpleNamespace(id=1, name="F", sectors=["it"])
+    tenders = [SimpleNamespace(id=i, source_id=f"S{i}", title="", agency="", sector="", pages=["x"]) for i in range(40)]
+    score = lambda t, f: {"score": 100 - t.id}  # noqa: E731
+    a = build_pairs([firm], tenders, score, per_firm=10, seed=1)
+    assert len(a) == 10 and len({r["tender_id"] for r in a}) == 10
+    assert {0, 1, 2, 3, 4} <= {r["tender_id"] for r in a}  # all of the top half are included
+    assert a == build_pairs([firm], tenders, score, per_firm=10, seed=1)
+    assert all(r["label"] == "" for r in a)
+
+
+def test_evaluate_relevance_shows_embedding_gain():
+    rows = [{"y": 1, "rule_level": "relevant", "sim": 0.9}, {"y": 1, "rule_level": "not_relevant", "sim": 0.75},
+            {"y": 0, "rule_level": "not_relevant", "sim": 0.3}, {"y": 0, "rule_level": "borderline", "sim": 0.35}]
+    rep = evaluate_relevance(rows)
+    assert rep["variants"]["rules (relevant only)"]["recall"] == 0.5
+    assert rep["recommended"]["recall"] == 1.0
+    assert evaluate_relevance([{"y": 1, "rule_level": "relevant", "sim": None}]).get("sweep") is None
+
+
+def test_evaluate_extraction():
+    gold = {"bid_security_amount_pkr": 500000, "closing_date": "2026-12-15", "bid_security_forms": ["pay order"],
+            "criteria": [{"type": "min_turnover", "amount_pkr": 50000000, "years": 3},
+                         {"type": "epads_registration"}]}
+    pred = {"bid_security_amount_pkr": 500000, "closing_date": "2026-12-16", "bid_security_forms": ["Pay Order"],
+            "criteria": [{"type": "min_turnover", "amount_pkr": 50000000, "years": 3, "verified": True},
+                         {"type": "atl_status", "verified": False}], "required_documents": []}
+    rep = evaluate_extraction([(pred, gold)])
+    assert rep["fields"]["bid_security_amount_pkr"]["accuracy"] == 1.0
+    assert rep["fields"]["closing_date"]["accuracy"] == 0.0
+    assert rep["fields"]["bid_security_forms"]["accuracy"] == 1.0  # case-insensitive
+    assert rep["criteria"]["tp"] == 1 and rep["criteria"]["fp"] == 1 and rep["criteria"]["fn"] == 1
+    assert rep["citation_verified_rate"] == 0.5
+
+
+def test_evaluate_retrieval():
+    pages = ["intro text", "bid security pay order", "evaluation criteria turnover"]
+
+    def search(q, pages_text, k):
+        return [{"page": 2}, {"page": 1}] if "security" in q else [{"page": 1}]
+
+    rep = evaluate_retrieval([
+        {"question": "bid security?", "gold_pages": [2], "pages_text": pages},
+        {"question": "turnover?", "gold_pages": [3], "pages_text": pages}], search)
+    assert rep["recall@1"] == 0.5 and rep["recall@5"] == 0.5 and rep["mrr"] == 0.5
+    assert rep["misses"] == ["turnover?"]
+
+
+def test_cli_end_to_end_on_scratch_db():
+    """seed firms -> export pairs -> label -> eval, in a subprocess with its own database."""
+    tmp = tempfile.mkdtemp()
+    env = {**os.environ, "DATABASE_URL": f"sqlite:///{tmp}/e.db", "UPLOAD_DIR": f"{tmp}/up"}
+    run = lambda *args: subprocess.run([sys.executable, "-m", "eval.cli", *args], env=env, cwd=os.getcwd(),  # noqa: E731
+                                       capture_output=True, text=True)
+    assert run("export-pairs", "--out", f"{tmp}/p.csv").returncode != 0  # empty DB gives a clear error
+    seed = run("seed-firms")
+    assert seed.returncode == 0 and "Margalla IT Solutions" in seed.stdout
+    assert run("seed-firms").returncode == 0  # idempotent
+    setup = (
+        "from app.db import SessionLocal; from app.models import Tender; db=SessionLocal();"
+        "db.add_all([Tender(filename='a',pdf_path='a',title='Supply of Laptops',sector='IT',pages=['laptops 50']),"
+        "Tender(filename='b',pdf_path='b',title='Road Repair',sector='Works',pages=['asphalt road'])]);db.commit()")
+    assert subprocess.run([sys.executable, "-c", setup], env=env, capture_output=True).returncode == 0
+    out = run("export-pairs", "--out", f"{tmp}/p.csv", "--per-firm", "2")
+    assert out.returncode == 0, out.stderr
+    import csv
+    rows = list(csv.DictReader(open(f"{tmp}/p.csv", encoding="utf-8-sig")))
+    assert len(rows) == 20  # 10 firms x 2 tenders
+    for r in rows:
+        r["label"] = "1" if (r["firm"] == "Margalla IT Solutions" and "Laptops" in r["title"]) else "0"
+    with open(f"{tmp}/l.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    ev = run("eval-relevance", "--labels", f"{tmp}/l.csv")
+    assert ev.returncode == 0, ev.stderr
+    assert "20 labelled rows" in ev.stdout and "WARNING" in ev.stdout and "R=1.00" in ev.stdout
+    assert run("kappa", f"{tmp}/l.csv", f"{tmp}/l.csv").stdout.strip().endswith("kappa 1.00")
