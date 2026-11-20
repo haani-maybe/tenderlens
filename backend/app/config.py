@@ -10,6 +10,9 @@ class Settings(BaseSettings):
     # Cosine thresholds are uncalibrated starting points; tune them on labelled firm-tender pairs.
     sim_relevant: float = 0.70
     sim_borderline: float = 0.55
+    # Local relevance model served by Ollama (from Docker on Windows use http://host.docker.internal:11434).
+    ollama_url: str = "http://localhost:11434"
+    ollama_model: str = "tenderlens-relevance"
     gemini_api_key: str = ""
     gemini_extract_model: str = "gemini-3.1-flash-lite"
     gemini_reason_model: str = "gemini-3.5-flash"

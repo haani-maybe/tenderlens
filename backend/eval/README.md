@@ -53,3 +53,21 @@ Criteria are matched on (type, amount_pkr, years, count). Also reports how many 
 
 `python -m eval.cli eval-retrieval --qa qa_pairs.json` reports Recall@1, Recall@5, MRR and lists missed questions
 for error analysis. It currently measures the keyword (BM25) retriever; rerun after adding embeddings to compare.
+
+## 4. Relevance fine-tune (T3 options c, d, e)
+
+All of these use one prompt (`RELEVANCE_V1`, built by `app/services/relevance_llm.py`), so models are comparable.
+
+```
+python -m eval.cli export-train-pairs --test-labels pairs.csv --out train_pairs.jsonl   # tenders in pairs.csv are excluded; split by tender
+python -m eval.cli silver-label --in train_pairs.jsonl --out train_labeled.jsonl         # needs GEMINI_API_KEY; resumable; --limit N to try
+python -m eval.cli silver-check --in train_labeled.jsonl --out silver_check.csv          # label 300 by hand in human_label
+python -m eval.cli silver-accuracy --check silver_check.csv
+python -m eval.cli build-sft --in train_labeled.jsonl --test-labels pairs.csv --out-dir sft   # train.jsonl / val.jsonl; refuses on test overlap
+python -m eval.cli eval-classifier --labels pairs.csv --backend gemini                   # option c (flash-lite)
+python -m eval.cli eval-classifier --labels pairs.csv --backend ollama --model qwen2.5:3b # option d; later the fine-tune's name for e
+```
+
+Ollama: set `OLLAMA_URL` (from Docker on Windows: `http://host.docker.internal:11434`). Unusable model answers count as
+"not relevant" in `eval-classifier`, the worst case for recall. 100 tenders x 10 firms is far below the ~2,000 pairs
+planned, and the test set uses 56 tenders, so ingest several hundred more tenders first.

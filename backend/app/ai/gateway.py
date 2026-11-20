@@ -21,6 +21,11 @@ class AIGateway:
         raise NotImplementedError
 
 
+    def classify_relevance(self, prompt: str, model: str | None = None) -> dict:
+        """Returns the model's JSON answer, e.g. {"relevant": true}. Parse with parse_relevance()."""
+        raise NotImplementedError
+
+
 def _passages(passages: list[dict]) -> str:
     return "\n".join(f"[PAGE {p['page']}]\n{p['text']}\n" for p in passages)
 
@@ -59,8 +64,11 @@ class GeminiGateway(AIGateway):
         return self._call(settings.gemini_reason_model, prompt)
 
 
+    def classify_relevance(self, prompt: str, model: str | None = None) -> dict:
+        return self._call(model or settings.gemini_extract_model, prompt)
+
     def embed(self, texts: list[str], kind: str = "document") -> list[list[float]]:
-        task = "RETRIEVAL_QUERY" if kind == "query" else "RETRIEVAL_DOCUMENT"
+        task ="RETRIEVAL_QUERY" if kind == "query" else "RETRIEVAL_DOCUMENT"
         model = f"models/{settings.embed_model}"
         r = httpx.post(
             f"https://generativelanguage.googleapis.com/v1beta/{model}:batchEmbedContents",
@@ -133,6 +141,31 @@ class MockGateway(AIGateway):
         lines = [ln.strip() for ln in top["text"].splitlines() if ln.strip()]
         best = max(lines, key=lambda ln: len(q & set(re.findall(r"[a-z0-9]+", ln.lower()))))
         return {"answer": best, "citations": [{"page": top["page"], "quote": best}]}
+
+
+class OllamaGateway(AIGateway):
+    """Local small model (the Qwen few-shot baseline or the QLoRA fine-tune). Only does relevance."""
+
+    def classify_relevance(self, prompt: str, model: str | None = None) -> dict:
+        r = httpx.post(
+            f"{settings.ollama_url.rstrip('/')}/api/chat",
+            json={"model": model or settings.ollama_model, "stream": False, "format": "json",
+                  "messages": [{"role": "user", "content": prompt}], "options": {"temperature": 0}},
+            timeout=120,
+        )
+        r.raise_for_status()
+        return json.loads(r.json()["message"]["content"])
+
+
+def get_relevance_backend(name: str) -> AIGateway:
+    """name: "gemini" or "ollama". Fails loudly instead of falling back to the mock."""
+    if name == "ollama":
+        return OllamaGateway()
+    if name == "gemini":
+        if not settings.gemini_api_key:
+            raise RuntimeError("GEMINI_API_KEY is empty")
+        return GeminiGateway()
+    raise ValueError(f"Unknown backend {name!r}")
 
 
 def get_gateway() -> AIGateway:

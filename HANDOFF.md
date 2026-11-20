@@ -54,7 +54,8 @@ The proposal now adds a QLoRA fine-tuned Qwen 1.5-3B instruct model (Unsloth/PEF
   label accuracy; 90/10 train/val. Must never overlap the T3 test set (`labelling_pairs.csv`); split by tender.
 - Deploy: train on free Colab/Kaggle, export GGUF, serve with Ollama on the VPS CPU; ship only if it wins T3,
   otherwise relevance uses gemini-3.1-flash-lite.
-- Code gaps this creates: no option (c) LLM classifier in `app/services/relevance.py` (build first, it is the baseline);
+- Built 2026-11-20 (no key needed to build; key needed to run): `RELEVANCE_V1` prompt + `app/services/relevance_llm.py`, `OllamaGateway` + `classify_relevance` in `app/ai/gateway.py`, eval commands `export-train-pairs`, `silver-label`, `silver-check`, `silver-accuracy`, `build-sft`, `eval-classifier` (see `backend/eval/README.md` section 4). Still to do: ingest several hundred more tenders (only 44 non-test tenders = 440 pairs now), run silver-labelling, write the QLoRA training notebook (Colab/Kaggle), GGUF export, then wire the winner into the shortlist.
+- (old gap list, now mostly done:)
   no Ollama gateway in `app/ai/gateway.py`; no export of silver-label training pairs in `backend/eval/`.
 - Everything above needs the Gemini key (silver labels use gemini-3.5-flash, which has never run).
 

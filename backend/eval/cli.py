@@ -281,6 +281,147 @@ def cmd_kappa(a):
     print(f"{len(keys)} pairs labelled twice: agreement {agree:.0%}, Cohen's kappa {k:.2f}")
 
 
+
+
+# ---------- fine-tuning data (T3 option e) ----------
+def build_train_pairs(firms, tenders, test_tender_ids: set, prompt_fn, val_frac: float = 0.1, seed: int = 7) -> list[dict]:
+    """Every firm x tender pair for tenders NOT in the test set. The train/validation split is by tender, so
+    the same tender never appears on both sides (otherwise validation loss would be flattering)."""
+    rng = random.Random(seed)
+    pool = sorted((t for t in tenders if t.id not in test_tender_ids), key=lambda t: t.id)
+    val_ids = {t.id for t in rng.sample(pool, round(len(pool) * val_frac))}
+    return [{"firm_id": f.id, "tender_id": t.id, "split": "val" if t.id in val_ids else "train",
+             "prompt": prompt_fn(f, t), "label": None}
+            for t in pool for f in firms]
+
+
+def to_sft(row: dict) -> dict:
+    """Chat-format training example; the target is exactly what the prompt asks the model to return."""
+    return {"messages": [{"role": "user", "content": row["prompt"]},
+                         {"role": "assistant", "content": json.dumps({"relevant": bool(row["label"])})}]}
+
+
+def read_jsonl(path) -> list[dict]:
+    p = Path(path)
+    return [json.loads(ln) for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip()] if p.exists() else []
+
+
+def write_jsonl(path, rows) -> None:
+    Path(path).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+
+
+def _test_tender_ids(labels_csv: str) -> set:
+    with open(labels_csv, newline="", encoding="utf-8-sig") as f:
+        return {int(r["tender_id"]) for r in csv.DictReader(f)}
+
+
+def cmd_export_train_pairs(a):
+    from app.models import Firm, Tender
+    from app.services.relevance_llm import relevance_prompt
+    db = _db()
+    test_ids = _test_tender_ids(a.test_labels)
+    rows = build_train_pairs(db.query(Firm).order_by(Firm.id).all(), db.query(Tender).all(), test_ids,
+                             relevance_prompt, a.val_frac, a.seed)
+    if not rows:
+        sys.exit("No training pairs: need firms and tenders outside the test set.")
+    write_jsonl(a.out, rows)
+    n_t = len({r["tender_id"] for r in rows})
+    print(f"Wrote {len(rows)} pairs over {n_t} tenders ({len(test_ids)} test tenders excluded) to {a.out}.")
+    if len(rows) < 2000:
+        print("  Note: the proposal plans ~2,000 pairs. Ingest more tenders (node n8n/ingest_batch.js) and re-run.")
+
+
+def cmd_silver_label(a):
+    """Label pairs with a strong model. Resumable: pairs already in --out are kept and skipped."""
+    from app.ai.gateway import get_relevance_backend
+    from app.config import settings
+    from app.services.relevance_llm import parse_relevance
+    gw = get_relevance_backend("gemini")
+    model = a.model or settings.gemini_reason_model
+    done = {(r["firm_id"], r["tender_id"]): r for r in read_jsonl(a.out) if r.get("label") is not None}
+    out, failed = list(done.values()), 0
+    todo = [r for r in read_jsonl(a.inp) if (r["firm_id"], r["tender_id"]) not in done]
+    if a.limit:
+        todo = todo[: a.limit]
+    for i, r in enumerate(todo, 1):
+        try:
+            out.append({**r, "label": parse_relevance(gw.classify_relevance(r["prompt"], model)), "labeller": model})
+        except Exception as e:  # unusable answers are skipped, never guessed
+            failed += 1
+            print(f"  skipped firm {r['firm_id']} tender {r['tender_id']}: {e}", file=sys.stderr)
+        if i % 50 == 0:
+            write_jsonl(a.out, out)
+            print(f"  {i}/{len(todo)}")
+    write_jsonl(a.out, out)
+    print(f"{len(out)} labelled in {a.out} ({failed} failed this run, {len(done)} were already done).")
+
+
+def cmd_silver_check(a):
+    """Random sample of silver labels to verify by hand; fill `human_label`, then run silver-accuracy."""
+    rows = [r for r in read_jsonl(a.inp) if r.get("label") is not None]
+    sample = random.Random(a.seed).sample(rows, min(a.n, len(rows)))
+    with open(a.out, "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.writer(f)
+        w.writerow(["firm_id", "tender_id", "prompt", "silver_label", "human_label"])
+        for r in sample:
+            w.writerow([r["firm_id"], r["tender_id"], r["prompt"], int(r["label"]), ""])
+    print(f"Wrote {len(sample)} pairs to {a.out}. Fill human_label (1/0), then: silver-accuracy --check {a.out}")
+
+
+def cmd_silver_accuracy(a):
+    with open(a.check, newline="", encoding="utf-8-sig") as f:
+        rows = [(int(r["silver_label"]), parse_label(r["human_label"])) for r in csv.DictReader(f)]
+    rows = [(s, h) for s, h in rows if h is not None]
+    if not rows:
+        sys.exit("No human_label values filled in.")
+    m = prf([h for _, h in rows], [s for s, _ in rows])
+    print(f"{len(rows)} checked: silver labels agree with you {sum(s == h for s, h in rows) / len(rows):.0%}; "
+          f"as predictor of your label: {fmt(m)}")
+
+
+def cmd_build_sft(a):
+    """Write train/val chat files for the fine-tune. Refuses if any training tender is in the test set."""
+    rows = [r for r in read_jsonl(a.inp) if r.get("label") is not None]
+    overlap = {r["tender_id"] for r in rows} & _test_tender_ids(a.test_labels)
+    if overlap:
+        sys.exit(f"Refusing: {len(overlap)} training tenders are also in the test set, e.g. {sorted(overlap)[:5]}")
+    out = Path(a.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    for split in ("train", "val"):
+        part = [to_sft(r) for r in rows if r["split"] == split]
+        write_jsonl(out / f"{split}.jsonl", part)
+        pos = sum(json.loads(p["messages"][1]["content"])["relevant"] for p in part)
+        print(f"{split}: {len(part)} examples, {pos} relevant ({pos / max(len(part), 1):.0%})")
+
+
+def cmd_eval_classifier(a):
+    """Score a relevance LLM (gemini flash-lite, Qwen few-shot via ollama, or the fine-tune) on hand labels."""
+    from app.ai.gateway import get_relevance_backend
+    from app.models import Firm, Tender
+    from app.services.relevance_llm import parse_relevance, relevance_prompt
+    gw, db = get_relevance_backend(a.backend), _db()
+    y, pred, failed = [], [], 0
+    with open(a.labels, newline="", encoding="utf-8-sig") as f:
+        for r in csv.DictReader(f):
+            lab = parse_label(r.get("label"))
+            firm, t = db.get(Firm, int(r["firm_id"])), db.get(Tender, int(r["tender_id"]))
+            if lab is None or not firm or not t:
+                continue
+            try:
+                p = parse_relevance(gw.classify_relevance(relevance_prompt(firm, t), a.model))
+            except Exception:
+                failed += 1
+                p = False  # an unusable answer counts as a miss, which is the honest worst case for recall
+            y.append(lab)
+            pred.append(int(p))
+    if not y:
+        sys.exit("No labelled rows found.")
+    m = prf(y, pred)
+    print(f"{a.backend} {a.model or '(default model)'}: {len(y)} pairs, {failed} unusable answers")
+    print("  " + fmt(m))
+    print("  meets recall >= 0.90" if m["recall"] >= 0.9 else "  below the 0.90 recall target")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="eval")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -300,6 +441,37 @@ def main(argv=None):
     s = sub.add_parser("eval-retrieval")
     s.add_argument("--qa", required=True)
     s.set_defaults(fn=cmd_eval_retrieval)
+    s = sub.add_parser("export-train-pairs", help="all firm-tender pairs outside the test set, split by tender")
+    s.add_argument("--test-labels", required=True, help="the hand-labelled test CSV; its tenders are excluded")
+    s.add_argument("--out", default="train_pairs.jsonl")
+    s.add_argument("--val-frac", type=float, default=0.1)
+    s.add_argument("--seed", type=int, default=7)
+    s.set_defaults(fn=cmd_export_train_pairs)
+    s = sub.add_parser("silver-label", help="label training pairs with gemini (needs GEMINI_API_KEY); resumable")
+    s.add_argument("--in", dest="inp", required=True)
+    s.add_argument("--out", required=True)
+    s.add_argument("--model", default="", help="default: GEMINI_REASON_MODEL")
+    s.add_argument("--limit", type=int, default=0)
+    s.set_defaults(fn=cmd_silver_label)
+    s = sub.add_parser("silver-check", help="sample silver labels to verify by hand")
+    s.add_argument("--in", dest="inp", required=True)
+    s.add_argument("--out", default="silver_check.csv")
+    s.add_argument("--n", type=int, default=300)
+    s.add_argument("--seed", type=int, default=7)
+    s.set_defaults(fn=cmd_silver_check)
+    s = sub.add_parser("silver-accuracy")
+    s.add_argument("--check", required=True)
+    s.set_defaults(fn=cmd_silver_accuracy)
+    s = sub.add_parser("build-sft", help="write train.jsonl / val.jsonl chat files for the QLoRA fine-tune")
+    s.add_argument("--in", dest="inp", required=True)
+    s.add_argument("--test-labels", required=True)
+    s.add_argument("--out-dir", default="sft")
+    s.set_defaults(fn=cmd_build_sft)
+    s = sub.add_parser("eval-classifier", help="score an LLM relevance classifier on the hand-labelled CSV")
+    s.add_argument("--labels", required=True)
+    s.add_argument("--backend", choices=["gemini", "ollama"], required=True)
+    s.add_argument("--model", default=None)
+    s.set_defaults(fn=cmd_eval_classifier)
     s = sub.add_parser("kappa")
     s.add_argument("a")
     s.add_argument("b")
