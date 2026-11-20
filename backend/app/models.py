@@ -1,14 +1,24 @@
 from datetime import datetime
 
-from sqlalchemy import JSON, UniqueConstraint, Boolean, DateTime, Integer, String, Text
+from sqlalchemy import JSON, ForeignKey, UniqueConstraint, Boolean, DateTime, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .db import Base
 
 
+class User(Base):
+    __tablename__ = "users"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(320), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
 class Firm(Base):
     __tablename__ = "firms"
     id: Mapped[int] = mapped_column(primary_key=True)
+    # Null for firms made by the eval tooling; those are unreachable through the API.
+    owner_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True, index=True)
     name: Mapped[str] = mapped_column(String(200))
     sectors: Mapped[list] = mapped_column(JSON, default=list)
     ntn: Mapped[str] = mapped_column(String(50), default="")
@@ -31,6 +41,8 @@ class Tender(Base):
     pages: Mapped[list] = mapped_column(JSON, default=list)  # page texts, index 0 = page 1
     extraction: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     status: Mapped[str] = mapped_column(String(30), default="uploaded")
+    # Null = public PPRA tender; set = a PDF a user uploaded, visible only to them.
+    uploaded_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True, index=True)
     source: Mapped[str | None] = mapped_column(String(30), nullable=True)
     source_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
     source_url: Mapped[str] = mapped_column(String(500), default="")

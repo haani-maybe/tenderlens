@@ -102,7 +102,7 @@ The workers send all model calls through one AI gateway, which logs each call to
 
 ## 5. Generative AI Techniques
 
-TenderLens uses eight of the technique categories in the course menu, including both RAG and agentic tool calling, plus two real integrations (n8n-driven ingestion and Gmail/Google Calendar). Each technique is tied to one task below.
+TenderLens uses nine of the technique categories in the course menu, including RAG, fine-tuning and agentic tool calling, plus two real integrations (n8n-driven ingestion and Gmail/Google Calendar). Each technique is tied to one task below.
 
 | Category | Where it is used | Why it fits |
 | --- | --- | --- |
@@ -113,9 +113,10 @@ TenderLens uses eight of the technique categories in the course menu, including 
 | Agents and tool use | An eligibility agent works through each criterion and calls tools: `search_tender`, `search_firm_documents`, `get_firm_field`, `compare_amount`, `days_until`; the last two are plain code | The agent decides what evidence it needs, but every number and date comparison is done by code, not the LLM |
 | Foundation models (API) | gemini-3.1-flash-lite for high-volume extraction and relevance; gemini-3.5-flash for eligibility reasoning, Q&A and drafting; gemini-embedding-001 for embeddings | Cheap model for bulk work, stronger model only where reasoning quality matters |
 | Open-source / local models | Qwen (7–8B class) served with Ollama, and BGE-M3 embeddings, as compared alternatives | Lower cost and keeps firm documents on our own server; compared in Section 6 |
+| Fine-tuning and adaptation | QLoRA fine-tune (Unsloth, PEFT) of a small Qwen instruct model (1.5–3B parameters) as the relevance classifier (T3), trained on firm–tender pairs labelled relevant or not | Relevance runs on every new tender for every firm, the highest-volume AI task; a small tuned model can run on the VPS with no API cost. Compared with prompting in Section 6 |
 | Workflow automation and integrations | n8n schedules the daily PPRA scrape, calls backend webhooks, and sends Gmail reminders; the backend creates Google Calendar events | Real external systems, required by the course and needed by users |
 
-**Candidate models.** API: gemini-3.1-flash-lite ($0.25 / $1.50 per 1M input / output tokens), gemini-3.5-flash ($1.50 / $9.00), gemini-embedding-001 ($0.15 per 1M tokens) ([Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing)). Open-source: a Qwen 7–8B instruct model via Ollama and BGE-M3 embeddings. Models are chosen after the comparisons in Section 6, not fixed in advance.
+**Candidate models.** API: gemini-3.1-flash-lite ($0.25 / $1.50 per 1M input / output tokens), gemini-3.5-flash ($1.50 / $9.00), gemini-embedding-001 ($0.15 per 1M tokens) ([Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing)). Open-source: a Qwen 7–8B instruct model via Ollama, BGE-M3 embeddings, and a QLoRA fine-tuned Qwen 1.5–3B model for relevance. Models are chosen after the comparisons in Section 6, not fixed in advance.
 
 ## 6. Technical Alternatives
 
@@ -126,7 +127,7 @@ Four AI tasks will each be decided by a measured comparison on the same held-out
 | T1 Requirement extraction | (a) gemini-3.1-flash-lite, zero-shot; (b) same model, few-shot with 5 PPRA clause examples; (c) gemini-3.5-flash, few-shot; (d) local Qwen 7–8B, few-shot | Field-level exact match; schema-valid rate | Cheapest within 2 points of best field accuracy, with schema-valid rate ≥ 98% |
 | T1b Document parsing (input to T1) | (a) PyMuPDF plain text; (b) Docling layout-aware with tables | Field accuracy of T1 downstream | Keep Docling only if it raises field accuracy, since it is slower |
 | T2 Retrieval for Q&A and evidence | (a) BM25 keyword only; (b) dense (gemini-embedding-001); (c) dense (BGE-M3, local); (d) hybrid BM25 + dense; (e) hybrid + reranker | Recall@5, MRR | Best Recall@5; reranker kept only if it adds ≥ 3 points |
-| T3 Relevance filtering | (a) keyword rules on sector terms (baseline); (b) embedding similarity with a tuned threshold; (c) LLM classifier with firm profile in the prompt | Macro-F1; recall of relevant tenders | Recall matters more than precision (a missed tender is worse than an extra one), so pick the best macro-F1 among options with recall ≥ 0.9 |
+| T3 Relevance filtering | (a) keyword rules on sector terms (baseline); (b) embedding similarity with a tuned threshold; (c) LLM classifier with firm profile in the prompt (flash-lite); (d) small Qwen 1.5–3B model, few-shot, no tuning; (e) the same small model fine-tuned with QLoRA | Macro-F1; recall of relevant tenders | Recall matters more than precision (a missed tender is worse than an extra one), so pick the best macro-F1 among options with recall ≥ 0.9 |
 | T4 Eligibility verdicts | (a) single LLM call with all criteria and firm summary; (b) tool-calling agent with retrieval and code comparisons; (c) rules only on extracted fields (baseline) | Per-criterion accuracy against human labels; rate of confident wrong verdicts | Lowest rate of confident wrong "Met" verdicts, since those cause disqualification |
 
 T2 and T4 are where we expect the biggest differences: hybrid search should help with clause numbers and exact terms such as "pay order", and the agent design should beat a single call on criteria that need evidence from firm documents.
@@ -138,10 +139,11 @@ All tender data is public, so the main dataset can be built without privacy risk
 | Data | Source | Volume planned | Use |
 | --- | --- | --- | --- |
 | Tender notices and bidding documents | [PPRA tenders history](https://epms.ppra.gov.pk/public/tenders/tenders-history) and EPADS public notices; standard bidding documents from [PPRA downloads](https://ppra.gov.pk/downloads) | 300–500 PDFs collected; 150 fully labelled | Ingestion, extraction, retrieval and relevance tests |
-| Labelled requirement fields | Hand-labelled by the team from the PDFs above | About 150 tenders × 12 fields | Test set for T1 |
-| Question–passage pairs | Written by the team over labelled tenders | 120 questions with the correct page and passage | Test set for T2 and Q&A groundedness |
-| Synthetic firm profiles | Created by the team: 10 firms across IT, construction, medical supplies, consultancy and stationery, with invented turnover, contracts and certificates | 10 firms, about 60 documents | Matching tests without real company data |
-| Firm–tender eligibility labels | Team labels each criterion for firm–tender pairs | About 100 pairs, 600 criterion verdicts | Test set for T3 and T4 |
+| Labelled requirement fields | Hand-labelled from the PDFs above | About 150 tenders × 12 fields | Test set for T1 |
+| Question–passage pairs | Written by hand over labelled tenders | 120 questions with the correct page and passage | Test set for T2 and Q&A groundedness |
+| Synthetic firm profiles | Created for this project: 10 firms across IT, construction, medical supplies, consultancy and stationery, with invented turnover, contracts and certificates | 10 firms, about 60 documents | Matching tests without real company data |
+| Firm–tender eligibility labels | Each criterion labelled by hand for firm–tender pairs | About 100 pairs, 600 criterion verdicts | Test set for T3 and T4 |
+| Relevance training pairs | Firm–tender pairs pre-labelled by gemini-3.5-flash (silver labels); a random 300 checked by hand to measure label accuracy | About 2,000 pairs (90% train, 10% validation) | Fine-tuning the relevance model (T3); never overlaps the T3 test set |
 | PPRA Rules and regulations | [PPRA downloads](https://ppra.gov.pk/downloads) | Public Procurement Rules 2004 and e-Pak Procurement Regulations 2023 | Background knowledge for Q&A on procedure |
 
 **Splits.** Examples used to write prompts and few-shot examples (about 20 tenders) are kept apart from all test sets. Each test set will have at least 50 items for Milestone 1 and at least 100 for Milestone 2, including scanned PDFs, corrigenda and unusual layouts as hard cases.
@@ -159,7 +161,7 @@ Every AI component is measured on its own held-out test set with a baseline, and
 | T1 Requirement extraction | Field-level exact match per field; schema-valid output rate | Zero-shot flash-lite; regex extraction for amounts and dates | ≥ 85% field accuracy; ≥ 98% schema-valid |
 | T2 Retrieval | Recall@5, MRR, nDCG@10 | BM25 keyword search | Recall@5 ≥ 0.85 |
 | Tender Q&A (generated answers) | Correctness, groundedness (claims supported by cited passage), citation correctness, hallucination rate | Same model without retrieval | Groundedness ≥ 90%; hallucination ≤ 5% |
-| T3 Relevance filtering | Precision, recall, macro-F1, confusion matrix | Keyword rules | Recall ≥ 0.90 |
+| T3 Relevance filtering | Precision, recall, macro-F1, confusion matrix; training and validation loss for the fine-tune | Keyword rules; the fine-tuned model is also compared with its own base model (few-shot) and flash-lite on the same held-out set | Recall ≥ 0.90 |
 | T4 Eligibility verdicts | Per-criterion accuracy; confident-wrong "Met" rate; task success rate, correct tool selection, tool-call success rate, steps per task (agent) | Rules only on extracted fields; single LLM call | Confident-wrong "Met" ≤ 3% |
 | Every component | Median and p95 latency, cost per request, failure and fallback rate | — | p95 ≤ 8 s per tender analysis; cost ≤ Rs. 5 per tender |
 
@@ -183,7 +185,7 @@ The frontend is hosted on Vercel, and every backend service runs on one 8 GB clo
 | n8n | Same VPS (self-hosted container) | Workflows exported as JSON and kept in the repo |
 | Langfuse | Langfuse Cloud free tier (self-hosted container as fallback) | Prompt versions tagged from the repo |
 | LLM and embedding models | Gemini API | Model names and prompt versions set by environment variables |
-| Local model (comparison and private mode) | Ollama on a team member's GPU machine during evaluation | Not part of the public deployment unless the comparison shows it is worth hosting |
+| Local model (comparison and private mode) | Fine-tuned relevance model: trained with QLoRA on a free Colab or Kaggle GPU, exported to GGUF and served with Ollama on the VPS CPU. Larger Qwen comparison models run on a free or rented GPU only during evaluation | Fine-tuned model deployed if it wins the T3 comparison; otherwise relevance uses gemini-3.1-flash-lite |
 
 API keys and passwords are kept in environment variables and GitHub Actions secrets, never in the repository. A `.env.example` lists every variable, and `docker compose up` starts the whole system locally for anyone reproducing it.
 
@@ -272,7 +274,7 @@ The Milestone 1 build covers ingestion, extraction, cited Q&A and a first eligib
 
 **Scope in Milestone 1.** C1 firm profile (form and document upload); C2 PPRA ingestion through n8n; C3 requirement extraction with citations; C5 first eligibility version (single LLM call plus code checks); C6 cited Q&A over a tender (RAG); C7 email reminders only. Evaluation on 50-item test sets for extraction, retrieval and Q&A, with baselines, error analysis, latency and cost. Initial functional test cases with a pass rate.
 
-**Scope in Milestone 2.** C4 relevance filtering; C5 upgraded to the tool-calling agent; Google Calendar; extended features E1–E2 and, if time allows, E3–E4; 100-item test sets, all comparisons from Section 6, safety and human evaluation; CI/CD, observability, public deployment; demo paper, product documents and investor pitch.
+**Scope in Milestone 2.** C4 relevance filtering, including the QLoRA fine-tuned model; C5 upgraded to the tool-calling agent; Google Calendar; extended features E1–E2 and, if time allows, E3–E4; 100-item test sets, all comparisons from Section 6, safety and human evaluation; CI/CD, observability, public deployment; demo paper, product documents and investor pitch.
 
 ## 13. Track-Specific Plan: Pure Product
 

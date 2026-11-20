@@ -7,11 +7,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from sqlalchemy import or_
+
 from .ai.gateway import AIGateway, get_gateway
+from .auth import current_user, hash_password, make_token, owned_firm, verify_password
 from .config import settings
 from .db import get_db
 from .migrate import run_migrations
-from .models import Firm, Tender
+from .models import Firm, Tender, User
 from .schemas import FirmIn, IngestIn, TenderExtraction
 from .services.eligibility import build_checklist, check_tender
 from .services.extraction import extract_tender
@@ -32,25 +35,54 @@ def health():
 
 
 # ---- firms ----
+class Credentials(BaseModel):
+    email: str = Field(min_length=3, max_length=320, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    password: str = Field(min_length=8, max_length=200)
+
+
+@app.post("/auth/register")
+def register(body: Credentials, db: Session = Depends(get_db)):
+    email = body.email.strip().lower()
+    if db.query(User).filter_by(email=email).first():
+        raise HTTPException(409, "An account with this email already exists")
+    user = User(email=email, password_hash=hash_password(body.password))
+    db.add(user)
+    db.commit()
+    return {"token": make_token(user.id), "email": user.email}
+
+
+@app.post("/auth/login")
+def login(body: Credentials, db: Session = Depends(get_db)):
+    user = db.query(User).filter_by(email=body.email.strip().lower()).first()
+    # Same error for unknown email and wrong password.
+    if not user or not verify_password(body.password, user.password_hash):
+        raise HTTPException(401, "Wrong email or password")
+    return {"token": make_token(user.id), "email": user.email}
+
+
+@app.get("/auth/me")
+def me(user: User = Depends(current_user)):
+    return {"id": user.id, "email": user.email}
+
+
+# ---- firms (private: each belongs to one user) ----
 @app.post("/firms")
-def create_firm(body: FirmIn, db: Session = Depends(get_db)):
-    firm = Firm(**body.model_dump())
+def create_firm(body: FirmIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    firm = Firm(**body.model_dump(), owner_id=user.id)
     db.add(firm)
     db.commit()
     return {"id": firm.id}
 
 
 @app.get("/firms")
-def list_firms(db: Session = Depends(get_db)):
-    return [{"id": f.id, "name": f.name, "sectors": f.sectors} for f in db.query(Firm).order_by(Firm.id).all()]
+def list_firms(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    rows = db.query(Firm).filter_by(owner_id=user.id).order_by(Firm.id).all()
+    return [{"id": f.id, "name": f.name, "sectors": f.sectors} for f in rows]
 
 
 @app.get("/firms/{firm_id}")
-def get_firm(firm_id: int, db: Session = Depends(get_db)):
-    firm = db.get(Firm, firm_id)
-    if not firm:
-        raise HTTPException(404, "Firm not found")
-    return {c.name: getattr(firm, c.name) for c in Firm.__table__.columns}
+def get_firm(firm: Firm = Depends(owned_firm)):
+    return {c.name: getattr(firm, c.name) for c in Firm.__table__.columns if c.name != "owner_id"}
 
 
 # ---- tenders ----
@@ -80,24 +112,30 @@ def store_tender(db: Session, gateway: AIGateway, content: bytes, filename: str,
     return tender
 
 
+def visible_to(user: User):
+    """Public PPRA tenders plus the user's own uploads."""
+    return or_(Tender.uploaded_by.is_(None), Tender.uploaded_by == user.id)
+
+
 @app.post("/tenders")
 def upload_tender(
     file: UploadFile = File(...),
+    user: User = Depends(current_user),
     db: Session = Depends(get_db),
     gateway: AIGateway = Depends(get_gateway),
 ):
     if not (file.filename or "").lower().endswith(".pdf"):
         raise HTTPException(400, "Only PDF files are supported")
     try:
-        tender = store_tender(db, gateway, file.file.read(), file.filename)
+        tender = store_tender(db, gateway, file.file.read(), file.filename, uploaded_by=user.id)
     except ValueError as e:
         raise HTTPException(400, str(e))
     return {"id": tender.id, "status": tender.status}
 
 
 @app.get("/tenders")
-def list_tenders(db: Session = Depends(get_db)):
-    rows = db.query(Tender).order_by(Tender.id.desc()).limit(100).all()
+def list_tenders(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    rows = db.query(Tender).filter(visible_to(user)).order_by(Tender.id.desc()).limit(100).all()
     return [{"id": t.id, "title": t.title or t.filename, "agency": t.agency, "source_id": t.source_id,
              "closing": t.closing_text, "status": t.status} for t in rows]
 
@@ -151,34 +189,30 @@ def ingest_tender(
     return {"id": tender.id, "status": tender.status, "duplicate": False}
 
 
-def _tender(db: Session, tender_id: int) -> Tender:
+def _tender(tender_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)) -> Tender:
     tender = db.get(Tender, tender_id)
-    if not tender:
+    if not tender or (tender.uploaded_by is not None and tender.uploaded_by != user.id):
         raise HTTPException(404, "Tender not found")
     return tender
 
 
 @app.get("/tenders/{tender_id}")
-def get_tender(tender_id: int, db: Session = Depends(get_db)):
-    t = _tender(db, tender_id)
+def get_tender(t: Tender = Depends(_tender)):
     return {"id": t.id, "filename": t.filename, "status": t.status, "page_count": len(t.pages),
             "extraction": t.extraction}
 
 
 @app.get("/tenders/{tender_id}/pages/{page}")
-def get_page(tender_id: int, page: int, db: Session = Depends(get_db)):
-    t = _tender(db, tender_id)
+def get_page(page: int, t: Tender = Depends(_tender)):
     if not 1 <= page <= len(t.pages):
         raise HTTPException(404, "Page not found")
     return {"page": page, "text": t.pages[page - 1]}
 
 
 @app.get("/firms/{firm_id}/shortlist")
-def shortlist(firm_id: int, include_borderline: bool = True, db: Session = Depends(get_db),
+def shortlist(include_borderline: bool = True, firm: Firm = Depends(owned_firm),
+              user: User = Depends(current_user), db: Session = Depends(get_db),
               gateway: AIGateway = Depends(get_gateway)):
-    firm = db.get(Firm, firm_id)
-    if not firm:
-        raise HTTPException(404, "Firm not found")
     if firm.embedding is None and firm.sectors:
         try:
             firm.embedding = gateway.embed([firm_text(firm)], "query")[0]
@@ -186,7 +220,7 @@ def shortlist(firm_id: int, include_borderline: bool = True, db: Session = Depen
         except Exception:
             pass  # rules-only
     out = []
-    for t in db.query(Tender).order_by(Tender.id.desc()).limit(500).all():
+    for t in db.query(Tender).filter(visible_to(user)).order_by(Tender.id.desc()).limit(500).all():
         sim = cosine(firm.embedding, t.embedding) if firm.embedding and t.embedding else None
         r = with_similarity(score_tender(t, firm), sim)
         if r["level"] == "relevant" or (include_borderline and r["level"] == "borderline"):
@@ -200,17 +234,12 @@ class Question(BaseModel):
 
 
 @app.post("/tenders/{tender_id}/ask")
-def ask_tender(tender_id: int, body: Question, db: Session = Depends(get_db),
-               gateway: AIGateway = Depends(get_gateway)):
-    return ask(body.question, _tender(db, tender_id).pages, gateway)
+def ask_tender(body: Question, t: Tender = Depends(_tender), gateway: AIGateway = Depends(get_gateway)):
+    return ask(body.question, t.pages, gateway)
 
 
 @app.get("/tenders/{tender_id}/eligibility/{firm_id}")
-def eligibility(tender_id: int, firm_id: int, db: Session = Depends(get_db)):
-    t = _tender(db, tender_id)
-    firm = db.get(Firm, firm_id)
-    if not firm:
-        raise HTTPException(404, "Firm not found")
+def eligibility(t: Tender = Depends(_tender), firm: Firm = Depends(owned_firm)):
     if not t.extraction:
         raise HTTPException(409, "Tender has no extracted requirements")
     ext = TenderExtraction.model_validate(t.extraction)

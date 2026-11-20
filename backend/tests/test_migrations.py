@@ -35,11 +35,17 @@ def test_fresh_database_matches_models():
 def test_legacy_database_is_adopted_not_recreated():
     """A database made by the old create_all() (tables, no alembic_version) keeps its data."""
     url = new_db()
+    # The old create_all() schema equals revision 0001; build it that way, then drop the version table.
     r = run_py("""
-        from app.db import Base, SessionLocal, engine
-        from app import models
-        Base.metadata.create_all(engine)
-        db = SessionLocal(); db.add(models.Firm(name="Legacy Co")); db.commit()
+        from alembic import command
+        from sqlalchemy import text
+        from app.db import SessionLocal, engine
+        from app.migrate import alembic_config
+        command.upgrade(alembic_config(), "0001")
+        with engine.begin() as c:
+            c.execute(text("DROP TABLE alembic_version"))
+            c.execute(text("INSERT INTO firms (name, sectors, ntn, epads_registered, atl_active, years_experience,"
+                           " turnover, past_contracts) VALUES ('Legacy Co', '[]', '', 0, 0, 0, '{}', '[]')"))
     """, url)
     assert r.returncode == 0, r.stderr
     r = run_py("""

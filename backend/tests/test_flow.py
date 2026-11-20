@@ -14,6 +14,9 @@ from app.main import app  # noqa: E402
 from app.services.extraction import quote_on_page  # noqa: E402
 
 client = TestClient(app)
+client.headers["Authorization"] = "Bearer " + client.post(
+    "/auth/register", json={"email": "main@example.com", "password": "correct horse"}).json()["token"]
+anon = TestClient(app)  # no login
 
 TENDER_PAGE_1 = """Supply of IT Equipment to Ministry of Example
 Closing date: 2026-12-15
@@ -278,3 +281,72 @@ def test_list_firms_and_shortlist_links(monkeypatch):
     tid = ingest(monkeypatch, "LNK1", "Supply of Laptops", "IT", "Laptops")
     row = next(t for t in client.get(f"/firms/{fid}/shortlist").json() if t["id"] == tid)
     assert row["url"].startswith("https://epms.ppra.gov.pk/") and row["status"] == "extracted"
+
+
+# ---- login and isolation ----
+def register(email):
+    c = TestClient(app)
+    r = c.post("/auth/register", json={"email": email, "password": "correct horse"})
+    assert r.status_code == 200, r.text
+    c.headers["Authorization"] = "Bearer " + r.json()["token"]
+    return c
+
+
+def test_endpoints_require_login():
+    for method, path in [("get", "/firms"), ("post", "/firms"), ("get", "/firms/1"), ("get", "/tenders"),
+                         ("get", "/tenders/1"), ("post", "/tenders"), ("get", "/firms/1/shortlist"),
+                         ("post", "/tenders/1/ask"), ("get", "/tenders/1/eligibility/1"), ("get", "/auth/me")]:
+        assert getattr(anon, method)(path).status_code == 401, path
+    assert anon.get("/health").status_code == 200
+    bad = anon.get("/firms", headers={"Authorization": "Bearer garbage"})
+    assert bad.status_code == 401
+
+
+def test_register_login_and_duplicates():
+    c = register("Dup@Example.com")
+    assert c.get("/auth/me").json()["email"] == "dup@example.com"
+    assert anon.post("/auth/register", json={"email": "dup@example.com", "password": "correct horse"}).status_code == 409
+    assert anon.post("/auth/login", json={"email": "DUP@example.com", "password": "correct horse"}).status_code == 200
+    assert anon.post("/auth/login", json={"email": "dup@example.com", "password": "wrong password"}).status_code == 401
+    assert anon.post("/auth/login", json={"email": "nobody@example.com", "password": "correct horse"}).status_code == 401
+    assert anon.post("/auth/register", json={"email": "x@example.com", "password": "short"}).status_code == 422
+    assert anon.post("/auth/register", json={"email": "not-an-email", "password": "correct horse"}).status_code == 422
+
+
+def test_token_tampering_and_expiry():
+    from app import auth
+    tok = auth.make_token(5)
+    assert auth.read_token(tok) == 5
+    assert auth.read_token(tok[:-2] + "xx") is None
+    assert auth.read_token("a.b") is None
+    import time
+    assert auth.read_token(tok, now=time.time() + auth.TOKEN_TTL_SECONDS + 10) is None
+
+
+def test_firms_are_private():
+    alice, bob = register("alice@example.com"), register("bob@example.com")
+    fid = alice.post("/firms", json={"name": "AliceCo", "sectors": ["IT equipment"]}).json()["id"]
+    tid = upload()
+    assert alice.get(f"/firms/{fid}").status_code == 200
+    assert "owner_id" not in alice.get(f"/firms/{fid}").json()
+    assert [f["id"] for f in bob.get("/firms").json()] == []
+    assert [f["id"] for f in alice.get("/firms").json()] == [fid]
+    for path in (f"/firms/{fid}", f"/firms/{fid}/shortlist", f"/tenders/{tid}/eligibility/{fid}"):
+        assert bob.get(path).status_code == 404, path
+    assert bob.get("/firms/999999").status_code == 404  # same answer as for someone else's firm
+
+
+def test_uploaded_tenders_are_private_but_ppra_tenders_are_shared(monkeypatch):
+    alice, bob = register("alice2@example.com"), register("bob2@example.com")
+    r = alice.post("/tenders", files={"file": ("t.pdf", make_pdf(), "application/pdf")})
+    mine = r.json()["id"]
+    assert alice.get(f"/tenders/{mine}").status_code == 200
+    assert bob.get(f"/tenders/{mine}").status_code == 404
+    assert bob.get(f"/tenders/{mine}/pages/1").status_code == 404
+    assert bob.post(f"/tenders/{mine}/ask", json={"question": "What is the bid security?"}).status_code == 404
+    assert mine not in {t["id"] for t in bob.get("/tenders").json()}
+    assert mine in {t["id"] for t in alice.get("/tenders").json()}
+    shared = ingest(monkeypatch, "TS-SHARED", "Public notice", "IT", "Supply of laptops")
+    assert bob.get(f"/tenders/{shared}").status_code == 200
+    fid = bob.post("/firms", json={"name": "BobCo", "sectors": ["IT equipment"]}).json()["id"]
+    assert mine not in {t["id"] for t in bob.get(f"/firms/{fid}/shortlist").json()}

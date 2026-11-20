@@ -1,6 +1,7 @@
-import { useState } from "react";
-import { api } from "./api.js";
+import { useEffect, useState } from "react";
+import { api, setUnauthorizedHandler, token } from "./api.js";
 import FirmPanel from "./FirmPanel.jsx";
+import Login from "./Login.jsx";
 import Shortlist from "./Shortlist.jsx";
 import TenderView from "./TenderView.jsx";
 
@@ -10,6 +11,12 @@ const store = {
 };
 
 export default function App() {
+  const [email, setEmail] = useState(token.get() ? "…" : "");  // "" = logged out
+  const logout = () => { token.set(""); store.set(null); setFirmId(null); setTab("firm"); setTenderId(null); setUploadId(null); setEmail(""); };
+  useEffect(() => {
+    setUnauthorizedHandler(() => { token.set(""); setEmail(""); });
+    if (token.get()) api("/auth/me").then((m) => setEmail(m.email)).catch(() => {});
+  }, []);
   const [firmId, setFirmId] = useState(store.get());
   const [tab, setTab] = useState(firmId ? "shortlist" : "firm");
   const [tenderId, setTenderId] = useState(null); // tender open from the shortlist
@@ -35,6 +42,8 @@ export default function App() {
     <main>
       <h1>TenderLens</h1>
       <div className="muted">Find the tenders you can bid on, and why. A person decides every bid.</div>
+      {!email ? <Login onLogin={setEmail} /> : <>
+      <div className="muted">Signed in as {email} · <a href="#" onClick={(e) => { e.preventDefault(); logout(); }}>Log out</a></div>
       <nav className="tabs">
         {[["shortlist", "Shortlist"], ["upload", "Check a tender"], ["firm", "Firm"]].map(([k, label]) => (
           <button key={k} className={tab === k ? "active" : ""} onClick={() => setTab(k)}>{label}</button>
@@ -63,6 +72,7 @@ export default function App() {
           </>
         )
       )}
+      </>}
     </main>
   );
 }
