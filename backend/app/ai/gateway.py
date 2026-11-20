@@ -10,6 +10,8 @@ from .prompts import EXTRACT_V1, QA_V1
 
 
 class AIGateway:
+    embed_model_id = ""  # tags stored vectors so different models are never compared
+
     def extract_requirements(self, pages: list[str]) -> dict:
         raise NotImplementedError
 
@@ -35,7 +37,11 @@ def _document(pages: list[str]) -> str:
 
 
 class GeminiGateway(AIGateway):
-    URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    @property
+    def embed_model_id(self) -> str:
+        return f"gemini:{settings.embed_model}"
+
+    URL ="https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
     def _call(self, model: str, prompt: str) -> dict:
         r = httpx.post(
@@ -144,7 +150,24 @@ class MockGateway(AIGateway):
 
 
 class OllamaGateway(AIGateway):
-    """Local small model (the Qwen few-shot baseline or the QLoRA fine-tune). Only does relevance."""
+    """Local models via Ollama: the relevance classifier (Qwen few-shot or the QLoRA fine-tune) and BGE-M3 embeddings."""
+
+    @property
+    def embed_model_id(self) -> str:
+        return f"ollama:{settings.ollama_embed_model}"
+
+    def embed(self, texts: list[str], kind: str = "document") -> list[list[float]]:
+        # BGE-M3 needs no query/document prefix, so `kind` is unused.
+        r = httpx.post(
+            f"{settings.ollama_url.rstrip('/')}/api/embed",
+            json={"model": settings.ollama_embed_model, "input": [t[:8000] for t in texts]},
+            timeout=120,
+        )
+        r.raise_for_status()
+        vecs = r.json()["embeddings"]
+        if len(vecs) != len(texts):
+            raise ValueError("Ollama returned the wrong number of embeddings")
+        return [normalize(v) for v in vecs]
 
     def classify_relevance(self, prompt: str, model: str | None = None) -> dict:
         r = httpx.post(
@@ -168,5 +191,29 @@ def get_relevance_backend(name: str) -> AIGateway:
     raise ValueError(f"Unknown backend {name!r}")
 
 
+class _LocalEmbeddings(AIGateway):
+    """Uses `base` for everything except embeddings, which come from local Ollama (EMBED_BACKEND=ollama)."""
+
+    def __init__(self, base: AIGateway, embedder: AIGateway):
+        self.base, self.embedder = base, embedder
+
+    @property
+    def embed_model_id(self) -> str:
+        return self.embedder.embed_model_id
+
+    def extract_requirements(self, pages):
+        return self.base.extract_requirements(pages)
+
+    def answer_question(self, question, passages):
+        return self.base.answer_question(question, passages)
+
+    def classify_relevance(self, prompt, model=None):
+        return self.base.classify_relevance(prompt, model)
+
+    def embed(self, texts, kind="document"):
+        return self.embedder.embed(texts, kind)
+
+
 def get_gateway() -> AIGateway:
-    return GeminiGateway() if settings.gemini_api_key else MockGateway()
+    base = GeminiGateway() if settings.gemini_api_key else MockGateway()
+    return _LocalEmbeddings(base, OllamaGateway()) if settings.embed_backend == "ollama" else base

@@ -350,3 +350,30 @@ def test_uploaded_tenders_are_private_but_ppra_tenders_are_shared(monkeypatch):
     assert bob.get(f"/tenders/{shared}").status_code == 200
     fid = bob.post("/firms", json={"name": "BobCo", "sectors": ["IT equipment"]}).json()["id"]
     assert mine not in {t["id"] for t in bob.get(f"/firms/{fid}/shortlist").json()}
+
+
+def test_switching_embedding_model_reembeds_everything(monkeypatch):
+    tid = ingest(monkeypatch, "EMB9", "Procurement of Tablets", "Education", "Tablets")
+
+    class ModelA(FakeEmbedder):
+        embed_model_id = "test:a"
+
+    class ModelB(FakeEmbedder):
+        embed_model_id = "test:b"
+    with_gateway(ModelA())
+    try:
+        client.post("/admin/embed-missing", headers=H)
+        fid = client.post("/firms", json={"name": "SwitchCo", "sectors": ["IT equipment"]}).json()["id"]
+        client.get(f"/firms/{fid}/shortlist")
+        with_gateway(ModelB())
+        r = client.post("/admin/embed-missing", headers=H).json()
+        assert r["embedded"] >= 1 and r["failed"] == 0
+        assert client.post("/admin/embed-missing", headers=H).json()["embedded"] == 0  # nothing stale now
+        client.get(f"/firms/{fid}/shortlist")  # firm vector refreshed with the new model
+        assert tid in {t["id"] for t in client.get(f"/firms/{fid}/shortlist").json()}
+        from app.db import SessionLocal
+        from app.models import Firm
+        with SessionLocal() as db:
+            assert db.get(Firm, fid).embedding_model == "test:b"
+    finally:
+        app.dependency_overrides.clear()

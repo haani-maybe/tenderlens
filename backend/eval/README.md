@@ -71,3 +71,9 @@ python -m eval.cli eval-classifier --labels pairs.csv --backend ollama --model q
 Ollama: set `OLLAMA_URL` (from Docker on Windows: `http://host.docker.internal:11434`). Unusable model answers count as
 "not relevant" in `eval-classifier`, the worst case for recall. 100 tenders x 10 firms is far below the ~2,000 pairs
 planned, and the test set uses 56 tenders, so ingest several hundred more tenders first.
+
+## 5. Local embeddings (BGE-M3) instead of Gemini
+`ollama pull bge-m3`, set `EMBED_BACKEND=ollama` (and `OLLAMA_URL`) in `.env`, restart the backend, then
+`POST /admin/embed-missing` (with the ingest token). Every stored vector is tagged with its model; switching backend
+and re-running `embed-missing` re-embeds everything, and vectors from different models are never compared.
+Similarity thresholds are model-specific: re-run `eval-relevance` and re-pick `SIM_BORDERLINE` after any switch.

@@ -193,7 +193,7 @@ def cmd_export_pairs(a):
 
 def cmd_eval_relevance(a):
     from app.models import Firm, Tender
-    from app.services.embeddings import cosine
+    from app.services.embeddings import pair_similarity
     from app.services.relevance import score_tender
     db = _db()
     rows, skipped = [], 0
@@ -204,7 +204,7 @@ def cmd_eval_relevance(a):
             if y is None or not firm or not t:
                 skipped += 1
                 continue
-            sim = cosine(firm.embedding, t.embedding) if firm.embedding and t.embedding else None
+            sim = pair_similarity(firm, t)
             rows.append({"y": y, "rule_level": score_tender(t, firm)["level"], "sim": sim})
     if not rows:
         sys.exit("No labelled rows found.")

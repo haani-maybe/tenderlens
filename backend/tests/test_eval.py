@@ -186,3 +186,46 @@ def test_gemini_backend_requires_key():
     from app.ai.gateway import get_relevance_backend
     with pytest.raises(RuntimeError):
         get_relevance_backend("gemini")  # tests run with an empty key; no silent mock fallback
+
+
+# ---- local embeddings (BGE-M3 via Ollama) ----
+def test_ollama_embed_normalizes_and_checks_count(monkeypatch):
+    import httpx
+    from app.ai.gateway import OllamaGateway
+    sent = {}
+
+    def fake_post(url, json, timeout):
+        sent.update(url=url, json=json)
+        return httpx.Response(200, json={"embeddings": [[3.0, 4.0]] * len(json["input"])},
+                              request=httpx.Request("POST", url))
+    monkeypatch.setattr(httpx, "post", fake_post)
+    gw = OllamaGateway()
+    assert gw.embed(["a", "b"]) == [[0.6, 0.8], [0.6, 0.8]]
+    assert sent["url"].endswith("/api/embed") and sent["json"]["model"] == "bge-m3"
+    assert gw.embed_model_id == "ollama:bge-m3"
+    monkeypatch.setattr(httpx, "post", lambda url, json, timeout: httpx.Response(
+        200, json={"embeddings": [[1.0]]}, request=httpx.Request("POST", url)))
+    with pytest.raises(ValueError):
+        gw.embed(["a", "b"])
+
+
+def test_embed_backend_routes_only_embeddings(monkeypatch):
+    from app.ai import gateway
+    from app.config import settings
+    monkeypatch.setattr(settings, "embed_backend", "ollama")
+    gw = gateway.get_gateway()
+    assert gw.embed_model_id == "ollama:bge-m3"
+    assert gw.extract_requirements(["Closing date: 2026-12-15"])["closing_date"] == "2026-12-15"  # mock base still used
+    monkeypatch.setattr(settings, "embed_backend", "gemini")
+    assert not isinstance(gateway.get_gateway(), gateway._LocalEmbeddings)
+
+
+def test_vectors_from_different_models_are_never_compared():
+    from app.services.embeddings import pair_similarity
+    f = SimpleNamespace(embedding=[1.0, 0.0], embedding_model="gemini:x")
+    same = SimpleNamespace(embedding=[1.0, 0.0], embedding_model="gemini:x")
+    other = SimpleNamespace(embedding=[1.0, 0.0, 0.0], embedding_model="ollama:bge-m3")
+    untagged = SimpleNamespace(embedding=[1.0, 0.0], embedding_model=None)
+    assert pair_similarity(f, same) == pytest.approx(1.0)
+    assert pair_similarity(f, other) is None and pair_similarity(f, untagged) is None
+    assert pair_similarity(f, SimpleNamespace(embedding=None, embedding_model=None)) is None

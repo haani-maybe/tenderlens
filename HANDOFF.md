@@ -97,3 +97,8 @@ The proposal now adds a QLoRA fine-tuned Qwen 1.5-3B instruct model (Unsloth/PEF
 `app/services/{extraction,eligibility,qa,retrieval,relevance,embeddings,ingest,parsing}.py` · `app/models.py` ·
 `alembic/versions/0001_initial_schema.py` · `backend/eval/` · `n8n/{parsers.js,build_workflow.js,README.md}` ·
 `frontend/src/{App,FirmPanel,Shortlist,TenderView}.jsx` · `docker-compose.yml` · `.env.example`.
+
+## Update 2026-11-21: local embeddings
+- `EMBED_BACKEND=ollama` uses BGE-M3 via Ollama (`OllamaGateway.embed`); embeddings are tagged with `embedding_model`
+  (migration 0003) and `/admin/embed-missing` re-embeds stale ones. 47 tests pass. Never run against a real Ollama.
+- Ollama extraction/Q&A path was NOT built (decision: use a Gemini key for the product).

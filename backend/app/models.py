@@ -30,6 +30,7 @@ class Firm(Base):
     # [{"title": str, "value_pkr": int, "year": int, "sector": str}]
     past_contracts: Mapped[list] = mapped_column(JSON, default=list)
     embedding: Mapped[list | None] = mapped_column(JSON(none_as_null=True), nullable=True)
+    embedding_model: Mapped[str | None] = mapped_column(String(100), nullable=True)  # which model made `embedding`
 
 
 class Tender(Base):
@@ -52,4 +53,5 @@ class Tender(Base):
     sector: Mapped[str] = mapped_column(String(100), default="")
     closing_text: Mapped[str] = mapped_column(String(100), default="")
     embedding: Mapped[list | None] = mapped_column(JSON(none_as_null=True), nullable=True)
+    embedding_model: Mapped[str | None] = mapped_column(String(100), nullable=True)  # which model made `embedding`
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)

@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     # Local relevance model served by Ollama (from Docker on Windows use http://host.docker.internal:11434).
     ollama_url: str = "http://localhost:11434"
     ollama_model: str = "tenderlens-relevance"
+    ollama_embed_model: str = "bge-m3"
+    # "gemini" = embed with the main gateway (Gemini when a key is set); "ollama" = local BGE-M3.
+    embed_backend: str = "gemini"
     gemini_api_key: str = ""
     gemini_extract_model: str = "gemini-3.1-flash-lite"
     gemini_reason_model: str = "gemini-3.5-flash"

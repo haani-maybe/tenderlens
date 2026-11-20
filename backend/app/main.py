@@ -20,7 +20,7 @@ from .services.eligibility import build_checklist, check_tender
 from .services.extraction import extract_tender
 from .services.ingest import fetch_pdf
 from .services.parsing import parse_pdf
-from .services.embeddings import cosine, firm_text, tender_text
+from .services.embeddings import firm_text, pair_similarity, tender_text
 from .services.relevance import score_tender, with_similarity
 from .services.qa import ask
 
@@ -105,8 +105,10 @@ def store_tender(db: Session, gateway: AIGateway, content: bytes, filename: str,
         tender.status = "extraction_failed"  # shown as "read manually" in the UI
     try:
         tender.embedding = gateway.embed([tender_text(tender)], "document")[0]
+        tender.embedding_model = gateway.embed_model_id
     except Exception:
         tender.embedding = None  # rules-only until embedded by /admin/embed-missing
+        tender.embedding_model = None
     db.add(tender)
     db.commit()
     return tender
@@ -152,9 +154,13 @@ def embed_missing(x_ingest_token: str = Header(default=""), db: Session = Depend
                   gateway: AIGateway = Depends(get_gateway)):
     require_token(x_ingest_token)
     done = failed = 0
-    for t in db.query(Tender).filter(Tender.embedding.is_(None)).all():
+    mid = gateway.embed_model_id
+    # Also re-embeds tenders made by a different model, so switching EMBED_BACKEND is just a re-run.
+    stale = Tender.embedding.is_(None) | Tender.embedding_model.is_(None) | (Tender.embedding_model != mid)
+    for t in db.query(Tender).filter(stale).all():
         try:
             t.embedding = gateway.embed([tender_text(t)], "document")[0]
+            t.embedding_model = mid
             done += 1
         except Exception:
             failed += 1
@@ -213,15 +219,16 @@ def get_page(page: int, t: Tender = Depends(_tender)):
 def shortlist(include_borderline: bool = True, firm: Firm = Depends(owned_firm),
               user: User = Depends(current_user), db: Session = Depends(get_db),
               gateway: AIGateway = Depends(get_gateway)):
-    if firm.embedding is None and firm.sectors:
+    if (firm.embedding is None or firm.embedding_model != gateway.embed_model_id) and firm.sectors:
         try:
             firm.embedding = gateway.embed([firm_text(firm)], "query")[0]
+            firm.embedding_model = gateway.embed_model_id
             db.commit()
         except Exception:
             pass  # rules-only
     out = []
     for t in db.query(Tender).filter(visible_to(user)).order_by(Tender.id.desc()).limit(500).all():
-        sim = cosine(firm.embedding, t.embedding) if firm.embedding and t.embedding else None
+        sim = pair_similarity(firm, t)
         r = with_similarity(score_tender(t, firm), sim)
         if r["level"] == "relevant" or (include_borderline and r["level"] == "borderline"):
             out.append({"id": t.id, "title": t.title or t.filename, "agency": t.agency, "closing": t.closing_text,
