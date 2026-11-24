@@ -24,7 +24,6 @@ checklist. A person decides every bid; TenderLens never submits anything.
 | `n8n/` | PPRA parsers and the daily ingest workflow |
 | `training/` | QLoRA fine-tune notebook for the relevance classifier |
 | `docker-compose.yml` | Postgres (pgvector), Redis, MinIO, backend, n8n, frontend |
-| `HANDOFF.md` | Current state, open work and gotchas |
 
 ## Getting started
 
@@ -80,4 +79,4 @@ Evaluation and fine-tuning details: `backend/eval/README.md` and `training/READM
 
 ## Status
 
-Early development. See `HANDOFF.md` for what works, what has not been run yet, and suggested next steps.
+Early development. Extraction, Q&A and relevance depend on a Gemini API key; PPRA ingestion runs through n8n.
