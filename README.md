@@ -42,9 +42,6 @@ including n8n (:5678) and the frontend (:5173):
 docker compose up --build
 ```
 
-Without a `GEMINI_API_KEY`, the app falls back to a regex-based mock for extraction and extractive Q&A, which is
-low quality and only useful for development.
-
 ### Local embeddings (optional)
 
 Set `EMBED_BACKEND=ollama` to use BGE-M3 through Ollama instead of Gemini:
@@ -76,7 +73,3 @@ node n8n/ingest_batch.js --limit 100 --pages 4
 ```
 
 Evaluation and fine-tuning details: `backend/eval/README.md` and `training/README.md`.
-
-## Status
-
-Early development. Extraction, Q&A and relevance depend on a Gemini API key; PPRA ingestion runs through n8n.
