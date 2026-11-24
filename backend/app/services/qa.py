@@ -1,12 +1,24 @@
 from ..ai.gateway import AIGateway
 from .extraction import quote_on_page
-from .retrieval import search
+from .retrieval import bm25_search, chunk_pages, hybrid_search
 
 NOT_STATED = "Not stated in the document."
 
 
-def ask(question: str, pages: list[str], gateway: AIGateway) -> dict:
-    passages = search(question, pages)
+def retrieve(question: str, pages: list[str], gateway: AIGateway, chunk_vecs: list[list[float]] | None = None) -> list[dict]:
+    """Hybrid (BM25 + embeddings) when chunk vectors are given and the query embeds; otherwise BM25 alone."""
+    chunks = chunk_pages(pages)
+    if chunk_vecs and len(chunk_vecs) == len(chunks):
+        try:
+            qvec = gateway.embed([question], "query")[0]
+            return hybrid_search(question, chunks, chunk_vecs, qvec)
+        except Exception:
+            pass  # embedding service down: keyword search still works
+    return bm25_search(question, chunks)
+
+
+def ask(question: str, pages: list[str], gateway: AIGateway, chunk_vecs: list[list[float]] | None = None) -> dict:
+    passages = retrieve(question, pages, gateway, chunk_vecs)
     if not passages:
         return {"answer": NOT_STATED, "citations": []}
     try:

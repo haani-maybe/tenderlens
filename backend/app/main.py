@@ -22,6 +22,7 @@ from .services.ingest import fetch_pdf
 from .services.parsing import parse_pdf
 from .services.embeddings import firm_text, pair_similarity, tender_text
 from .services.relevance import score_tender, with_similarity
+from .services.chunk_vectors import chunk_vectors
 from .services.qa import ask
 
 run_migrations()
@@ -241,8 +242,9 @@ class Question(BaseModel):
 
 
 @app.post("/tenders/{tender_id}/ask")
-def ask_tender(body: Question, t: Tender = Depends(_tender), gateway: AIGateway = Depends(get_gateway)):
-    return ask(body.question, t.pages, gateway)
+def ask_tender(body: Question, t: Tender = Depends(_tender), gateway: AIGateway = Depends(get_gateway),
+               db: Session = Depends(get_db)):
+    return ask(body.question, t.pages, gateway, chunk_vectors(db, t, gateway))
 
 
 @app.get("/tenders/{tender_id}/eligibility/{firm_id}")

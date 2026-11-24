@@ -55,3 +55,14 @@ class Tender(Base):
     embedding: Mapped[list | None] = mapped_column(JSON(none_as_null=True), nullable=True)
     embedding_model: Mapped[str | None] = mapped_column(String(100), nullable=True)  # which model made `embedding`
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class TenderChunk(Base):
+    """Cached embedding of one text chunk of a tender (chunks come from retrieval.chunk_pages, in order)."""
+    __tablename__ = "tender_chunks"
+    __table_args__ = (UniqueConstraint("tender_id", "idx"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    tender_id: Mapped[int] = mapped_column(ForeignKey("tenders.id"), index=True)
+    idx: Mapped[int] = mapped_column(Integer)
+    embedding: Mapped[list] = mapped_column(JSON)
+    embedding_model: Mapped[str] = mapped_column(String(100))

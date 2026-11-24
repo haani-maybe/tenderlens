@@ -10,7 +10,7 @@ checklist. A person decides every bid; TenderLens never submits anything.
 
 - Firm profiles, tender PDF upload, and extraction of requirements with verbatim-quote checking
 - Code-based eligibility verdicts (met / not met / needs review) and a checklist with days to deadline
-- Cited Q&A per tender (BM25 retrieval, quotes verified against the page, otherwise "Not stated in the document.")
+- Cited Q&A per tender (hybrid BM25 + embedding retrieval, quotes verified against the page, otherwise "Not stated in the document.")
 - Relevance shortlist per firm (keyword rules plus embedding similarity)
 - Daily PPRA ingestion through n8n
 - Login with per-user firm isolation (uploaded PDFs are private to the uploader)

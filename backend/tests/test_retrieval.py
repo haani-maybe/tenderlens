@@ -1,0 +1,58 @@
+from app.services.qa import ask, retrieve
+from app.services.retrieval import bm25_search, chunk_pages, dense_search, fuse, hybrid_search
+
+PAGES = ["Annual turnover of the bidder must exceed Rs. 50 million.",
+         "Bid security is payable by pay order.",
+         "Delivery within 30 days of the purchase order."]
+
+
+def vec_for(text: str) -> list[float]:
+    """Toy embedding: axis 0 = money/finance idea, axis 1 = delivery idea, axis 2 = other."""
+    t = text.lower()
+    return [1.0 if any(w in t for w in ("turnover", "revenue", "income")) else 0.0,
+            1.0 if any(w in t for w in ("delivery", "deliver")) else 0.0, 0.2]
+
+
+def test_fuse_rewards_agreement_between_rankings():
+    a = [{"page": 1, "text": "x"}, {"page": 2, "text": "y"}]
+    b = [{"page": 2, "text": "y"}, {"page": 3, "text": "z"}]
+    out = fuse([a, b], k=3)
+    assert out[0]["text"] == "y"  # in both lists
+    assert {c["text"] for c in out} == {"x", "y", "z"}
+
+
+def test_dense_finds_paraphrase_that_bm25_misses():
+    chunks = chunk_pages(PAGES)
+    vecs = [vec_for(c["text"]) for c in chunks]
+    q = "What yearly revenue is required?"
+    assert not [c for c in bm25_search(q, chunks) if c["page"] == 1]
+    assert dense_search(vec_for(q), chunks, vecs, 1)[0]["page"] == 1
+    assert hybrid_search(q, chunks, vecs, vec_for(q), k=2)[0]["page"] == 1
+
+
+class Embedder:
+    embed_model_id = "toy:1"
+
+    def embed(self, texts, kind="document"):
+        return [vec_for(t) for t in texts]
+
+    def answer_question(self, question, passages):
+        top = passages[0]
+        return {"answer": "see page", "citations": [{"page": top["page"], "quote": top["text"]}]}
+
+
+def test_ask_uses_chunk_vectors_when_given():
+    gw = Embedder()
+    vecs = [vec_for(c["text"]) for c in chunk_pages(PAGES)]
+    res = ask("What yearly revenue is required?", PAGES, gw, vecs)
+    assert res["citations"][0]["page"] == 1
+    assert ask("What yearly revenue is required?", PAGES, gw)["answer"] == "Not stated in the document."  # BM25 alone misses
+
+
+def test_retrieve_falls_back_to_bm25_when_query_embedding_fails():
+    class Down(Embedder):
+        def embed(self, texts, kind="document"):
+            raise RuntimeError("down")
+    vecs = [vec_for(c["text"]) for c in chunk_pages(PAGES)]
+    got = retrieve("bid security pay order", PAGES, Down(), vecs)
+    assert got and got[0]["page"] == 2

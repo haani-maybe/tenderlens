@@ -417,3 +417,40 @@ def test_unknown_criterion_type_becomes_other():
                     "required_documents": []}
     c = extract_tender(["hello"], GW()).criteria[0]
     assert c.type.value == "other" and c.verified
+
+
+# ---- hybrid Q&A: chunk vectors are cached per tender ----
+class CountingEmbedder(MockGateway):
+    embed_model_id = "toy:1"
+
+    def __init__(self):
+        self.calls = 0
+
+    def embed(self, texts, kind="document"):
+        self.calls += 1
+        return [[1.0, 0.0] for _ in texts]
+
+
+def test_ask_caches_chunk_embeddings_per_tender():
+    from app.db import SessionLocal
+    from app.models import TenderChunk
+    gw = CountingEmbedder()
+    with_gateway(gw)
+    try:
+        tid = upload()
+        base = gw.calls  # the upload itself embeds the tender text once
+        client.post(f"/tenders/{tid}/ask", json={"question": "Is EPADS registration required?"})
+        first_calls = gw.calls
+        with SessionLocal() as db:
+            n = db.query(TenderChunk).filter_by(tender_id=tid).count()
+        assert n > 0 and first_calls == base + 2  # one batch for the chunks, one for the question
+        client.post(f"/tenders/{tid}/ask", json={"question": "What is the bid security?"})
+        assert gw.calls == first_calls + 1  # only the new question is embedded
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_ask_without_embedding_model_still_answers_with_bm25():
+    tid = upload()
+    r = client.post(f"/tenders/{tid}/ask", json={"question": "Is EPADS registration required?"})
+    assert r.status_code == 200 and r.json()["citations"]

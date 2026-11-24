@@ -95,8 +95,8 @@ never by the LLM**; weak evidence becomes "Needs review".
 
 ### Planned engineering upgrades (decided 2026-11-24, in this order)
 Chosen because each improves the product, not only the write-up. Budget note: the user caps total OpenAI spend at about $1.50, so none of these may call a paid model in bulk without asking.
-1. **GitHub Actions CI**: run the backend tests (and the frontend build and `node n8n/test_parsers.js`) on every push and PR.
-2. **Hybrid retrieval for Q&A**: combine BM25 with embedding similarity (e.g. reciprocal rank fusion) in `app/services/retrieval.py`; compare BM25-only, vector-only and hybrid with the existing retrieval eval (Recall@5, MRR) before switching the default.
+1. **GitHub Actions CI** (DONE, `.github/workflows/ci.yml`; first run on GitHub not yet seen): run the backend tests (and the frontend build and `node n8n/test_parsers.js`) on every push and PR.
+2. **Hybrid retrieval for Q&A** (BUILT: `retrieval.py` fuse/dense/hybrid, `chunk_vectors.py`, `tender_chunks` table, migration 0004; `eval-retrieval --mode all` compares the three, but it needs a hand-written `qa_pairs.json`, so the choice of default is still unmeasured): combine BM25 with embedding similarity (e.g. reciprocal rank fusion) in `app/services/retrieval.py`; compare BM25-only, vector-only and hybrid with the existing retrieval eval (Recall@5, MRR) before switching the default.
 3. **pgvector**: move `embedding` columns from JSON to `vector(768)` (new Alembic migration; SQLite tests need a fallback) and do similarity search in SQL. Keep the per-vector model tag.
 4. **LLM usage logging, then Langfuse**: first log model, tokens, latency and estimated cost for every gateway call to a table (this also tracks the spend cap); then add Langfuse tracing on top of the same hook.
 5. **Docling with OCR fallback (conditional)**: only if scanned or image-only tender PDFs show up as real extraction failures. The current PyMuPDF text extraction works on the PPRA tenders seen so far.

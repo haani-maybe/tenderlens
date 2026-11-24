@@ -247,6 +247,27 @@ def cmd_eval_extraction(a):
         print("  WARNING: fewer than 50 labelled tenders; treat as a smoke test.")
 
 
+def _embedding_search(gw, mode):
+    """search(question, pages, k) for "dense" or "hybrid"; chunk vectors are embedded once per document."""
+    from app.services.retrieval import bm25_search, chunk_pages, dense_search, fuse
+    cache: dict = {}
+
+    def run(question, pages, k=5):
+        key = id(pages)
+        chunks = chunk_pages(pages)
+        if key not in cache:
+            vecs = []
+            for i in range(0, len(chunks), 64):
+                vecs += gw.embed([c["text"] for c in chunks[i:i + 64]], "document")
+            cache[key] = vecs
+        qv = gw.embed([question], "query")[0]
+        dense = dense_search(qv, chunks, cache[key], 20)
+        if mode == "dense":
+            return dense[:k]
+        return fuse([bm25_search(question, chunks, 20), dense], k)
+    return run
+
+
 def cmd_eval_retrieval(a):
     from app.models import Tender
     from app.services.retrieval import search
@@ -259,11 +280,20 @@ def cmd_eval_retrieval(a):
             continue
         pages = q["page"] if isinstance(q["page"], list) else [q["page"]]
         items.append({"question": q["question"], "gold_pages": pages, "pages_text": t.pages})
-    rep = evaluate_retrieval(items, search)
-    print(f"{rep['n']} questions ({missing} skipped): Recall@1 {rep['recall@1']:.2f}  "
-          f"Recall@5 {rep['recall@5']:.2f}  MRR {rep['mrr']:.2f}   (keyword/BM25 retrieval)")
-    for q in rep["misses"][:10]:
-        print("  missed:", q)
+    modes = ["bm25", "dense", "hybrid"] if a.mode == "all" else [a.mode]
+    if modes != ["bm25"]:
+        from app.ai.gateway import get_gateway
+        gw = get_gateway()
+        if not gw.embed_model_id:
+            sys.exit("dense/hybrid need an embedding model: set OPENAI_API_KEY or GEMINI_API_KEY")
+    rep = None
+    for mode in modes:
+        fn = search if mode == "bm25" else _embedding_search(gw, mode)
+        rep = evaluate_retrieval(items, fn)
+        print(f"{mode:7} {rep['n']} questions ({missing} skipped): Recall@1 {rep['recall@1']:.2f}  "
+              f"Recall@5 {rep['recall@5']:.2f}  MRR {rep['mrr']:.2f}")
+        for q in rep["misses"][:10]:
+            print("  missed:", q)
     if rep["n"] < 50:
         print("  WARNING: fewer than 50 questions; treat as a smoke test.")
 
@@ -441,6 +471,8 @@ def main(argv=None):
     s.add_argument("--rerun", action="store_true", help="call the model again instead of using stored extractions")
     s.set_defaults(fn=cmd_eval_extraction)
     s = sub.add_parser("eval-retrieval")
+    s.add_argument("--mode", choices=["bm25", "dense", "hybrid", "all"], default="bm25",
+                   help="all = compare the three (dense/hybrid embed the document chunks; small API cost)")
     s.add_argument("--qa", required=True)
     s.set_defaults(fn=cmd_eval_retrieval)
     s = sub.add_parser("export-train-pairs", help="all firm-tender pairs outside the test set, split by tender")
