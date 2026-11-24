@@ -31,7 +31,7 @@ Requires Docker.
 
 ```bash
 cp .env.example .env
-# edit .env: set SECRET_KEY, change INGEST_TOKEN, and add GEMINI_API_KEY
+# edit .env: set SECRET_KEY, change INGEST_TOKEN, and add OPENAI_API_KEY (or GEMINI_API_KEY)
 docker compose up -d --build db backend
 ```
 
@@ -42,9 +42,15 @@ including n8n (:5678) and the frontend (:5173):
 docker compose up --build
 ```
 
+### AI provider
+
+`AI_BACKEND=auto` uses OpenAI when `OPENAI_API_KEY` is set and Gemini when only `GEMINI_API_KEY` is set. Force one with
+`AI_BACKEND=openai` or `AI_BACKEND=gemini`. Model names are set in `.env` (`OPENAI_EXTRACT_MODEL`, `OPENAI_REASON_MODEL`,
+`OPENAI_EMBED_MODEL`). Any OpenAI-compatible server works through `OPENAI_BASE_URL`.
+
 ### Local embeddings (optional)
 
-Set `EMBED_BACKEND=ollama` to use BGE-M3 through Ollama instead of Gemini:
+Set `EMBED_BACKEND=ollama` to use BGE-M3 through Ollama instead of the hosted embedding model:
 
 ```bash
 ollama pull bge-m3

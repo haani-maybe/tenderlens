@@ -229,3 +229,77 @@ def test_vectors_from_different_models_are_never_compared():
     assert pair_similarity(f, same) == pytest.approx(1.0)
     assert pair_similarity(f, other) is None and pair_similarity(f, untagged) is None
     assert pair_similarity(f, SimpleNamespace(embedding=None, embedding_model=None)) is None
+
+
+# ---- OpenAI gateway ----
+def test_openai_json_call_and_fallback(monkeypatch):
+    import httpx
+    from app.ai.gateway import OpenAIGateway
+    from app.config import settings
+    sent = []
+
+    def fake_post(url, headers, json, timeout):
+        sent.append((url, headers, json))
+        body = {"choices": [{"finish_reason": "stop", "message": {"content": '{"relevant": true}'}}]}
+        return httpx.Response(200, json=body, request=httpx.Request("POST", url))
+    monkeypatch.setattr(httpx, "post", fake_post)
+    monkeypatch.setattr(settings, "openai_api_key", "sk-test")
+    assert OpenAIGateway().classify_relevance("PROMPT") == {"relevant": True}
+    url, headers, payload = sent[0]
+    assert url.endswith("/chat/completions") and headers["Authorization"] == "Bearer sk-test"
+    assert payload["response_format"] == {"type": "json_object"} and payload["temperature"] == 0
+    assert payload["model"] == settings.openai_extract_model
+    OpenAIGateway().answer_question("q?", [{"page": 1, "text": "t"}])
+    assert sent[-1][2]["model"] == settings.openai_reason_model
+
+
+def test_openai_truncated_answer_is_rejected(monkeypatch):
+    import httpx
+    from app.ai.gateway import OpenAIGateway
+    body = {"choices": [{"finish_reason": "length", "message": {"content": '{"a":'}}]}
+    monkeypatch.setattr(httpx, "post", lambda url, headers, json, timeout: httpx.Response(
+        200, json=body, request=httpx.Request("POST", url)))
+    with pytest.raises(ValueError):
+        OpenAIGateway()._call("m", "p")
+
+
+def test_openai_embed_orders_normalizes_and_checks_count(monkeypatch):
+    import httpx
+    from app.ai.gateway import OpenAIGateway
+    sent = {}
+
+    def fake_post(url, headers, json, timeout):
+        sent.update(url=url, json=json)
+        data = [{"index": 1, "embedding": [0.0, 5.0]}, {"index": 0, "embedding": [3.0, 4.0]}]
+        return httpx.Response(200, json={"data": data}, request=httpx.Request("POST", url))
+    monkeypatch.setattr(httpx, "post", fake_post)
+    gw = OpenAIGateway()
+    assert gw.embed(["a", "b"]) == [[0.6, 0.8], [0.0, 1.0]]
+    assert sent["url"].endswith("/embeddings") and sent["json"]["dimensions"] == 768
+    assert gw.embed_model_id == "openai:text-embedding-3-small"
+    with pytest.raises(ValueError):
+        gw.embed(["a", "b", "c"])
+
+
+def test_backend_selection(monkeypatch):
+    from app.ai import gateway
+    from app.config import settings
+    monkeypatch.setattr(settings, "openai_api_key", "")
+    monkeypatch.setattr(settings, "gemini_api_key", "")
+    assert isinstance(gateway.get_gateway(), gateway.MockGateway)
+    monkeypatch.setattr(settings, "gemini_api_key", "g")
+    assert isinstance(gateway.get_gateway(), gateway.GeminiGateway)
+    monkeypatch.setattr(settings, "openai_api_key", "o")
+    assert isinstance(gateway.get_gateway(), gateway.OpenAIGateway)  # OpenAI wins in auto
+    monkeypatch.setattr(settings, "ai_backend", "gemini")
+    assert isinstance(gateway.get_gateway(), gateway.GeminiGateway)
+    monkeypatch.setattr(settings, "openai_api_key", "")
+    monkeypatch.setattr(settings, "ai_backend", "openai")
+    with pytest.raises(RuntimeError):
+        gateway.get_gateway()
+
+
+def test_openai_relevance_backend_requires_key():
+    from app.ai.gateway import get_relevance_backend
+    with pytest.raises(RuntimeError):
+        get_relevance_backend("openai")

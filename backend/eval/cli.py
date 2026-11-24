@@ -339,7 +339,7 @@ def cmd_silver_label(a):
     gw = get_relevance_backend(a.backend)
     if a.backend == "ollama" and not a.model:
         sys.exit("--model is required with --backend ollama, e.g. --model qwen2.5:7b")
-    model = a.model or settings.gemini_reason_model
+    model = a.model or (settings.openai_reason_model if a.backend == "openai" else settings.gemini_reason_model)
     done = {(r["firm_id"], r["tender_id"]): r for r in read_jsonl(a.out) if r.get("label") is not None}
     out, failed = list(done.values()), 0
     todo = [r for r in read_jsonl(a.inp) if (r["firm_id"], r["tender_id"]) not in done]
@@ -452,7 +452,7 @@ def main(argv=None):
     s = sub.add_parser("silver-label", help="label training pairs with gemini (needs GEMINI_API_KEY); resumable")
     s.add_argument("--in", dest="inp", required=True)
     s.add_argument("--out", required=True)
-    s.add_argument("--backend", choices=["gemini", "ollama"], default="gemini")
+    s.add_argument("--backend", choices=["gemini", "openai", "ollama"], default="gemini")
     s.add_argument("--model", default="", help="gemini default: GEMINI_REASON_MODEL; required for ollama (e.g. qwen2.5:7b)")
     s.add_argument("--limit", type=int, default=0)
     s.set_defaults(fn=cmd_silver_label)
@@ -472,7 +472,7 @@ def main(argv=None):
     s.set_defaults(fn=cmd_build_sft)
     s = sub.add_parser("eval-classifier", help="score an LLM relevance classifier on the hand-labelled CSV")
     s.add_argument("--labels", required=True)
-    s.add_argument("--backend", choices=["gemini", "ollama"], required=True)
+    s.add_argument("--backend", choices=["gemini", "openai", "ollama"], required=True)
     s.add_argument("--model", default=None)
     s.set_defaults(fn=cmd_eval_classifier)
     s = sub.add_parser("kappa")

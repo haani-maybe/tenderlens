@@ -87,6 +87,62 @@ class GeminiGateway(AIGateway):
         return [normalize(e["values"]) for e in r.json()["embeddings"]]
 
 
+class OpenAIGateway(AIGateway):
+    """OpenAI Chat Completions (JSON mode) and Embeddings. Also works with OpenAI-compatible servers via OPENAI_BASE_URL."""
+
+    EMBED_DIMS = 768  # same width as the Gemini vectors; text-embedding-3 models support shortening
+
+    @property
+    def embed_model_id(self) -> str:
+        return f"openai:{settings.openai_embed_model}"
+
+    def _headers(self) -> dict:
+        return {"Authorization": f"Bearer {settings.openai_api_key}"}
+
+    def _call(self, model: str, prompt: str) -> dict:
+        r = httpx.post(
+            f"{settings.openai_base_url.rstrip('/')}/chat/completions",
+            headers=self._headers(),
+            json={"model": model, "messages": [{"role": "user", "content": prompt}],
+                  "response_format": {"type": "json_object"}, "temperature": 0},
+            timeout=120,
+        )
+        r.raise_for_status()
+        choice = r.json()["choices"][0]
+        if choice.get("finish_reason") == "length":
+            raise ValueError("OpenAI response was truncated")
+        return json.loads(choice["message"]["content"])
+
+    def extract_requirements(self, pages: list[str]) -> dict:
+        prompt = EXTRACT_V1.replace("{document}", _document(pages))
+        try:
+            return self._call(settings.openai_extract_model, prompt)
+        except (ValueError, KeyError, httpx.HTTPError):
+            return self._call(settings.openai_reason_model, prompt)
+
+    def answer_question(self, question: str, passages: list[dict]) -> dict:
+        prompt = QA_V1.replace("{question}", question).replace("{passages}", _passages(passages))
+        return self._call(settings.openai_reason_model, prompt)
+
+    def classify_relevance(self, prompt: str, model: str | None = None) -> dict:
+        return self._call(model or settings.openai_extract_model, prompt)
+
+    def embed(self, texts: list[str], kind: str = "document") -> list[list[float]]:
+        # OpenAI embeddings take no query/document task type, so `kind` is unused.
+        r = httpx.post(
+            f"{settings.openai_base_url.rstrip('/')}/embeddings",
+            headers=self._headers(),
+            json={"model": settings.openai_embed_model, "input": [t[:8000] for t in texts],
+                  "dimensions": self.EMBED_DIMS},
+            timeout=60,
+        )
+        r.raise_for_status()
+        data = sorted(r.json()["data"], key=lambda d: d["index"])
+        if len(data) != len(texts):
+            raise ValueError("OpenAI returned the wrong number of embeddings")
+        return [normalize(d["embedding"]) for d in data]
+
+
 _NUM = r"(?:Rs\.?|PKR)\s*([\d,\.]+)\s*(million|billion|crore|lac|lakh)?"
 _MULT = {"million": 10**6, "billion": 10**9, "crore": 10**7, "lac": 10**5, "lakh": 10**5, "": 1}
 _WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
@@ -181,9 +237,13 @@ class OllamaGateway(AIGateway):
 
 
 def get_relevance_backend(name: str) -> AIGateway:
-    """name: "gemini" or "ollama". Fails loudly instead of falling back to the mock."""
+    """name: "openai", "gemini" or "ollama". Fails loudly instead of falling back to the mock."""
     if name == "ollama":
         return OllamaGateway()
+    if name == "openai":
+        if not settings.openai_api_key:
+            raise RuntimeError("OPENAI_API_KEY is empty")
+        return OpenAIGateway()
     if name == "gemini":
         if not settings.gemini_api_key:
             raise RuntimeError("GEMINI_API_KEY is empty")
@@ -214,6 +274,17 @@ class _LocalEmbeddings(AIGateway):
         return self.embedder.embed(texts, kind)
 
 
+def _base_gateway() -> AIGateway:
+    choice = settings.ai_backend.lower()
+    if choice == "auto":
+        choice = "openai" if settings.openai_api_key else "gemini" if settings.gemini_api_key else "mock"
+    if choice == "mock":
+        return MockGateway()
+    if choice in ("openai", "gemini"):
+        return get_relevance_backend(choice)
+    raise ValueError(f"Unknown AI_BACKEND {settings.ai_backend!r}")
+
+
 def get_gateway() -> AIGateway:
-    base = GeminiGateway() if settings.gemini_api_key else MockGateway()
+    base = _base_gateway()
     return _LocalEmbeddings(base, OllamaGateway()) if settings.embed_backend == "ollama" else base

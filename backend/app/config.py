@@ -14,8 +14,15 @@ class Settings(BaseSettings):
     ollama_url: str = "http://localhost:11434"
     ollama_model: str = "tenderlens-relevance"
     ollama_embed_model: str = "bge-m3"
-    # "gemini" = embed with the main gateway (Gemini when a key is set); "ollama" = local BGE-M3.
-    embed_backend: str = "gemini"
+    # "ollama" = local BGE-M3; anything else embeds with the main gateway (OpenAI/Gemini).
+    embed_backend: str = "hosted"
+    # "auto" picks OpenAI if its key is set, else Gemini if its key is set, else the offline mock.
+    ai_backend: str = "auto"  # auto | openai | gemini | mock
+    openai_api_key: str = ""
+    openai_base_url: str = "https://api.openai.com/v1"
+    openai_extract_model: str = "gpt-6-luna"  # extraction, relevance (cheap, high volume)
+    openai_reason_model: str = "gpt-6.2-sol"  # Q&A and the extraction fallback
+    openai_embed_model: str = "text-embedding-3-small"
     gemini_api_key: str = ""
     gemini_extract_model: str = "gemini-3.1-flash-lite"
     gemini_reason_model: str = "gemini-3.5-flash"
