@@ -48,7 +48,7 @@ never by the LLM**; weak evidence becomes "Needs review".
     Not yet used by the shortlist (waits on the T3 comparison).
   - Migrations run automatically at startup (`app/migrate.py`). A test fails if a model changes without a migration.
 - **CI (new):** `.github/workflows/ci.yml` runs backend pytest, the frontend build and `node n8n/test_parsers.js` on push
-  to `main` and on PRs. **It was pushed 2026-11-24 but its first run on GitHub has not been checked** (`gh run list`).
+  to `main` and on PRs. The first run on GitHub (2026-11-24) passed.
 - **n8n** `n8n/`: `parsers.js` (tested on saved real PPRA pages), `build_workflow.js` generates
   `workflows/ppra_daily.json` (daily 06:00 PKT, pages 1-3, 3 s between requests, email alert on problems).
   `ingest_batch.js` is a one-off batch ingest. Workflow imports cleanly into n8n.
@@ -102,17 +102,16 @@ never by the LLM**; weak evidence becomes "Needs review".
 ## Suggested next steps (in order)
 1. **User labels `labelling_pairs.csv`.** Then run `eval-relevance`, set `SIM_BORDERLINE`/`SIM_RELEVANT`, and compare option (c)
    with `eval-classifier --backend openai` (about 100 cheap calls).
-2. Check the first GitHub Actions run and fix anything that fails there.
-3. Planned engineering upgrades (below): pgvector, usage logging then Langfuse, Docling only if needed.
-4. Write `gold_fields.json` and `qa_pairs.json` (10-20 items each) and run `eval-extraction` and `eval-retrieval --mode all`.
-5. View the frontend in a browser (never done); harden login (rate limit at least).
-6. Import and activate the n8n workflow; decide on screen-first extraction before it runs daily.
-7. Email/Calendar reminders. Tighten synonym lists using the labelled errors.
-8. More tenders plus the fine-tune pipeline (`backend/eval/README.md` section 4, then `training/README.md`), only if the comparison needs it.
+2. Planned engineering upgrades (below): pgvector, usage logging then Langfuse, Docling only if needed.
+3. Write `gold_fields.json` and `qa_pairs.json` (10-20 items each) and run `eval-extraction` and `eval-retrieval --mode all`.
+4. View the frontend in a browser (never done); harden login (rate limit at least).
+5. Import and activate the n8n workflow; decide on screen-first extraction before it runs daily.
+6. Email/Calendar reminders. Tighten synonym lists using the labelled errors.
+7. More tenders plus the fine-tune pipeline (`backend/eval/README.md` section 4, then `training/README.md`), only if the comparison needs it.
 
 ### Planned engineering upgrades (decided 2026-11-24)
 Each improves the product, not only the write-up.
-1. **GitHub Actions CI**: DONE (see above; first run unchecked).
+1. **GitHub Actions CI**: DONE (first GitHub run passed).
 2. **Hybrid retrieval for Q&A**: BUILT; the measurement against BM25-only and vector-only is still to do.
 3. **pgvector**: move `embedding` columns (firms, tenders, `tender_chunks`) from JSON to `vector(768)` with a new Alembic
    migration (SQLite tests need a fallback) and do similarity search in SQL. Keep the per-vector model tag.
