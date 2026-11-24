@@ -61,7 +61,7 @@ never by the LLM**; weak evidence becomes "Needs review".
 4. **Login is not hardened:** no rate limit on `/auth/login`, no password reset, no email verification, token in localStorage.
 5. Email reminders and Google Calendar (C7) not built (dates are computed in code already).
 6. n8n workflow not imported into a running n8n, SMTP credential not attached, never run end to end on schedule.
-7. Not built: Celery/Redis workers (extraction runs inside the request), MinIO storage (PDFs sit in a Docker volume),
+7. Not built (see "Planned engineering upgrades" below for the ones we will build): Celery/Redis workers (extraction runs inside the request), MinIO storage (PDFs sit in a Docker volume),
    pgvector (vectors are JSON columns, cosine in Python; fine for hundreds of tenders), Docling/OCR, tool-calling
    eligibility agent, compliance drafting, corrigendum tracking, WhatsApp, Langfuse, CI/CD, deployment.
 8. Scraping PPRA: polite rate limit only; **PPRA terms/robots not checked**.
@@ -92,6 +92,16 @@ never by the LLM**; weak evidence becomes "Needs review".
 5. View the frontend in a browser (never done) and harden login (rate limit at least).
 6. Email/Calendar reminders. 7. Tighten synonym lists using the labelled errors.
 8. Import and activate the n8n workflow; verify on schedule.
+
+### Planned engineering upgrades (decided 2026-11-24, in this order)
+Chosen because each improves the product, not only the write-up. Budget note: the user caps total OpenAI spend at about $1.50, so none of these may call a paid model in bulk without asking.
+1. **GitHub Actions CI**: run the backend tests (and the frontend build and `node n8n/test_parsers.js`) on every push and PR.
+2. **Hybrid retrieval for Q&A**: combine BM25 with embedding similarity (e.g. reciprocal rank fusion) in `app/services/retrieval.py`; compare BM25-only, vector-only and hybrid with the existing retrieval eval (Recall@5, MRR) before switching the default.
+3. **pgvector**: move `embedding` columns from JSON to `vector(768)` (new Alembic migration; SQLite tests need a fallback) and do similarity search in SQL. Keep the per-vector model tag.
+4. **LLM usage logging, then Langfuse**: first log model, tokens, latency and estimated cost for every gateway call to a table (this also tracks the spend cap); then add Langfuse tracing on top of the same hook.
+5. **Docling with OCR fallback (conditional)**: only if scanned or image-only tender PDFs show up as real extraction failures. The current PyMuPDF text extraction works on the PPRA tenders seen so far.
+
+Decided against: a tool-calling eligibility agent. Eligibility is deterministic code by design (numbers and dates are never compared by the LLM); an agent would add cost and variability for no gain.
 
 ## How to run (Windows 11, Git Bash / PowerShell)
 - **No Python on the host.** Everything Python runs in Docker. Docker Desktop may need starting:
