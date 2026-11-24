@@ -1,7 +1,7 @@
 import re
 
 from ..ai.gateway import AIGateway
-from ..schemas import TenderExtraction
+from ..schemas import CriterionType, TenderExtraction
 
 
 def _norm(s: str) -> str:
@@ -23,6 +23,10 @@ def _drop_nulls(x):
 
 def extract_tender(pages: list[str], gateway: AIGateway) -> TenderExtraction:
     raw = _drop_nulls(gateway.extract_requirements(pages))
+    known = {c.value for c in CriterionType}
+    for c in raw.get("criteria", []):
+        if isinstance(c, dict) and c.get("type") not in known:
+            c["type"] = CriterionType.other.value  # unknown kinds still show up, as "other"
     ext = TenderExtraction.model_validate(raw)
     # Every extracted item must cite a verbatim quote; unverified ones are flagged, not trusted.
     for item in [*ext.criteria, *ext.required_documents]:

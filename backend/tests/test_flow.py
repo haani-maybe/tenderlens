@@ -406,3 +406,14 @@ def test_null_fields_from_the_model_are_treated_as_absent():
             return {"title": None, "closing_date": None, "criteria": [], "required_documents": []}
     ext = extract_tender(["x"], GW())
     assert ext.title == "" and ext.closing_date is None
+
+
+def test_unknown_criterion_type_becomes_other():
+    from app.services.extraction import extract_tender
+
+    class GW:
+        def extract_requirements(self, pages):
+            return {"criteria": [{"type": "made_up_kind", "text": "x", "quote": "hello", "page": 1}],
+                    "required_documents": []}
+    c = extract_tender(["hello"], GW()).criteria[0]
+    assert c.type.value == "other" and c.verified
