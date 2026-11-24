@@ -247,8 +247,10 @@ def test_openai_json_call_and_fallback(monkeypatch):
     assert OpenAIGateway().classify_relevance("PROMPT") == {"relevant": True}
     url, headers, payload = sent[0]
     assert url.endswith("/chat/completions") and headers["Authorization"] == "Bearer sk-test"
-    assert payload["response_format"] == {"type": "json_object"} and payload["temperature"] == 0
+    assert payload["response_format"] == {"type": "json_object"} and "temperature" not in payload  # gpt-5 default
     assert payload["model"] == settings.openai_extract_model
+    OpenAIGateway()._call("gpt-4o-mini", "p")
+    assert sent[-1][2]["temperature"] == 0
     OpenAIGateway().answer_question("q?", [{"page": 1, "text": "t"}])
     assert sent[-1][2]["model"] == settings.openai_reason_model
 

@@ -20,8 +20,8 @@ class Settings(BaseSettings):
     ai_backend: str = "auto"  # auto | openai | gemini | mock
     openai_api_key: str = ""
     openai_base_url: str = "https://api.openai.com/v1"
-    openai_extract_model: str = "gpt-6-luna"  # extraction, relevance (cheap, high volume)
-    openai_reason_model: str = "gpt-6.2-sol"  # Q&A and the extraction fallback
+    openai_extract_model: str = "gpt-5-nano"  # extraction, relevance (cheap, high volume)
+    openai_reason_model: str = "gpt-5-mini"  # Q&A and the extraction fallback
     openai_embed_model: str = "text-embedding-3-small"
     gemini_api_key: str = ""
     gemini_extract_model: str = "gemini-3.1-flash-lite"

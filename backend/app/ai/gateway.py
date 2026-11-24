@@ -100,13 +100,12 @@ class OpenAIGateway(AIGateway):
         return {"Authorization": f"Bearer {settings.openai_api_key}"}
 
     def _call(self, model: str, prompt: str) -> dict:
-        r = httpx.post(
-            f"{settings.openai_base_url.rstrip('/')}/chat/completions",
-            headers=self._headers(),
-            json={"model": model, "messages": [{"role": "user", "content": prompt}],
-                  "response_format": {"type": "json_object"}, "temperature": 0},
-            timeout=120,
-        )
+        body = {"model": model, "messages": [{"role": "user", "content": prompt}],
+                "response_format": {"type": "json_object"}}
+        if not model.startswith(("gpt-5", "o1", "o3", "o4")):
+            body["temperature"] = 0  # reasoning models only accept the default
+        r = httpx.post(f"{settings.openai_base_url.rstrip('/')}/chat/completions",
+                       headers=self._headers(), json=body, timeout=120)
         r.raise_for_status()
         choice = r.json()["choices"][0]
         if choice.get("finish_reason") == "length":
