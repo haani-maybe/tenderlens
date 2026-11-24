@@ -377,3 +377,32 @@ def test_switching_embedding_model_reembeds_everything(monkeypatch):
             assert db.get(Firm, fid).embedding_model == "test:b"
     finally:
         app.dependency_overrides.clear()
+
+
+def test_wrong_page_citation_is_corrected_only_when_quote_is_unique():
+    from app.services.extraction import extract_tender
+
+    class GW:
+        def __init__(self, page):
+            self.page = page
+
+        def extract_requirements(self, pages):
+            return {"criteria": [{"type": "atl_status", "text": "x", "quote": "must be an active taxpayer",
+                                  "page": self.page}], "required_documents": []}
+    pages = ["intro", "Bidder must be an active taxpayer.", "other"]
+    fixed = extract_tender(pages, GW(3)).criteria[0]
+    assert fixed.verified and fixed.page == 2
+    dup = extract_tender(pages + ["Bidder must be an active taxpayer."], GW(1)).criteria[0]
+    assert not dup.verified and dup.page == 1  # ambiguous: stays flagged
+    fake = extract_tender(["a", "b"], GW(1)).criteria[0]
+    assert not fake.verified
+
+
+def test_null_fields_from_the_model_are_treated_as_absent():
+    from app.services.extraction import extract_tender
+
+    class GW:
+        def extract_requirements(self, pages):
+            return {"title": None, "closing_date": None, "criteria": [], "required_documents": []}
+    ext = extract_tender(["x"], GW())
+    assert ext.title == "" and ext.closing_date is None
