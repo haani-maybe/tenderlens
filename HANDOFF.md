@@ -53,7 +53,7 @@ never by the LLM**; weak evidence becomes "Needs review".
   `workflows/ppra_daily.json` (daily 06:00 PKT, pages 1-3, 3 s between requests, email alert on problems).
   `ingest_batch.js` is a one-off batch ingest. Workflow imports cleanly into n8n.
 - **Frontend** `frontend/` (React + Vite): login/register, tabs Shortlist / Check a tender / Firm, log out.
-  Builds; **never viewed in a browser**.
+  Builds; viewed in a browser 2026-11-25 (register, firm, shortlist, eligibility check all worked, no console errors; a local test account uitest@tenderlens.test exists in the dev DB).
 - **Eval tooling** `backend/eval/` (see `backend/eval/README.md`): seed 10 synthetic firms, export labelling CSV, relevance
   eval with threshold sweep, extraction eval, retrieval eval, Cohen's kappa, fine-tune data pipeline (`export-train-pairs`,
   `silver-label --backend gemini|openai|ollama`, `silver-check`, `silver-accuracy`, `build-sft`, `eval-classifier`).
@@ -104,7 +104,7 @@ never by the LLM**; weak evidence becomes "Needs review".
    `eval-classifier --backend openai` (about 100 cheap calls, ask first).
 2. Planned engineering upgrades (below): pgvector, usage logging then Langfuse, Docling only if needed.
 3. Write `gold_fields.json` and `qa_pairs.json` (10-20 items each) and run `eval-extraction` and `eval-retrieval --mode all`.
-4. View the frontend in a browser (never done); harden login (rate limit at least).
+4. Frontend smoke-tested; still to do: password reset, deeper UI review (Check a tender upload, Q&A).
 5. Import and activate the n8n workflow; decide on screen-first extraction before it runs daily.
 6. Email/Calendar reminders. Tighten synonym lists using the labelled errors.
 7. More tenders plus the fine-tune pipeline (`backend/eval/README.md` section 4, then `training/README.md`), only if the comparison needs it.
