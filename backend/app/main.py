@@ -6,7 +6,7 @@ import uuid
 from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 
 from sqlalchemy import or_
 
@@ -24,9 +24,10 @@ from .services.eligibility import build_checklist, check_tender
 from .services.extraction import extract_tender
 from .services.ingest import fetch_pdf
 from .services.parsing import parse_pdf
-from .services.embeddings import firm_text, pair_similarity, tender_text
+from .services.embeddings import firm_text, tender_text
 from .services.relevance import score_tender, with_similarity
-from .services.chunk_vectors import chunk_vectors
+from .services.chunk_vectors import ensure_chunk_vectors
+from .services.vectors import nearest_chunks, tender_similarities
 from .services.qa import ask
 from .services.reminders import closing_date_of, days_left, due_reminders, mark_sent
 from .services.screening import ensure_extracted, extract_now, wants_extraction_on_ingest
@@ -335,9 +336,11 @@ def shortlist(include_borderline: bool = True, firm: Firm = Depends(owned_firm),
         except Exception:
             pass  # rules-only
     out = []
-    for t in db.query(Tender).filter(visible_to(user)).order_by(Tender.id.desc()).limit(500).all():
-        sim = pair_similarity(firm, t)
-        r = with_similarity(score_tender(t, firm), sim)
+    tenders = (db.query(Tender).options(defer(Tender.embedding))  # similarities come from the database, not Python
+               .filter(visible_to(user)).order_by(Tender.id.desc()).limit(500).all())
+    sims = tender_similarities(db, firm.embedding, firm.embedding_model, [t.id for t in tenders])
+    for t in tenders:
+        r = with_similarity(score_tender(t, firm), sims.get(t.id))
         if r["level"] == "relevant" or (include_borderline and r["level"] == "borderline"):
             out.append({"id": t.id, "title": t.title or t.filename, "agency": t.agency, "closing": t.closing_text,
                         "source_id": t.source_id, "url": t.source_url, "status": t.status, **r})
@@ -351,9 +354,12 @@ class Question(BaseModel):
 @app.post("/tenders/{tender_id}/ask")
 def ask_tender(body: Question, t: Tender = Depends(_tender), gateway: AIGateway = Depends(get_gateway),
                db: Session = Depends(get_db)):
-    vecs = chunk_vectors(db, t, gateway) if settings.qa_retrieval == "hybrid" else None
+    dense = None
+    if settings.qa_retrieval == "hybrid" and ensure_chunk_vectors(db, t, gateway):
+        mid = gateway.embed_model_id
+        dense = lambda qvec, k: nearest_chunks(db, t.id, mid, qvec, k)  # noqa: E731 - runs in the database
     with usage_ref(f"tender:{t.id}"):
-        return ask(body.question, t.pages, gateway, vecs)
+        return ask(body.question, t.pages, gateway, None, dense)
 
 
 @app.get("/tenders/{tender_id}/eligibility/{firm_id}")

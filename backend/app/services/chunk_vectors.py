@@ -8,18 +8,33 @@ from .retrieval import chunk_pages
 BATCH = 64
 
 
-def chunk_vectors(db: Session, tender: Tender, gateway: AIGateway) -> list[list[float]] | None:
-    """Vectors for chunk_pages(tender.pages), or None if they cannot be had (no embedding model, API down)."""
+def ensure_chunk_vectors(db: Session, tender: Tender, gateway: AIGateway) -> bool:
+    """Make sure tender_chunks holds this tender's current chunk vectors (embedding them once if not).
+    False if they cannot be had (no embedding model, API down). Does not load the vectors: search them with
+    services.vectors.nearest_chunks, which runs inside the database."""
     mid = gateway.embed_model_id
     if not mid:
-        return None
-    chunks = chunk_pages(tender.pages or [])
-    if not chunks:
+        return False
+    n = len(chunk_pages(tender.pages or []))
+    if not n:
+        return False
+    if db.query(TenderChunk).filter_by(tender_id=tender.id, embedding_model=mid).count() == n:
+        return True
+    return _embed_and_store(db, tender, gateway, mid) is not None
+
+
+def chunk_vectors(db: Session, tender: Tender, gateway: AIGateway) -> list[list[float]] | None:
+    """Vectors for chunk_pages(tender.pages) as Python lists, or None if they cannot be had."""
+    mid = gateway.embed_model_id
+    if not ensure_chunk_vectors(db, tender, gateway):
         return None
     rows = (db.query(TenderChunk).filter_by(tender_id=tender.id, embedding_model=mid)
             .order_by(TenderChunk.idx).all())
-    if len(rows) == len(chunks):
-        return [r.embedding for r in rows]
+    return [r.embedding for r in rows]
+
+
+def _embed_and_store(db: Session, tender: Tender, gateway: AIGateway, mid: str) -> list[list[float]] | None:
+    chunks = chunk_pages(tender.pages or [])
     try:
         vecs: list[list[float]] = []
         for i in range(0, len(chunks), BATCH):

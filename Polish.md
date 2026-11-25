@@ -4,9 +4,7 @@ Optional and engineering-upgrade work, deferred until the core product and the f
 Keep OpenAI spend minimal (budget about $1.50 total); nothing here should run bulk paid calls without asking.
 
 ## Engineering upgrades
-(Done: usage logging with a spend cap, and Langfuse tracing. See HANDOFF.md.)
-- **pgvector.** Move the `embedding` columns (firms, tenders, `tender_chunks`) from JSON to `vector(768)` with a new Alembic
-  migration (SQLite tests need a fallback) and do similarity search in SQL. Keep the per-vector model tag.
+(Done: usage logging with a spend cap, Langfuse tracing, and pgvector. See HANDOFF.md.)
 - **Docling / OCR fallback (conditional).** Only if scanned or image-only PDFs show up as real extraction failures.
   PyMuPDF text extraction works on the PPRA tenders seen so far.
 - **Background workers (Celery + Redis).** Extraction currently runs inside the request.

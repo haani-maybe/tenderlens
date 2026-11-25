@@ -26,7 +26,7 @@ checklist. A person decides every bid; TenderLens never submits anything.
 | `n8n/` | PPRA parsers, the daily ingest workflow and the deadline-reminder workflow |
 | `langfuse/` | Optional self-hosted Langfuse stack for tracing model calls (`langfuse/README.md`) |
 | `training/` | QLoRA fine-tune notebook for the relevance classifier |
-| `docker-compose.yml` | Postgres (pgvector), Redis, MinIO, backend, n8n, frontend |
+| `docker-compose.yml` | Postgres (with pgvector for embeddings), Redis, MinIO, backend, n8n, frontend |
 
 ## Getting started
 
@@ -65,8 +65,11 @@ run `POST /admin/embed-missing` after switching.
 ## Tests and tools
 
 ```bash
-# backend tests (from backend/, using the built image)
+# backend tests (from backend/, using the built image); SQLite by default
 docker run --rm -v "$(pwd):/srv" -w /srv tenderlens-backend python -m pytest -q
+# the same tests on PostgreSQL + pgvector (create an empty database first)
+docker run --rm --network tenderlens_default -e TEST_DATABASE_URL=postgresql+psycopg://tenderlens:tenderlens@db:5432/tl_test \
+  -v "$(pwd):/srv" -w /srv tenderlens-backend python -m pytest -q
 
 # evaluation CLI
 docker compose exec -T backend python -m eval.cli <command>

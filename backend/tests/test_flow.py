@@ -2,7 +2,7 @@ import os
 import tempfile
 
 _tmp = tempfile.mkdtemp()
-os.environ["DATABASE_URL"] = f"sqlite:///{_tmp}/test.db"
+os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{_tmp}/test.db"  # set it to run on PostgreSQL
 os.environ["UPLOAD_DIR"] = f"{_tmp}/uploads"
 os.environ["GEMINI_API_KEY"] = ""
 os.environ["INGEST_TOKEN"] = "test-token"
@@ -817,3 +817,31 @@ def test_langfuse_input_is_clipped_and_a_broken_client_never_breaks_calls(monkey
             raise RuntimeError("langfuse down")
     monkeypatch.setattr(tracing, "_client", Broken())
     assert OpenAIGateway().classify_relevance("hi") == {"answer": "x", "citations": []}  # call still works
+
+
+# ---- vector search (SQL on PostgreSQL, Python on SQLite; same answers) ----
+def test_tender_similarities_and_nearest_chunks():
+    from app.db import SessionLocal
+    from app.models import Tender, TenderChunk
+    from app.services.vectors import nearest_chunks, tender_similarities
+    a, b, c = [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.6, 0.8, 0.0]
+    with SessionLocal() as db:
+        ts = [Tender(filename=f"v{i}.pdf", pdf_path="x", pages=["p"], title=f"vec {i}", embedding=v, embedding_model=m)
+              for i, (v, m) in enumerate([(a, "m:1"), (b, "m:1"), (c, "m:1"), (a, "other:2"), (None, "m:1")])]
+        db.add_all(ts)
+        db.commit()
+        ids = [t.id for t in ts]
+        sims = tender_similarities(db, a, "m:1", ids)
+        assert set(sims) == {ids[0], ids[1], ids[2]}  # another model's vector and a missing vector are left out
+        assert abs(sims[ids[0]] - 1.0) < 1e-6 and abs(sims[ids[1]]) < 1e-6 and abs(sims[ids[2]] - 0.6) < 1e-6
+        assert tender_similarities(db, a, "no:such", ids) == {} and tender_similarities(db, None, "m:1", ids) == {}
+        vecs = db.query(Tender.embedding).filter(Tender.id == ids[2]).scalar()
+        assert vecs == [0.6, 0.8, 0.0] and isinstance(vecs, list)  # plain list of floats, not an array type
+
+        tid = ids[0]
+        db.add_all(TenderChunk(tender_id=tid, idx=i, embedding=v, embedding_model="m:1") for i, v in enumerate([b, c, a]))
+        db.add(TenderChunk(tender_id=tid, idx=3, embedding=a, embedding_model="other:2"))
+        db.commit()
+        top = nearest_chunks(db, tid, "m:1", a, 2)
+        assert [i for i, _ in top] == [2, 1] and abs(top[0][1] - 1.0) < 1e-6  # best first, other model ignored
+        assert nearest_chunks(db, tid, "m:1", a, 10)[-1][0] == 0

@@ -4,6 +4,7 @@ from sqlalchemy import JSON, ForeignKey, UniqueConstraint, Boolean, DateTime, Fl
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .db import Base
+from .vector_type import Embedding
 
 
 class User(Base):
@@ -29,7 +30,7 @@ class Firm(Base):
     turnover: Mapped[dict] = mapped_column(JSON, default=dict)
     # [{"title": str, "value_pkr": int, "year": int, "sector": str}]
     past_contracts: Mapped[list] = mapped_column(JSON, default=list)
-    embedding: Mapped[list | None] = mapped_column(JSON(none_as_null=True), nullable=True)
+    embedding: Mapped[list | None] = mapped_column(Embedding, nullable=True)
     embedding_model: Mapped[str | None] = mapped_column(String(100), nullable=True)  # which model made `embedding`
 
 
@@ -52,7 +53,7 @@ class Tender(Base):
     category: Mapped[str] = mapped_column(String(100), default="")
     sector: Mapped[str] = mapped_column(String(100), default="")
     closing_text: Mapped[str] = mapped_column(String(100), default="")
-    embedding: Mapped[list | None] = mapped_column(JSON(none_as_null=True), nullable=True)
+    embedding: Mapped[list | None] = mapped_column(Embedding, nullable=True)
     embedding_model: Mapped[str | None] = mapped_column(String(100), nullable=True)  # which model made `embedding`
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
@@ -64,7 +65,7 @@ class TenderChunk(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     tender_id: Mapped[int] = mapped_column(ForeignKey("tenders.id"), index=True)
     idx: Mapped[int] = mapped_column(Integer)
-    embedding: Mapped[list] = mapped_column(JSON)
+    embedding: Mapped[list] = mapped_column(Embedding)
     embedding_model: Mapped[str] = mapped_column(String(100))
 
 
