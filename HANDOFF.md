@@ -97,14 +97,11 @@ never by the LLM**; weak evidence becomes "Needs review".
 - Ship the fine-tune only if it wins T3. Not wired into the shortlist yet.
 
 ## Suggested next steps (in order)
-1. ~~Label `backend/eval/labelling_pairs.csv`~~ done. Optional: compare option (c) with
-   `eval-classifier --backend openai` (about 100 cheap calls, ask first).
-2. Planned engineering upgrades (below): pgvector, usage logging then Langfuse, Docling only if needed.
-3. ~~Gold sets and core quality tasks~~ done (see items 1-3 above). Next: frontend review, then Polish.md.
-4. ~~Frontend review~~ done (see Frontend section). Next: Polish.md.
-5. Import and activate the n8n workflow (screen-first extraction is done, so the daily ingest is now cheap).
-6. Email/Calendar reminders. Tighten synonym lists using the labelled errors.
-7. More tenders plus the fine-tune pipeline (`backend/eval/README.md` section 4, then `training/README.md`), only if the comparison needs it.
+Core product, frontend, ingestion, screen-first extraction and deadline reminders are done. Remaining work is in `Polish.md`
+(pgvector, usage logging then Langfuse, Docling only if needed, workers/storage, retrieval upgrades, unbuilt features, the
+fine-tune pipeline). Before using the reminders in earnest: register a real account, track a tender closing within 7 days and
+run the reminders workflow once in n8n (never tested with a real email). Login hardening (password reset, safer token storage)
+was deliberately skipped. Re-extracting the other ~91 old-prompt tenders is optional and costs API calls.
 
 ### Planned engineering upgrades (decided 2026-11-24)
 Each improves the product, not only the write-up.
