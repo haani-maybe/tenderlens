@@ -128,7 +128,8 @@ def evaluate_extraction(pairs: list[tuple[dict, dict]]) -> dict:
             per["bid_security_forms"][0] += {_norm(x) for x in pred.get("bid_security_forms", [])} == \
                                             {_norm(x) for x in gold["bid_security_forms"]}
         if "criteria" in gold:
-            p, g = {crit_key(c) for c in pred.get("criteria", [])}, {crit_key(c) for c in gold["criteria"]}
+            p = {crit_key(c) for c in pred.get("criteria", []) if c.get("type") != "other"}  # "other" is free text, not scored
+            g = {crit_key(c) for c in gold["criteria"] if c.get("type") != "other"}
             tp, fp, fn = tp + len(p & g), fp + len(p - g), fn + len(g - p)
         for c in [*pred.get("criteria", []), *pred.get("required_documents", [])]:
             cites[1] += 1

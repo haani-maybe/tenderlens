@@ -1,0 +1,20 @@
+[
+  {"tender": 26, "question": "What is the deadline for submitting bids?", "page": 31},
+  {"tender": 26, "question": "How many days must the bid remain valid?", "page": 30},
+  {"tender": 26, "question": "What is the split between technical and financial marks?", "page": 34},
+  {"tender": 26, "question": "Which registrations does a bidder need to hold?", "page": 33},
+  {"tender": 72, "question": "How many years of experience are compulsory?", "page": 33},
+  {"tender": 72, "question": "By what date and time must the offer be submitted?", "page": 31},
+  {"tender": 72, "question": "Do I need an office in Islamabad or Rawalpindi?", "page": 33},
+  {"tender": 67, "question": "For how long is the bid valid?", "page": 29},
+  {"tender": 67, "question": "What is the fee for the bidding documents and how is it paid?", "page": 32},
+  {"tender": 67, "question": "How are past projects scored?", "page": 34},
+  {"tender": 90, "question": "What minimum average annual turnover is required?", "page": 36},
+  {"tender": 90, "question": "Which licence and association membership must the bidder hold?", "page": 30},
+  {"tender": 90, "question": "When do bids close?", "page": 23},
+  {"tender": 46, "question": "When is the pre-application meeting?", "page": 21},
+  {"tender": 46, "question": "How much security money must pre-qualified firms deposit?", "page": 25},
+  {"tender": 40, "question": "What is the required bid security amount?", "page": 104},
+  {"tender": 40, "question": "What is the last day to submit a proposal?", "page": 19},
+  {"tender": 53, "question": "What is the application submission deadline?", "page": 21}
+]

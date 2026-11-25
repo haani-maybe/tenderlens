@@ -73,11 +73,8 @@ never by the LLM**; weak evidence becomes "Needs review".
    (8 FP, 0 FN); rules+embeddings 0.82; embeddings alone best macro-F1 0.63. Embeddings add noise, so `SIM_RELEVANT` and
    `SIM_BORDERLINE` are both set to 0.90 (effectively rules only). Option (c) (`eval-classifier --backend openai`, a few cents)
    was skipped as optional; run it if the 8 false positives matter. Only 20 positives, so numbers are approximate.
-2. **Extraction quality is unmeasured.** No gold set. Label 10-20 tenders into `gold_fields.json`, run `eval-extraction`,
-   iterate `app/ai/prompts.py`. Spot checks looked right but some tenders show unverified quotes (model quotes that are not
-   verbatim) and some show 0 criteria. There is no CLI command to re-run extraction on existing tenders (a one-off script
-   was used and is gone); worth adding one to `eval/cli.py`.
-3. **Hybrid vs BM25 is unmeasured** (needs `qa_pairs.json`, ~15-20 questions with gold pages). Hybrid is on by default.
+2. **Extraction: first measurement (2026-11-25).** `backend/eval/gold_fields.json` has 9 tenders (closing dates all verified in the PDFs; criteria labelled for 4). Gold rule: only **mandatory pass/fail** requirements of the five checkable types; scored marks bands are not criteria; `other` is ignored by the scorer. Result on stored extractions: closing_date 9/9, bid_security 1/1, pre_bid 1/1; criteria precision 0.33, recall 0.50 (TP 4, FP 8, FN 4); 84% of citations found on their page. **Main problem found: the extractor turns scoring tiers (e.g. "5 projects (20 marks)", "5 years (5 marks)") into hard requirements, so eligibility says "Not met" for things that only cost marks.** Fix the prompt in `app/ai/prompts.py` (mandatory vs scored), re-run with `eval-extraction --gold ... --rerun` (costs API calls). Also: no CLI to re-extract existing tenders yet. Gold set is a smoke test (9 tenders, written by Claude from the PDFs; the user should spot-check it).
+3. **Retrieval measured (2026-11-25)** on `backend/eval/qa_pairs.json` (18 questions, 7 tenders, gold pages checked in the PDFs; cost under 1 cent): BM25 R@1 0.28 R@5 0.61 MRR 0.43; dense 0.33 / 0.50 / 0.41; hybrid 0.33 / 0.61 / 0.44. Hybrid is only marginally better than BM25; all are weak. Next: look at chunking (page-sized chunks drown boilerplate-heavy EPADS pages), a reranker, or query rewriting. Small set, so treat as a smoke test.
 4. **Login is partly hardened:** failed logins are rate limited per email (5 per 15 min, in memory, `app/ratelimit.py`); no password reset, no email verification, token in localStorage.
 5. Email reminders and Google Calendar not built (dates are computed in code already).
 6. n8n workflow not imported into a running n8n, SMTP credential not attached, never run on schedule.
@@ -103,7 +100,7 @@ never by the LLM**; weak evidence becomes "Needs review".
 1. ~~Label `labelling_pairs.csv`~~ done (file now holds the user's labels). Optional: compare option (c) with
    `eval-classifier --backend openai` (about 100 cheap calls, ask first).
 2. Planned engineering upgrades (below): pgvector, usage logging then Langfuse, Docling only if needed.
-3. Write `gold_fields.json` and `qa_pairs.json` (10-20 items each) and run `eval-extraction` and `eval-retrieval --mode all`.
+3. ~~Gold sets~~ drafted and run (see items 2-3 above). Next: fix the extraction prompt (mandatory vs scored criteria), then improve retrieval.
 4. Frontend smoke-tested; still to do: password reset, deeper UI review (Check a tender upload, Q&A).
 5. Import and activate the n8n workflow; decide on screen-first extraction before it runs daily.
 6. Email/Calendar reminders. Tighten synonym lists using the labelled errors.
