@@ -19,7 +19,7 @@ never by the LLM**; weak evidence becomes "Needs review".
 - Ask before pushing. The user has asked for pushes explicitly each time so far.
 
 ## Current state (works, tested)
-- **Backend** `backend/` (FastAPI, SQLAlchemy, Alembic). **66 passing tests.** Migrations at `0004`.
+- **Backend** `backend/` (FastAPI, SQLAlchemy, Alembic). **68 passing tests.** Migrations at `0004`.
   - **AI provider (new):** `AI_BACKEND=auto` uses OpenAI if `OPENAI_API_KEY` is set, else Gemini if `GEMINI_API_KEY` is set,
     else the offline MockGateway. `OpenAIGateway` in `app/ai/gateway.py` covers extraction, Q&A, embeddings and relevance
     (Chat Completions JSON mode; `temperature` is sent only to non-reasoning models because gpt-5 models reject it).
@@ -81,8 +81,7 @@ never by the LLM**; weak evidence becomes "Needs review".
 8. Scraping PPRA: polite rate limit only; **PPRA terms/robots not checked**.
 9. Known data issues: tender TS0000018488E failed to download (next ingest retries it). Shortlist has keyword noise,
    e.g. "Misc Hardware Material" and "Modbus Boosters" matched for an IT firm via "hardware"/"software". Many PPRA titles are
-   generic ("Invitation to E-Bid"), so PDF text is used too. Extraction runs on every ingested tender (the proposal wanted
-   screen-first to save cost); the daily n8n ingest will therefore spend OpenAI money every day. Decide on screening first.
+   generic ("Invitation to E-Bid"), so PDF text is used too. Screen-first extraction is built (2026-11-25): ingest stores and embeds a tender as status `ingested` and only reads it with the LLM if the keyword rules rate it "relevant" for some real user's firm (`EXTRACT_ON_INGEST=relevant|all|none`, `app/services/screening.py`); anything else is read the first time someone opens its eligibility view. Uploaded PDFs are always read immediately.
 
 ## Fine-tuning plan (T3 relevance)
 - T3 comparison has 5 options: (a) keyword rules, (b) embedding threshold, (c) small hosted LLM classifier (now gpt-5-nano),
@@ -99,7 +98,7 @@ never by the LLM**; weak evidence becomes "Needs review".
 2. Planned engineering upgrades (below): pgvector, usage logging then Langfuse, Docling only if needed.
 3. ~~Gold sets and core quality tasks~~ done (see items 1-3 above). Next: frontend review, then Polish.md.
 4. ~~Frontend review~~ done (see Frontend section). Next: Polish.md.
-5. Import and activate the n8n workflow; decide on screen-first extraction before it runs daily.
+5. Import and activate the n8n workflow (screen-first extraction is done, so the daily ingest is now cheap).
 6. Email/Calendar reminders. Tighten synonym lists using the labelled errors.
 7. More tenders plus the fine-tune pipeline (`backend/eval/README.md` section 4, then `training/README.md`), only if the comparison needs it.
 

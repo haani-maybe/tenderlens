@@ -5,6 +5,9 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./tenderlens.db"
     upload_dir: str = "./uploads"
     ingest_token: str = ""
+    # Which ingested PPRA tenders are read by the LLM right away (it costs money): relevant = only those the keyword rules
+    # rate "relevant" for some user's firm; all; none. Anything else is read the first time someone opens it.
+    extract_on_ingest: str = "relevant"  # relevant | all | none
     secret_key: str = ""  # signs login tokens; set a long random value in production
     embed_model: str = "gemini-embedding-001"
     # Cosine thresholds are uncalibrated starting points; tune them on labelled firm-tender pairs.

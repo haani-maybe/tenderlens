@@ -149,6 +149,7 @@ def test_ingest_requires_token():
 
 
 def test_ingest_stores_and_dedupes(monkeypatch):
+    monkeypatch.setattr(main_mod.settings, "extract_on_ingest", "all")
     calls = []
     monkeypatch.setattr(main_mod, "fetch_pdf", lambda url: calls.append(url) or make_pdf())
     item = {**ITEM, "source_id": "TS1"}
@@ -494,3 +495,47 @@ def test_ask_without_embedding_model_still_answers_with_bm25():
     tid = upload()
     r = client.post(f"/tenders/{tid}/ask", json={"question": "Is EPADS registration required?"})
     assert r.status_code == 200 and r.json()["citations"]
+
+
+# ---- screen-first extraction ----
+class ExtractionCounter(MockGateway):
+    def __init__(self):
+        self.extractions = 0
+
+    def extract_requirements(self, pages):
+        self.extractions += 1
+        return super().extract_requirements(pages)
+
+
+def test_ingest_none_reads_nothing_and_first_open_extracts(monkeypatch):
+    monkeypatch.setattr(main_mod.settings, "extract_on_ingest", "none")
+    gw = ExtractionCounter()
+    with_gateway(gw)
+    try:
+        tid = ingest(monkeypatch, "SCR1", "Supply of laptops", "Information Technology", "Bidders need 2 years of experience.")
+        assert gw.extractions == 0
+        assert client.get(f"/tenders/{tid}").json()["status"] == "ingested"
+        c = register("screen1@example.com")
+        fid = c.post("/firms", json={"name": "ScreenCo", "sectors": ["IT equipment"]}).json()["id"]
+        assert c.get(f"/tenders/{tid}/eligibility/{fid}").status_code == 200  # first open reads it
+        assert gw.extractions == 1
+        assert client.get(f"/tenders/{tid}").json()["status"] == "extracted"
+        c.get(f"/tenders/{tid}/eligibility/{fid}")
+        assert gw.extractions == 1  # only once
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_ingest_relevant_reads_only_tenders_that_match_a_users_firm(monkeypatch):
+    monkeypatch.setattr(main_mod.settings, "extract_on_ingest", "relevant")
+    gw = ExtractionCounter()
+    with_gateway(gw)
+    try:
+        c = register("screen2@example.com")
+        c.post("/firms", json={"name": "ScreenIT", "sectors": ["IT equipment"]})
+        match = ingest(monkeypatch, "SCR2", "Supply of laptops and servers", "Information Technology", "Laptops")
+        assert gw.extractions == 1 and client.get(f"/tenders/{match}").json()["status"] == "extracted"
+        other = ingest(monkeypatch, "SCR3", "Rehabilitation of rural water channel", "Irrigation", "Channel lining works")
+        assert gw.extractions == 1 and client.get(f"/tenders/{other}").json()["status"] == "ingested"
+    finally:
+        app.dependency_overrides.clear()

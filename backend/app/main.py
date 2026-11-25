@@ -25,6 +25,7 @@ from .services.embeddings import firm_text, pair_similarity, tender_text
 from .services.relevance import score_tender, with_similarity
 from .services.chunk_vectors import chunk_vectors
 from .services.qa import ask
+from .services.screening import ensure_extracted, extract_now, wants_extraction_on_ingest
 
 run_migrations()
 app = FastAPI(title="TenderLens")
@@ -109,8 +110,9 @@ def get_firm(firm: Firm = Depends(owned_firm)):
 
 
 # ---- tenders ----
-def store_tender(db: Session, gateway: AIGateway, content: bytes, filename: str, **meta) -> Tender:
-    """Save PDF bytes, parse pages and extract requirements. Raises ValueError if unreadable."""
+def store_tender(db: Session, gateway: AIGateway, content: bytes, filename: str, extract: bool = True, **meta) -> Tender:
+    """Save PDF bytes, parse pages, embed, and (if `extract`) extract requirements. Raises ValueError if unreadable.
+    With extract=False the tender is stored as "ingested" and read later (see services/screening.py)."""
     os.makedirs(settings.upload_dir, exist_ok=True)
     path = os.path.join(settings.upload_dir, f"{uuid.uuid4().hex}.pdf")
     with open(path, "wb") as f:
@@ -121,11 +123,14 @@ def store_tender(db: Session, gateway: AIGateway, content: bytes, filename: str,
         os.remove(path)
         raise ValueError("Could not read this PDF")
     tender = Tender(filename=filename, pdf_path=path, pages=pages, **meta)
-    try:
-        tender.extraction = extract_tender(pages, gateway).model_dump(mode="json")
-        tender.status = "extracted"
-    except Exception:
-        tender.status = "extraction_failed"  # shown as "read manually" in the UI
+    if extract:
+        try:
+            tender.extraction = extract_tender(pages, gateway).model_dump(mode="json")
+            tender.status = "extracted"
+        except Exception:
+            tender.status = "extraction_failed"  # shown as "read manually" in the UI
+    else:
+        tender.status = "ingested"
     try:
         tender.embedding = gateway.embed([tender_text(tender)], "document")[0]
         tender.embedding_model = gateway.embed_model_id
@@ -209,12 +214,14 @@ def ingest_tender(
     except Exception:
         raise HTTPException(502, "Could not download the tender document")  # n8n alerts; next run retries
     try:
-        tender = store_tender(db, gateway, content, f"{body.source_id}.pdf", source=body.source,
+        tender = store_tender(db, gateway, content, f"{body.source_id}.pdf", extract=False, source=body.source,
                               source_id=body.source_id, source_url=body.detail_url, title=body.title,
                               agency=body.agency, category=body.category, sector=body.sector,
                               closing_text=body.closing)
     except ValueError as e:
         raise HTTPException(422, str(e))
+    if wants_extraction_on_ingest(db, tender):
+        extract_now(db, tender, gateway)
     return {"id": tender.id, "status": tender.status, "duplicate": False}
 
 
@@ -271,7 +278,9 @@ def ask_tender(body: Question, t: Tender = Depends(_tender), gateway: AIGateway 
 
 
 @app.get("/tenders/{tender_id}/eligibility/{firm_id}")
-def eligibility(t: Tender = Depends(_tender), firm: Firm = Depends(owned_firm)):
+def eligibility(t: Tender = Depends(_tender), firm: Firm = Depends(owned_firm), db: Session = Depends(get_db),
+                gateway: AIGateway = Depends(get_gateway)):
+    ensure_extracted(db, t, gateway)  # PPRA tenders are read the first time someone opens them
     if not t.extraction:
         raise HTTPException(409, "Tender has no extracted requirements")
     ext = TenderExtraction.model_validate(t.extraction)

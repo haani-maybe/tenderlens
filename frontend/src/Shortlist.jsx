@@ -43,7 +43,8 @@ export default function Shortlist({ firmId, onOpen }) {
             <button onClick={() => onOpen(t.id)}>Check eligibility</button>{" "}
             {t.url && <a href={t.url} target="_blank" rel="noreferrer">Open on PPRA ↗</a>}
           </p>
-          {t.status !== "extracted" && <div className="muted">Requirements could not be extracted. Read the document manually.</div>}
+          {t.status === "extraction_failed" && <div className="muted">Requirements could not be extracted. Read the document manually.</div>}
+          {t.status === "ingested" && <div className="muted">Requirements are read when you open it (the first open takes a little longer).</div>}
         </div>
       ))}
     </div>
