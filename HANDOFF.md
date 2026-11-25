@@ -16,6 +16,7 @@ never by the LLM**; weak evidence becomes "Needs review".
 - OpenAI budget: the user wants to spend at most about **$1.50 total**. Estimated spend so far is roughly $0.50
   (100 extractions with gpt-5-nano, embeddings, a few test calls); this is an estimate, the user should check the OpenAI
   usage page. Do not run bulk paid calls (`silver-label`, large ingests plus extraction) without asking first.
+- **This is a learning project (user, 2026-11-25):** it does not need to keep running once it works; the user will stop the n8n schedule themselves. Deployment and uptime are therefore low priority; finishing and measuring features is the goal.
 - Ask before pushing. The user has asked for pushes explicitly each time so far.
 
 ## Current state (works, tested)
