@@ -4,6 +4,7 @@ import FirmPanel from "./FirmPanel.jsx";
 import Login from "./Login.jsx";
 import Shortlist from "./Shortlist.jsx";
 import TenderView from "./TenderView.jsx";
+import Tracked from "./Tracked.jsx";
 
 const store = {
   get: () => { try { return Number(localStorage.getItem("firmId")) || null; } catch { return null; } },
@@ -49,8 +50,8 @@ export default function App() {
       {!email ? <Login onLogin={setEmail} /> : <>
       <div className="muted">Signed in as {email} · <a href="#" onClick={(e) => { e.preventDefault(); logout(); }}>Log out</a></div>
       <nav className="tabs">
-        {[["shortlist", "Shortlist"], ["upload", "Check a tender"], ["firm", "Firm"]].map(([k, label]) => (
-          <button key={k} className={tab === k ? "active" : ""} onClick={() => setTab(k)}>{label}</button>
+        {[["shortlist", "Shortlist"], ["upload", "Check a tender"], ["tracked", "Tracked"], ["firm", "Firm"]].map(([k, label]) => (
+          <button key={k} className={tab === k ? "active" : ""} onClick={() => { setTab(k); setTenderId(null); }}>{label}</button>
         ))}
       </nav>
 
@@ -64,6 +65,13 @@ export default function App() {
           <TenderView tenderId={tenderId} firmId={firmId} />
         </>
       ) : <Shortlist firmId={firmId} onOpen={setTenderId} />)}
+
+      {tab === "tracked" && (tenderId ? (
+        <>
+          <p><button onClick={() => setTenderId(null)}>← Back to tracked</button></p>
+          {firmId ? <TenderView tenderId={tenderId} firmId={firmId} /> : <div className="card muted">Choose a firm on the Firm tab to see eligibility.</div>}
+        </>
+      ) : <Tracked onOpen={setTenderId} />)}
 
       {tab === "upload" && (
         !firmId ? <div className="card muted">Choose a firm on the Firm tab first.</div> : (

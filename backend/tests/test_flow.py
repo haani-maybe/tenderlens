@@ -559,3 +559,65 @@ def test_daily_cap_stops_eager_extraction_but_not_ingestion(monkeypatch):
         assert client.get(f"/tenders/{extra}").json()["status"] == "ingested"
     finally:
         app.dependency_overrides.clear()
+
+
+# ---- tracking and deadline reminders ----
+def test_closing_date_and_thresholds():
+    from datetime import date
+    from types import SimpleNamespace as NS
+    from app.services.reminders import closing_date_of, thresholds_to_send
+    assert closing_date_of(NS(extraction={"closing_date": "2026-12-09"}, closing_text="")) == date(2026, 12, 9)
+    assert closing_date_of(NS(extraction=None, closing_text="Nov 30, 2026 11:00 AM")) == date(2026, 11, 30)
+    assert closing_date_of(NS(extraction=None, closing_text="whenever")) is None
+    assert thresholds_to_send(10, []) == []
+    assert thresholds_to_send(7, []) == [7]
+    assert thresholds_to_send(2, []) == [7, 3]          # added late: older thresholds still count, sent once
+    assert thresholds_to_send(2, [7, 3]) == []
+    assert thresholds_to_send(1, [7, 3]) == [1]
+    assert thresholds_to_send(0, [7, 3, 1]) == []
+    assert thresholds_to_send(-1, []) == []             # already closed
+
+
+def test_watch_flow_and_reminder_emails(monkeypatch):
+    from datetime import date, timedelta
+    from app.services import reminders
+    c = register("watcher@example.com")
+    other = register("watcher2@example.com")
+    monkeypatch.setattr(main_mod.settings, "extract_on_ingest", "none")
+    tid = ingest(monkeypatch, "WATCH1", "Supply of laptops", "Information Technology", "Laptops")
+    # make the closing date deterministic: 2 days from "today"
+    from app.db import SessionLocal
+    from app.models import Tender
+    today = date(2026, 12, 1)
+    monkeypatch.setattr(reminders, "today_pkt", lambda: today)
+    with SessionLocal() as db:
+        t = db.get(Tender, tid)
+        t.closing_text = (today + timedelta(days=2)).strftime("%b %d, %Y 11:00 AM")
+        db.commit()
+    r = c.post(f"/tenders/{tid}/watch")
+    assert r.status_code == 200 and r.json()["days_left"] == 2
+    c.post(f"/tenders/{tid}/watch")  # idempotent
+    assert [w["tender_id"] for w in c.get("/watches").json()] == [tid]
+    assert other.get("/watches").json() == []
+    assert other.delete(f"/tenders/{tid}/watch").status_code == 200  # cannot remove someone else's
+    assert len(c.get("/watches").json()) == 1
+
+    assert client.get("/admin/reminders/due").status_code == 401
+    due = [d for d in client.get("/admin/reminders/due", headers=H).json() if d["to"] == "watcher@example.com"]
+    assert len(due) == 1 and due[0]["days_left"] == 2 and "closes in 2 days" in due[0]["subject"]
+    assert client.post("/admin/reminders/sent", headers=H, json={"watch_id": due[0]["watch_id"], "days_left": 2}).status_code == 200
+    assert not [d for d in client.get("/admin/reminders/due", headers=H).json() if d["to"] == "watcher@example.com"]
+    assert c.get("/watches").json()[0]["reminders_sent"] == [7, 3]
+
+    monkeypatch.setattr(reminders, "today_pkt", lambda: today + timedelta(days=1))  # tomorrow: 1 day left
+    due = [d for d in client.get("/admin/reminders/due", headers=H).json() if d["to"] == "watcher@example.com"]
+    assert len(due) == 1 and "tomorrow" in due[0]["subject"]
+
+    assert c.delete(f"/tenders/{tid}/watch").status_code == 200
+    assert c.get("/watches").json() == []
+
+
+def test_cannot_watch_someone_elses_upload(monkeypatch):
+    alice, bob = register("alice9@example.com"), register("bob9@example.com")
+    tid = alice.post("/tenders", files={"file": ("t.pdf", make_pdf(), "application/pdf")}).json()["id"]
+    assert bob.post(f"/tenders/{tid}/watch").status_code == 404

@@ -66,3 +66,14 @@ class TenderChunk(Base):
     idx: Mapped[int] = mapped_column(Integer)
     embedding: Mapped[list] = mapped_column(JSON)
     embedding_model: Mapped[str] = mapped_column(String(100))
+
+
+class TenderWatch(Base):
+    """A tender a user is tracking; they are emailed as its closing date approaches (see services/reminders.py)."""
+    __tablename__ = "tender_watches"
+    __table_args__ = (UniqueConstraint("user_id", "tender_id"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    tender_id: Mapped[int] = mapped_column(ForeignKey("tenders.id"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    sent_days: Mapped[list] = mapped_column(JSON, default=list)  # reminder thresholds already emailed, e.g. [7, 3]

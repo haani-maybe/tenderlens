@@ -32,11 +32,23 @@ export default function TenderView({ tenderId, firmId }) {
   const [qa, setQa] = useState(null);
   const [asking, setAsking] = useState(false);
   const [askError, setAskError] = useState("");
+  const [watching, setWatching] = useState(false);
+  const [watchNote, setWatchNote] = useState("");
 
   useEffect(() => {
     setResult(null); setQa(null); setError(""); setAskError(""); setQuestion("");
+    setWatchNote("");
+    api("/watches").then((w) => setWatching(w.some((x) => x.tender_id === tenderId))).catch(() => {});
     api(`/tenders/${tenderId}/eligibility/${firmId}`).then(setResult).catch((e) => setError(e.message));
   }, [tenderId, firmId]);
+
+  async function toggleWatch() {
+    setWatchNote("");
+    try {
+      if (watching) { await api(`/tenders/${tenderId}/watch`, { method: "DELETE" }); setWatching(false); }
+      else { const r = await api(`/tenders/${tenderId}/watch`, { method: "POST" }); setWatching(true); setWatchNote(r.note || ""); }
+    } catch (err) { setWatchNote(err.message); }
+  }
 
   async function ask(e) {
     e.preventDefault();
@@ -57,6 +69,10 @@ export default function TenderView({ tenderId, firmId }) {
     <>
       <div className="card">
         <h3>Eligibility (tender #{tenderId})</h3>
+        <p>
+          <button type="button" onClick={toggleWatch}>{watching ? "✓ Tracking (stop)" : "Track deadline"}</button>{" "}
+          <span className="muted">{watchNote || (watching ? "You will get reminder emails 7, 3 and 1 days before it closes." : "Get reminder emails before it closes.")}</span>
+        </p>
         {c.closing_date && (
           <p><strong>Closes {c.closing_date}</strong> — {c.days_to_close < 0 ? "already closed" : `${c.days_to_close} days left`}</p>
         )}

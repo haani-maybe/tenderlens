@@ -16,7 +16,7 @@ from .auth import current_user, hash_password, make_token, owned_firm, verify_pa
 from .config import settings
 from .db import get_db
 from .migrate import run_migrations
-from .models import Firm, Tender, User
+from .models import Firm, Tender, TenderWatch, User
 from .schemas import FirmIn, IngestIn, TenderExtraction
 from .services.eligibility import build_checklist, check_tender
 from .services.extraction import extract_tender
@@ -26,6 +26,7 @@ from .services.embeddings import firm_text, pair_similarity, tender_text
 from .services.relevance import score_tender, with_similarity
 from .services.chunk_vectors import chunk_vectors
 from .services.qa import ask
+from .services.reminders import closing_date_of, days_left, due_reminders, mark_sent
 from .services.screening import ensure_extracted, extract_now, wants_extraction_on_ingest
 
 run_migrations()
@@ -254,6 +255,55 @@ def get_page(page: int, t: Tender = Depends(_tender)):
     if not 1 <= page <= len(t.pages):
         raise HTTPException(404, "Page not found")
     return {"page": page, "text": t.pages[page - 1]}
+
+
+# ---- tracking and deadline reminders ----
+@app.post("/tenders/{tender_id}/watch")
+def watch_tender(t: Tender = Depends(_tender), user: User = Depends(current_user), db: Session = Depends(get_db)):
+    if not db.query(TenderWatch).filter_by(user_id=user.id, tender_id=t.id).first():
+        db.add(TenderWatch(user_id=user.id, tender_id=t.id, sent_days=[]))
+        db.commit()
+    cd = closing_date_of(t)
+    return {"watching": True, "closing_date": cd, "days_left": days_left(t),
+            "note": None if cd else "No closing date is known for this tender, so no reminders can be sent."}
+
+
+@app.delete("/tenders/{tender_id}/watch")
+def unwatch_tender(t: Tender = Depends(_tender), user: User = Depends(current_user), db: Session = Depends(get_db)):
+    db.query(TenderWatch).filter_by(user_id=user.id, tender_id=t.id).delete()
+    db.commit()
+    return {"watching": False}
+
+
+@app.get("/watches")
+def list_watches(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    rows = db.query(TenderWatch, Tender).join(Tender, TenderWatch.tender_id == Tender.id) \
+        .filter(TenderWatch.user_id == user.id).all()
+    out = [{"tender_id": t.id, "title": t.title or t.filename, "agency": t.agency, "url": t.source_url,
+            "closing_date": closing_date_of(t), "days_left": days_left(t), "reminders_sent": w.sent_days or []}
+           for w, t in rows]
+    # soonest deadline first; tenders with no known date last
+    return sorted(out, key=lambda x: (x["days_left"] is None, x["days_left"] if x["days_left"] is not None else 0))
+
+
+@app.get("/admin/reminders/due")
+def reminders_due(x_ingest_token: str = Header(default=""), db: Session = Depends(get_db)):
+    """Emails that should go out now; the n8n reminder workflow sends them and then calls /admin/reminders/sent."""
+    require_token(x_ingest_token)
+    return due_reminders(db)
+
+
+class ReminderSent(BaseModel):
+    watch_id: int
+    days_left: int
+
+
+@app.post("/admin/reminders/sent")
+def reminders_sent(body: ReminderSent, x_ingest_token: str = Header(default=""), db: Session = Depends(get_db)):
+    require_token(x_ingest_token)
+    if not mark_sent(db, body.watch_id, body.days_left):
+        raise HTTPException(404, "Watch not found")
+    return {"ok": True}
 
 
 @app.get("/firms/{firm_id}/shortlist")
