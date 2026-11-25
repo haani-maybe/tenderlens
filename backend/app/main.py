@@ -1,5 +1,6 @@
 import hmac
 import os
+import threading
 import uuid
 
 from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
@@ -196,6 +197,11 @@ def embed_missing(x_ingest_token: str = Header(default=""), db: Session = Depend
     return {"embedded": done, "failed": failed}
 
 
+# Each ingest downloads a PDF while holding a database connection. If a client sends many at once, extra ones wait
+# here instead of exhausting the connection pool (seen on the first full n8n run: 24 of 150 failed that way).
+_ingest_slots = threading.Semaphore(3)
+
+
 @app.post("/ingest/tenders")
 def ingest_tender(
     body: IngestIn,
@@ -204,6 +210,11 @@ def ingest_tender(
     gateway: AIGateway = Depends(get_gateway),
 ):
     require_token(x_ingest_token)
+    with _ingest_slots:
+        return _ingest_one(body, db, gateway)
+
+
+def _ingest_one(body: IngestIn, db: Session, gateway: AIGateway):
     existing = db.query(Tender).filter_by(source=body.source, source_id=body.source_id).first()
     if existing:
         return {"id": existing.id, "status": existing.status, "duplicate": True}

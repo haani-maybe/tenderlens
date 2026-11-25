@@ -167,7 +167,13 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ source: \"ppra\", ...$json }) }}",
         "options": {
-          "timeout": 300000
+          "timeout": 300000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          }
         }
       },
       "retryOnFail": true,
@@ -235,7 +241,7 @@
         "toEmail": "={{ $env.ALERT_EMAIL_TO }}",
         "subject": "TenderLens ingestion needs attention",
         "emailFormat": "text",
-        "text": "={{ $json.problems.join(\"\n\") + \"\n\nlisted=\" + $json.listed + \" added=\" + $json.added + \" duplicates=\" + $json.duplicates + \" failed=\" + $json.failed }}",
+        "text": "={{ $json.problems.join(\"; \") + \" | listed=\" + $json.listed + \" added=\" + $json.added + \" duplicates=\" + $json.duplicates + \" failed=\" + $json.failed }}",
         "options": {}
       },
       "credentials": {},

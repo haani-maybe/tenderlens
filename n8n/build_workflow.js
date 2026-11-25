@@ -40,7 +40,7 @@ $input.all().forEach((item, i) => {
 return out;`),
   http("Send to TenderLens", [1320, 0], { parameters: { method: "POST", url: "={{ $env.BACKEND_URL }}/ingest/tenders",
     sendHeaders: true, headerParameters: { parameters: [{ name: "X-Ingest-Token", value: "={{ $env.INGEST_TOKEN }}" }] },
-    sendBody: true, specifyBody: "json", jsonBody: "={{ JSON.stringify({ source: \"ppra\", ...$json }) }}", options: { timeout: 300000 } },
+    sendBody: true, specifyBody: "json", jsonBody: "={{ JSON.stringify({ source: \"ppra\", ...$json }) }}", options: { timeout: 300000, batching: { batch: { batchSize: 1, batchInterval: 1000 } } } },
     retryOnFail: true, maxTries: 2, waitBetweenTries: 10000, onError: "continueRegularOutput" }),
   code("Summarise", [1540, 0], `
 const results = $input.all().map((i) => i.json);
@@ -58,7 +58,7 @@ return [{ json: { listed, withPdf, noDocument: listed - withPdf, added, duplicat
       conditions: [{ id: "c1", leftValue: "={{ $json.alert }}", rightValue: true, operator: { type: "boolean", operation: "true", singleValue: true } }] } } },
   { id: "email", name: "Email alert", type: "n8n-nodes-base.emailSend", typeVersion: 2.1, position: [1980, -80], parameters: {
     fromEmail: "={{ $env.ALERT_EMAIL_FROM }}", toEmail: "={{ $env.ALERT_EMAIL_TO }}", subject: "TenderLens ingestion needs attention",
-    emailFormat: "text", text: "={{ $json.problems.join(\"\n\") + \"\n\nlisted=\" + $json.listed + \" added=\" + $json.added + \" duplicates=\" + $json.duplicates + \" failed=\" + $json.failed }}", options: {} },
+    emailFormat: "text", text: "={{ $json.problems.join(\"; \") + \" | listed=\" + $json.listed + \" added=\" + $json.added + \" duplicates=\" + $json.duplicates + \" failed=\" + $json.failed }}", options: {} },
     credentials: {}, notes: "Attach an SMTP credential (e.g. Gmail app password) in n8n before enabling." },
 ];
 
