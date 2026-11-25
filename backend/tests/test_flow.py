@@ -350,6 +350,19 @@ def test_firms_are_private():
     assert bob.get("/firms/999999").status_code == 404  # same answer as for someone else's firm
 
 
+def test_firm_can_be_edited_and_deleted_only_by_owner():
+    alice, bob = register("alice3@example.com"), register("bob3@example.com")
+    fid = alice.post("/firms", json={"name": "AliceCo", "sectors": ["IT equipment"]}).json()["id"]
+    new = {"name": "AliceCo Ltd", "sectors": ["medical"], "years_experience": 7, "turnover": {"2025": 9000000}}
+    assert bob.put(f"/firms/{fid}", json=new).status_code == 404
+    assert bob.delete(f"/firms/{fid}").status_code == 404
+    assert alice.put(f"/firms/{fid}", json=new).status_code == 200
+    got = alice.get(f"/firms/{fid}").json()
+    assert got["name"] == "AliceCo Ltd" and got["sectors"] == ["medical"] and got["years_experience"] == 7
+    assert alice.delete(f"/firms/{fid}").status_code == 200
+    assert alice.get(f"/firms/{fid}").status_code == 404
+
+
 def test_uploaded_tenders_are_private_but_ppra_tenders_are_shared(monkeypatch):
     alice, bob = register("alice2@example.com"), register("bob2@example.com")
     r = alice.post("/tenders", files={"file": ("t.pdf", make_pdf(), "application/pdf")})

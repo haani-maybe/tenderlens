@@ -36,8 +36,7 @@ export default function Shortlist({ firmId, onOpen }) {
           <span className={`verdict ${t.level}`}>{LEVEL[t.level]}</span>{" "}
           <strong>{t.title}</strong>
           <div className="muted">
-            {t.agency || "Unknown agency"}{t.closing ? ` · closes ${t.closing}` : ""} · score {t.score}
-            {t.similarity != null && ` · similarity ${t.similarity}`}
+            {t.agency || "Unknown agency"}{t.closing ? ` · closes ${t.closing}` : ""}
           </div>
           <div className="chips">{t.reasons.map((r, i) => <span key={i} className="chip">{r}</span>)}</div>
           <p>

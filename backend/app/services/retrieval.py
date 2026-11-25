@@ -44,7 +44,7 @@ def _boilerplate(pages: list[str]) -> set[str]:
     return {ln for ln, c in count.items() if c >= max(4, len(pages) * 0.25) and len(ln) > 12}
 
 
-def chunk_pages(pages: list[str], size: int = 700) -> list[dict]:
+def chunk_pages(pages: list[str], size: int = 500) -> list[dict]:
     chunks = []
     noise = _boilerplate(pages)
     for p, text in enumerate(pages, start=1):

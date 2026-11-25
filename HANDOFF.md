@@ -19,7 +19,7 @@ never by the LLM**; weak evidence becomes "Needs review".
 - Ask before pushing. The user has asked for pushes explicitly each time so far.
 
 ## Current state (works, tested)
-- **Backend** `backend/` (FastAPI, SQLAlchemy, Alembic). **65 passing tests.** Migrations at `0004`.
+- **Backend** `backend/` (FastAPI, SQLAlchemy, Alembic). **66 passing tests.** Migrations at `0004`.
   - **AI provider (new):** `AI_BACKEND=auto` uses OpenAI if `OPENAI_API_KEY` is set, else Gemini if `GEMINI_API_KEY` is set,
     else the offline MockGateway. `OpenAIGateway` in `app/ai/gateway.py` covers extraction, Q&A, embeddings and relevance
     (Chat Completions JSON mode; `temperature` is sent only to non-reasoning models because gpt-5 models reject it).
@@ -53,7 +53,7 @@ never by the LLM**; weak evidence becomes "Needs review".
   `workflows/ppra_daily.json` (daily 06:00 PKT, pages 1-3, 3 s between requests, email alert on problems).
   `ingest_batch.js` is a one-off batch ingest. Workflow imports cleanly into n8n.
 - **Frontend** `frontend/` (React + Vite): login/register, tabs Shortlist / Check a tender / Firm, log out.
-  Builds; viewed in a browser 2026-11-25 (register, firm, shortlist, eligibility check all worked, no console errors; a local test account uitest@tenderlens.test exists in the dev DB).
+  Frontend review done 2026-11-25 in a real browser (login, firm create/edit/delete, shortlist, eligibility, cited-page viewer, Q&A, PDF upload all worked; no console errors). Changes: firm edit/delete (new `PUT/DELETE /firms/{id}`), turnover/contract validation, firm name shown on every tab, verdicts sorted not-met first with a summary line, every `page N` is a link that shows the page text, loading state on Ask. A local test account uitest@tenderlens.test and an uploaded test tender (#101) exist in the dev DB. Not done: password reset, mobile pass beyond basic CSS, no automated frontend tests.
 - **Eval tooling** `backend/eval/` (see `backend/eval/README.md`): seed 10 synthetic firms, export labelling CSV, relevance
   eval with threshold sweep, extraction eval, retrieval eval, Cohen's kappa, fine-tune data pipeline (`export-train-pairs`,
   `silver-label --backend gemini|openai|ollama`, `silver-check`, `silver-accuracy`, `build-sft`, `eval-classifier`).
@@ -71,7 +71,7 @@ never by the LLM**; weak evidence becomes "Needs review".
 ## NOT done / not real yet
 1. **Relevance eval DONE (2026-11-25)** on the user's 100 labels (20 relevant). Rules originally: P=0.71 R=1.00 macro-F1 0.89. Embeddings added noise (`SIM_RELEVANT`=`SIM_BORDERLINE`=0.90, effectively rules only). False-positive analysis led to rule changes in `app/services/relevance.py`: title hit = 3, PPRA category/sector label hit = 2 (noisy labels), agency name and PDF text = 1, generic words (hardware/furniture/paper) weak unless the firm lists them, "computer stationery" read as stationery. Now: relevant only P=0.86 R=0.90 macro-F1 0.92; relevant + borderline (what the shortlist shows) R=1.00 P=0.61. The gpt-5-nano classifier comparison was skipped as optional (see Polish.md).
 2. **Extraction (2026-11-25).** `backend/eval/gold_fields.json` has 9 tenders (closing dates verified in the PDFs; criteria labelled for 4). Gold rule: only **mandatory pass/fail** requirements of the five checkable types; scored marks bands are not criteria; `other` is ignored by the scorer. The first run showed the extractor turned scoring tiers ("5 projects (20 marks)") into hard requirements (precision 0.33, recall 0.50). Fixed with prompt `EXTRACT_V2` (mandatory vs scored): now closing_date 9/9, criteria precision 0.82 recall 0.90, 86% of citations found on page. Remaining miss: turnover look-back years sometimes null. **Only the 9 gold tenders were re-extracted; the other ~91 stored extractions are still from the old prompt** (re-extract with `python -m eval.cli reextract --ids ...`, costs API calls, ask first). The gold set is a smoke test written by Claude from the PDFs; the user should spot-check it.
-3. **Retrieval (2026-11-25)** on `backend/eval/qa_pairs.json` (18 questions, 7 tenders, gold pages checked in the PDFs). After stripping repeated page footers, a light stemmer and a small synonym map: BM25 R@1 0.28 R@5 0.67 MRR 0.45; dense 0.28/0.50/0.37; hybrid (BM25 weighted 2x) 0.28/0.61/0.42. **BM25 won, so Q&A now defaults to BM25 (`QA_RETRIEVAL=bm25|hybrid` in config) and makes no embedding calls.** Hybrid code is kept. Small set (one question is 0.06), so a smoke test. Remaining ideas are in Polish.md.
+3. **Retrieval (2026-11-25)** on `backend/eval/qa_pairs.json` (18 questions, 7 tenders, gold pages checked in the PDFs). After stripping repeated page footers, a light stemmer and a small synonym map: BM25 R@1 0.28 R@5 0.67 MRR 0.45; dense 0.28/0.50/0.37; hybrid (BM25 weighted 2x) 0.28/0.61/0.42. **BM25 won, so Q&A now defaults to BM25 (500-char chunks, top 8 passages sent to the answer model: found in the browser that top 5 missed "bid valid 120 days" on page 30; hit rate 0.72 -> 0.89 at 8) (`QA_RETRIEVAL=bm25|hybrid` in config) and makes no embedding calls.** Hybrid code is kept. Small set (one question is 0.06), so a smoke test. Remaining ideas are in Polish.md.
 4. **Login is partly hardened:** failed logins are rate limited per email (5 per 15 min, in memory, `app/ratelimit.py`); no password reset, no email verification, token in localStorage.
 5. Email reminders and Google Calendar not built (dates are computed in code already).
 6. n8n workflow not imported into a running n8n, SMTP credential not attached, never run on schedule.
@@ -98,7 +98,7 @@ never by the LLM**; weak evidence becomes "Needs review".
    `eval-classifier --backend openai` (about 100 cheap calls, ask first).
 2. Planned engineering upgrades (below): pgvector, usage logging then Langfuse, Docling only if needed.
 3. ~~Gold sets and core quality tasks~~ done (see items 1-3 above). Next: frontend review, then Polish.md.
-4. Frontend smoke-tested; still to do: password reset, deeper UI review (Check a tender upload, Q&A).
+4. ~~Frontend review~~ done (see Frontend section). Next: Polish.md.
 5. Import and activate the n8n workflow; decide on screen-first extraction before it runs daily.
 6. Email/Calendar reminders. Tighten synonym lists using the labelled errors.
 7. More tenders plus the fine-tune pipeline (`backend/eval/README.md` section 4, then `training/README.md`), only if the comparison needs it.

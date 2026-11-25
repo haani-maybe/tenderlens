@@ -2,6 +2,8 @@ from ..ai.gateway import AIGateway
 from .extraction import quote_on_page
 from .retrieval import bm25_search, chunk_pages, hybrid_search
 
+# Passages sent to the answer model. 5 missed answers buried on busy pages (hit rate 0.72 vs 0.89 at 8 on our 18 questions).
+ANSWER_PASSAGES = 8
 NOT_STATED = "Not stated in the document."
 
 
@@ -11,10 +13,10 @@ def retrieve(question: str, pages: list[str], gateway: AIGateway, chunk_vecs: li
     if chunk_vecs and len(chunk_vecs) == len(chunks):
         try:
             qvec = gateway.embed([question], "query")[0]
-            return hybrid_search(question, chunks, chunk_vecs, qvec)
+            return hybrid_search(question, chunks, chunk_vecs, qvec, ANSWER_PASSAGES)
         except Exception:
             pass  # embedding service down: keyword search still works
-    return bm25_search(question, chunks)
+    return bm25_search(question, chunks, ANSWER_PASSAGES)
 
 
 def ask(question: str, pages: list[str], gateway: AIGateway, chunk_vecs: list[list[float]] | None = None) -> dict:

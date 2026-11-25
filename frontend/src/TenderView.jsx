@@ -2,58 +2,100 @@ import { useEffect, useState } from "react";
 import { api, json } from "./api.js";
 
 const LABEL = { met: "Met", not_met: "Not met", needs_review: "Needs review" };
+const ORDER = { not_met: 0, needs_review: 1, met: 2 };
+
+// "page 12" link that shows the page text under the quote, so the person can read the source.
+function PageLink({ tenderId, page }) {
+  const [text, setText] = useState(null);
+  const [error, setError] = useState("");
+  async function toggle() {
+    if (text !== null) { setText(null); return; }
+    setError("");
+    try { setText((await api(`/tenders/${tenderId}/pages/${page}`)).text); }
+    catch (err) { setError(err.message); }
+  }
+  return (
+    <>
+      <button type="button" className="linkish" onClick={toggle} aria-expanded={text !== null}>
+        page {page} {text !== null ? "▲" : "▼"}
+      </button>
+      {error && <span className="err"> {error}</span>}
+      {text !== null && <pre className="pagetext">{text.trim() || "(this page has no text)"}</pre>}
+    </>
+  );
+}
 
 export default function TenderView({ tenderId, firmId }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [question, setQuestion] = useState("");
   const [qa, setQa] = useState(null);
+  const [asking, setAsking] = useState(false);
+  const [askError, setAskError] = useState("");
 
   useEffect(() => {
-    setResult(null); setQa(null); setError("");
+    setResult(null); setQa(null); setError(""); setAskError(""); setQuestion("");
     api(`/tenders/${tenderId}/eligibility/${firmId}`).then(setResult).catch((e) => setError(e.message));
   }, [tenderId, firmId]);
 
   async function ask(e) {
     e.preventDefault();
-    setError(""); setQa(null);
-    try { setQa(await api(`/tenders/${tenderId}/ask`, json("POST", { question }))); }
-    catch (err) { setError(err.message); }
+    setAskError(""); setQa(null); setAsking(true);
+    try { setQa(await api(`/tenders/${tenderId}/ask`, json("POST", { question: question.trim() }))); }
+    catch (err) { setAskError(err.message); }
+    setAsking(false);
   }
 
-  if (error && !result) return <div className="card err">{error}</div>;
+  if (error) return <div className="card err">{error}</div>;
   if (!result) return <div className="card muted">Reading tender…</div>;
+
+  const verdicts = [...result.verdicts].sort((a, b) => ORDER[a.verdict] - ORDER[b.verdict]);
+  const count = (k) => verdicts.filter((v) => v.verdict === k).length;
+  const c = result.checklist;
 
   return (
     <>
       <div className="card">
         <h3>Eligibility (tender #{tenderId})</h3>
-        {result.verdicts.length === 0 && <div className="muted">No criteria found. Read the document manually.</div>}
-        {result.verdicts.map((v, i) => (
-          <div key={i} style={{ margin: "12px 0" }}>
+        {c.closing_date && (
+          <p><strong>Closes {c.closing_date}</strong> — {c.days_to_close < 0 ? "already closed" : `${c.days_to_close} days left`}</p>
+        )}
+        {verdicts.length === 0
+          ? <div className="muted">No requirements were found automatically. Read the document yourself before deciding.</div>
+          : <p className="muted">{count("not_met")} not met · {count("needs_review")} need review · {count("met")} met</p>}
+        {verdicts.map((v, i) => (
+          <div key={i} className="item">
             <span className={`verdict ${v.verdict}`}>{LABEL[v.verdict]}</span> <strong>{v.criterion.text}</strong>
             <div className="muted">{v.reason}</div>
             <div className="quote">
-              “{v.criterion.quote}” — page {v.criterion.page}
-              {!v.criterion.verified && " (quote not found on page — check manually)"}
+              “{v.criterion.quote}” — <PageLink tenderId={tenderId} page={v.criterion.page} />
+              {!v.criterion.verified && <div className="err">Quote not found on that page. Check it manually.</div>}
             </div>
           </div>
         ))}
         <h4>Checklist</h4>
-        <ul>{result.checklist.items.map((it, i) => <li key={i}>{it.text}{it.page ? ` (p. ${it.page})` : ""}</li>)}</ul>
-        {result.checklist.closing_date && <p>Closes {result.checklist.closing_date} — {result.checklist.days_to_close} days left</p>}
+        {c.items.length === 0 && <div className="muted">No documents were listed.</div>}
+        <ul>
+          {c.items.map((it, i) => (
+            <li key={i}>{it.text}{it.page ? <> (<PageLink tenderId={tenderId} page={it.page} />)</> : ""}</li>
+          ))}
+        </ul>
         <div className="muted">Decision support only, not legal advice. You submit bids yourself on EPADS.</div>
       </div>
 
       <form className="card" onSubmit={ask}>
         <h3>Ask the tender</h3>
-        <input type="text" placeholder="Is a joint venture allowed?" value={question} onChange={(e) => setQuestion(e.target.value)} />
-        <p><button type="submit" disabled={question.length < 3}>Ask</button></p>
-        {error && <div className="err">{error}</div>}
+        <label htmlFor="q" className="muted">Question about this document</label>
+        <input id="q" type="text" placeholder="Is a joint venture allowed?" value={question}
+          onChange={(e) => setQuestion(e.target.value)} />
+        <p><button type="submit" disabled={asking || question.trim().length < 3}>{asking ? "Searching…" : "Ask"}</button></p>
+        {askError && <div className="err" role="alert">{askError}</div>}
         {qa && (
           <div>
             <strong>{qa.answer}</strong>
-            {qa.citations.map((c, i) => <div key={i} className="quote">“{c.quote}” — page {c.page}</div>)}
+            {qa.citations.map((q, i) => (
+              <div key={i} className="quote">“{q.quote}” — <PageLink tenderId={tenderId} page={q.page} /></div>
+            ))}
             <div className="muted">Answers come only from the document.</div>
           </div>
         )}

@@ -12,12 +12,16 @@ const store = {
 
 export default function App() {
   const [email, setEmail] = useState(token.get() ? "…" : "");  // "" = logged out
-  const logout = () => { token.set(""); store.set(null); setFirmId(null); setTab("firm"); setTenderId(null); setUploadId(null); setEmail(""); };
+  const logout = () => { token.set(""); store.set(null); setFirmId(null); setFirms([]); setTab("firm"); setTenderId(null); setUploadId(null); setEmail(""); };
   useEffect(() => {
     setUnauthorizedHandler(() => { token.set(""); setEmail(""); });
     if (token.get()) api("/auth/me").then((m) => setEmail(m.email)).catch(() => {});
   }, []);
   const [firmId, setFirmId] = useState(store.get());
+  const [firms, setFirms] = useState([]);
+  const loadFirms = () => api("/firms").then(setFirms).catch(() => {});
+  useEffect(() => { if (email) loadFirms(); }, [email]);
+  const firm = firms.find((x) => x.id === firmId);
   const [tab, setTab] = useState(firmId ? "shortlist" : "firm");
   const [tenderId, setTenderId] = useState(null); // tender open from the shortlist
   const [uploadId, setUploadId] = useState(null);
@@ -50,7 +54,9 @@ export default function App() {
         ))}
       </nav>
 
-      {tab === "firm" && <FirmPanel firmId={firmId} onSelect={pickFirm} />}
+      {firm && tab !== "firm" && <div className="muted">Working as <strong>{firm.name}</strong> (change on the Firm tab)</div>}
+
+      {tab === "firm" && <FirmPanel firmId={firmId} firms={firms} onChanged={loadFirms} onSelect={pickFirm} />}
 
       {tab === "shortlist" && (tenderId ? (
         <>

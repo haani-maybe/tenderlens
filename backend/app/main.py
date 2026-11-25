@@ -81,6 +81,22 @@ def create_firm(body: FirmIn, user: User = Depends(current_user), db: Session = 
     return {"id": firm.id}
 
 
+@app.put("/firms/{firm_id}")
+def update_firm(body: FirmIn, firm: Firm = Depends(owned_firm), db: Session = Depends(get_db)):
+    for k, v in body.model_dump().items():
+        setattr(firm, k, v)
+    firm.embedding, firm.embedding_model = None, None  # sectors may have changed; re-embedded on next shortlist
+    db.commit()
+    return {"id": firm.id}
+
+
+@app.delete("/firms/{firm_id}")
+def delete_firm(firm: Firm = Depends(owned_firm), db: Session = Depends(get_db)):
+    db.delete(firm)
+    db.commit()
+    return {"deleted": firm.id}
+
+
 @app.get("/firms")
 def list_firms(user: User = Depends(current_user), db: Session = Depends(get_db)):
     rows = db.query(Firm).filter_by(owner_id=user.id).order_by(Firm.id).all()
