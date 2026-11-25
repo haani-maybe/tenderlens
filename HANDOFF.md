@@ -19,7 +19,7 @@ never by the LLM**; weak evidence becomes "Needs review".
 - Ask before pushing. The user has asked for pushes explicitly each time so far.
 
 ## Current state (works, tested)
-- **Backend** `backend/` (FastAPI, SQLAlchemy, Alembic). **68 passing tests.** Migrations at `0004`.
+- **Backend** `backend/` (FastAPI, SQLAlchemy, Alembic). **69 passing tests.** Migrations at `0004`.
   - **AI provider (new):** `AI_BACKEND=auto` uses OpenAI if `OPENAI_API_KEY` is set, else Gemini if `GEMINI_API_KEY` is set,
     else the offline MockGateway. `OpenAIGateway` in `app/ai/gateway.py` covers extraction, Q&A, embeddings and relevance
     (Chat Completions JSON mode; `temperature` is sent only to non-reasoning models because gpt-5 models reject it).
@@ -74,7 +74,7 @@ never by the LLM**; weak evidence becomes "Needs review".
 3. **Retrieval (2026-11-25)** on `backend/eval/qa_pairs.json` (18 questions, 7 tenders, gold pages checked in the PDFs). After stripping repeated page footers, a light stemmer and a small synonym map: BM25 R@1 0.28 R@5 0.67 MRR 0.45; dense 0.28/0.50/0.37; hybrid (BM25 weighted 2x) 0.28/0.61/0.42. **BM25 won, so Q&A now defaults to BM25 (500-char chunks, top 8 passages sent to the answer model: found in the browser that top 5 missed "bid valid 120 days" on page 30; hit rate 0.72 -> 0.89 at 8) (`QA_RETRIEVAL=bm25|hybrid` in config) and makes no embedding calls.** Hybrid code is kept. Small set (one question is 0.06), so a smoke test. Remaining ideas are in Polish.md.
 4. **Login is partly hardened:** failed logins are rate limited per email (5 per 15 min, in memory, `app/ratelimit.py`); no password reset, no email verification, token in localStorage.
 5. Email reminders and Google Calendar not built (dates are computed in code already).
-6. n8n workflow not imported into a running n8n, SMTP credential not attached, never run on schedule.
+6. n8n (2026-11-25): owner account created by the user; workflow imported via `n8n import:workflow` (id SmGWZGL7BsWYpT7e). Still to do by the user: attach an SMTP credential to the Email alert node, set `ALERT_EMAIL_FROM/TO` in `.env`, run once by hand, check PPRA terms/robots, then activate. A 3-tender real ingest through `ingest_batch.js` worked (3 added, 0 extracted since none matched a firm). Spend cap: `MAX_EAGER_EXTRACTIONS_PER_DAY=20` limits LLM reads at ingest per rolling 24 h.
 7. Not built: Celery/Redis workers (extraction runs inside the request), MinIO storage (PDFs sit in a Docker volume),
    pgvector (vectors are JSON columns, cosine in Python), Docling/OCR, compliance drafting, corrigendum tracking,
    WhatsApp, Langfuse, usage logging, deployment. See "Planned engineering upgrades".

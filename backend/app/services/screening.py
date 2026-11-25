@@ -1,5 +1,7 @@
 """Screen-first extraction: reading a tender with the LLM costs money, so ingested tenders are only extracted
 when a real user's firm looks relevant to them (or when someone opens one). See settings.extract_on_ingest."""
+from datetime import datetime, timedelta
+
 from sqlalchemy.orm import Session
 
 from ..ai.gateway import AIGateway
@@ -20,12 +22,22 @@ def extract_now(db: Session, tender: Tender, gateway: AIGateway) -> None:
     db.commit()
 
 
+def _over_daily_cap(db: Session) -> bool:
+    cap = settings.max_eager_extractions_per_day
+    if cap <= 0:
+        return False
+    since = datetime.utcnow() - timedelta(hours=24)
+    done = (db.query(Tender).filter(Tender.uploaded_by.is_(None), Tender.created_at >= since,
+                                    Tender.status.in_(["extracted", "extraction_failed"])).count())
+    return done >= cap
+
+
 def wants_extraction_on_ingest(db: Session, tender: Tender) -> bool:
     mode = settings.extract_on_ingest
+    if mode not in ("all", "relevant") or _over_daily_cap(db):
+        return False
     if mode == "all":
         return True
-    if mode != "relevant":
-        return False
     # Only firms that belong to a real user count (the synthetic eval firms have no owner).
     for firm in db.query(Firm).filter(Firm.owner_id.isnot(None)):
         if score_tender(tender, firm)["level"] == "relevant":

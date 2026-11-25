@@ -539,3 +539,23 @@ def test_ingest_relevant_reads_only_tenders_that_match_a_users_firm(monkeypatch)
         assert gw.extractions == 1 and client.get(f"/tenders/{other}").json()["status"] == "ingested"
     finally:
         app.dependency_overrides.clear()
+
+
+def test_daily_cap_stops_eager_extraction_but_not_ingestion(monkeypatch):
+    monkeypatch.setattr(main_mod.settings, "extract_on_ingest", "all")
+    monkeypatch.setattr(main_mod.settings, "max_eager_extractions_per_day", 0)  # no cap
+    gw = ExtractionCounter()
+    with_gateway(gw)
+    try:
+        ingest(monkeypatch, "CAP0", "Supply of laptops", "Information Technology", "Laptops")
+        from app.db import SessionLocal
+        from app.models import Tender
+        with SessionLocal() as db:
+            done = db.query(Tender).filter(Tender.uploaded_by.is_(None), Tender.status.in_(["extracted", "extraction_failed"])).count()
+        monkeypatch.setattr(main_mod.settings, "max_eager_extractions_per_day", 0 + done)  # exactly at the cap now
+        before = gw.extractions
+        extra = ingest(monkeypatch, "CAP1", "Supply of laptops again", "Information Technology", "Laptops")
+        assert gw.extractions == before  # not read
+        assert client.get(f"/tenders/{extra}").json()["status"] == "ingested"
+    finally:
+        app.dependency_overrides.clear()
