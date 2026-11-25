@@ -59,7 +59,7 @@ def test_retrieve_falls_back_to_bm25_when_query_embedding_fails():
 
 
 def test_retrieval_ignores_repeated_footers_and_handles_wording():
-    from app.services.retrieval import chunk_pages, search
+    from app.services.retrieval import search
     footer = "e-Pak Acquisition and Disposal System (EPADS) generated document | Page"
     pages = [f"intro text {i}\n{footer} {i}" for i in range(7)]
     pages.append("Bid Validity period shall be: 120 Days\nsomething else")

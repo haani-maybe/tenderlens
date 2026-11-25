@@ -1,6 +1,6 @@
 # TenderLens — session handoff
 
-Last updated 2026-11-24. Give this file to a new session first, then say what you want next.
+Last updated 2026-11-25. Give this file to a new session first, then say what you want next.
 The product spec is `TenderLens — Project Proposal.md` in this folder. It is **gitignored and local only** (not in the repo);
 read sections 3-6 and 8 if you need detail. `README.md` is written as the final product's README: no status notes or
 progress text there, and it must not point to this file. Keep it that way.
@@ -62,14 +62,17 @@ never by the LLM**; weak evidence becomes "Needs review".
   (questions with gold pages) that does not exist yet.
 - **Fine-tune notebook** `training/`: `relevance_qlora.py` -> `relevance_qlora.ipynb` (`node make_notebook.js`), Unsloth
   QLoRA on Qwen2.5-3B, exports GGUF for Ollama. **Written but never run on a GPU.** See `training/README.md`.
-- **Data in the running Docker volumes (as of 2026-11-24):** 100 real PPRA tenders (ingested 2026-11-19), **all 100
-  re-extracted with gpt-5-nano and all embedded** (`openai:text-embedding-3-small`), 10 synthetic firms (ids 1-10, no owner,
-  invisible to the API, visible to the eval CLI) also embedded. Tender 2 has cached chunk vectors from a test.
-  `labelling_pairs.csv` (project root) = 100 firm-tender pairs with the user's labels (`label` column: 1/0). This is the T3 test set.
-- The stack was rebuilt on 2026-11-24 (migrations to 0004 applied). `.env` now has `OPENAI_API_KEY`, `SECRET_KEY` and a
-  changed `INGEST_TOKEN` set by the user. Docker Desktop was running at the end of the session.
+- **Data in the running Docker volumes (as of 2026-11-25):** 225 PPRA tenders (100 ingested 2026-11-19, 125 more by the first
+  full n8n run on 2026-11-25); 109 are extracted (the original 100 with the old prompt except the 9 gold tenders, which were
+  re-extracted with EXTRACT_V2, plus 9 read at ingest) and 116 are stored unread (`ingested`, read on first open). All have
+  embeddings. 10 synthetic firms (ids 1-10, no owner, invisible to the API, visible to the eval CLI). **No users**: the
+  test account and test upload were deleted in the cleanup pass. `backend/eval/labelling_pairs.csv` = 100 firm-tender pairs
+  with the user's labels (`label` column: 1/0), the T3 test set.
+- The stack was last rebuilt on 2026-11-25 (migrations to 0005 applied). `.env` has `OPENAI_API_KEY`, `SECRET_KEY`, a changed
+  `INGEST_TOKEN` and the alert email addresses, all set by the user. n8n runs on :5678 with two imported workflows (ingest,
+  reminders), both inactive; the user said they will stop the schedule and does not need this kept running.
 
-## NOT done / not real yet
+## Open items and measured results
 1. **Relevance eval DONE (2026-11-25)** on the user's 100 labels (20 relevant). Rules originally: P=0.71 R=1.00 macro-F1 0.89. Embeddings added noise (`SIM_RELEVANT`=`SIM_BORDERLINE`=0.90, effectively rules only). False-positive analysis led to rule changes in `app/services/relevance.py`: title hit = 3, PPRA category/sector label hit = 2 (noisy labels), agency name and PDF text = 1, generic words (hardware/furniture/paper) weak unless the firm lists them, "computer stationery" read as stationery. Now: relevant only P=0.86 R=0.90 macro-F1 0.92; relevant + borderline (what the shortlist shows) R=1.00 P=0.61. The gpt-5-nano classifier comparison was skipped as optional (see Polish.md).
 2. **Extraction (2026-11-25).** `backend/eval/gold_fields.json` has 9 tenders (closing dates verified in the PDFs; criteria labelled for 4). Gold rule: only **mandatory pass/fail** requirements of the five checkable types; scored marks bands are not criteria; `other` is ignored by the scorer. The first run showed the extractor turned scoring tiers ("5 projects (20 marks)") into hard requirements (precision 0.33, recall 0.50). Fixed with prompt `EXTRACT_V2` (mandatory vs scored): now closing_date 9/9, criteria precision 0.82 recall 0.90, 86% of citations found on page. Remaining miss: turnover look-back years sometimes null. **Only the 9 gold tenders were re-extracted; the other ~91 stored extractions are still from the old prompt** (re-extract with `python -m eval.cli reextract --ids ...`, costs API calls, ask first). The gold set is a smoke test written by Claude from the PDFs; the user should spot-check it.
 3. **Retrieval (2026-11-25)** on `backend/eval/qa_pairs.json` (18 questions, 7 tenders, gold pages checked in the PDFs). After stripping repeated page footers, a light stemmer and a small synonym map: BM25 R@1 0.28 R@5 0.67 MRR 0.45; dense 0.28/0.50/0.37; hybrid (BM25 weighted 2x) 0.28/0.61/0.42. **BM25 won, so Q&A now defaults to BM25 (500-char chunks, top 8 passages sent to the answer model: found in the browser that top 5 missed "bid valid 120 days" on page 30; hit rate 0.72 -> 0.89 at 8) (`QA_RETRIEVAL=bm25|hybrid` in config) and makes no embedding calls.** Hybrid code is kept. Small set (one question is 0.06), so a smoke test. Remaining ideas are in Polish.md.
@@ -79,7 +82,7 @@ never by the LLM**; weak evidence becomes "Needs review".
 7. Not built: Celery/Redis workers (extraction runs inside the request), MinIO storage (PDFs sit in a Docker volume),
    pgvector (vectors are JSON columns, cosine in Python), Docling/OCR, compliance drafting, corrigendum tracking,
    WhatsApp, Langfuse, usage logging, deployment. See "Planned engineering upgrades".
-8. Scraping PPRA: polite rate limit only; **PPRA terms/robots not checked**.
+8. Scraping PPRA: only public pages at a polite rate (one request per 3 s). PPRA has no robots.txt (the URL returns a 404 page); Claude did not read their terms page. The user reviewed the legal reasoning (tender notices are legally required to be published; PECA treats open-access public data as authorized) and chose to proceed with public pages only. Stop the schedule if PPRA objects.
 9. Known data issues: tender TS0000018488E failed to download (next ingest retries it). Shortlist has keyword noise,
    e.g. "Misc Hardware Material" and "Modbus Boosters" matched for an IT firm via "hardware"/"software". Many PPRA titles are
    generic ("Invitation to E-Bid"), so PDF text is used too. Screen-first extraction is built (2026-11-25): ingest stores and embeds a tender as status `ingested` and only reads it with the LLM if the keyword rules rate it "relevant" for some real user's firm (`EXTRACT_ON_INGEST=relevant|all|none`, `app/services/screening.py`); anything else is read the first time someone opens its eligibility view. Uploaded PDFs are always read immediately.
@@ -87,14 +90,14 @@ never by the LLM**; weak evidence becomes "Needs review".
 ## Fine-tuning plan (T3 relevance)
 - T3 comparison has 5 options: (a) keyword rules, (b) embedding threshold, (c) small hosted LLM classifier (now gpt-5-nano),
   (d) small Qwen few-shot, (e) same Qwen fine-tuned with QLoRA. Pick best macro-F1 among options with recall >= 0.90,
-  measured on `labelling_pairs.csv` after the user labels it.
+  measured on `backend/eval/labelling_pairs.csv`.
 - Training data: ~2,000 firm-tender pairs silver-labelled by a strong model (`silver-label`, costs money; or a local Ollama model,
   noisier), 300 hand-checked; 90/10 split by tender; tenders in the test CSV are excluded (`build-sft` refuses on overlap).
 - **Too few pairs now:** 44 non-test tenders x 10 firms = 440. Needs several hundred more tenders, which also cost extraction money.
 - Ship the fine-tune only if it wins T3. Not wired into the shortlist yet.
 
 ## Suggested next steps (in order)
-1. ~~Label `labelling_pairs.csv`~~ done (file now holds the user's labels). Optional: compare option (c) with
+1. ~~Label `backend/eval/labelling_pairs.csv`~~ done. Optional: compare option (c) with
    `eval-classifier --backend openai` (about 100 cheap calls, ask first).
 2. Planned engineering upgrades (below): pgvector, usage logging then Langfuse, Docling only if needed.
 3. ~~Gold sets and core quality tasks~~ done (see items 1-3 above). Next: frontend review, then Polish.md.

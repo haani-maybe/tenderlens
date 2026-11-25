@@ -12,6 +12,7 @@ python -m eval.cli export-pairs --out pairs.csv    # 30 firm-tender pairs per fi
 python -m eval.cli eval-relevance --labels pairs.csv
 ```
 
+The shipped labels are in `labelling_pairs.csv` in this folder (100 firm-tender pairs for the 10 synthetic firms, 20 relevant).
 Labelling rule (write yours down before starting and keep it fixed): label 1 if a reasonable supplier in this
 firm's line of business would want to read the tender, even if they might not win it. Recall matters more than
 precision, so when unsure label 1.
@@ -42,7 +43,14 @@ Agreement: copy `pairs.csv`, relabel a random 20% a week later in a second file,
 }
 ```
 
+Labelling rule used by the shipped `gold_fields.json` (9 tenders): `criteria` lists only **mandatory pass/fail** requirements of the
+five checkable types (min_turnover, min_experience_years, similar_contracts, epads_registration, atl_status). Evaluation or
+scoring tables ("5 projects = 20 marks") only award points and are not criteria; `other` criteria are ignored by the scorer.
+Closing dates were checked in the PDFs. Fields you leave out of an entry are simply not scored.
+
 `python -m eval.cli eval-extraction --gold gold_fields.json` scores the stored extractions.
+`python -m eval.cli reextract --gold gold_fields.json` (or `--ids 12 TS0000018503E`) re-runs extraction on stored tenders and
+saves the result; it costs API calls, so use it after a prompt change and then re-score.
 Add `--rerun` to call the model again (use it to compare prompts or models; it costs API calls) and count invalid outputs.
 Criteria are matched on (type, amount_pkr, years, count). Also reports how many citations are found on their page.
 
@@ -52,7 +60,9 @@ Criteria are matched on (type, amount_pkr, years, count). Also reports how many 
 (`page` may be a list when several pages answer it).
 
 `python -m eval.cli eval-retrieval --qa qa_pairs.json` reports Recall@1, Recall@5, MRR and lists missed questions
-for error analysis. It currently measures the keyword (BM25) retriever; rerun after adding embeddings to compare.
+for error analysis. `--mode bm25|dense|hybrid|all` compares retrieval methods (dense and hybrid need an embedding model and
+cost a fraction of a cent for a handful of tenders). The repo ships `qa_pairs.json` (18 questions, gold pages checked by hand
+in the PDFs). On it BM25 beat dense and hybrid, so Q&A defaults to BM25 (`QA_RETRIEVAL`).
 
 ## 4. Relevance fine-tune (T3 options c, d, e)
 

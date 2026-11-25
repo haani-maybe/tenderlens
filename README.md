@@ -8,20 +8,21 @@ checklist. A person decides every bid; TenderLens never submits anything.
 
 ## Features
 
-- Firm profiles, tender PDF upload, and extraction of requirements with verbatim-quote checking
-- Code-based eligibility verdicts (met / not met / needs review) and a checklist with days to deadline
-- Cited Q&A per tender (hybrid BM25 + embedding retrieval, quotes verified against the page, otherwise "Not stated in the document.")
-- Relevance shortlist per firm (keyword rules plus embedding similarity)
-- Daily PPRA ingestion through n8n
-- Login with per-user firm isolation (uploaded PDFs are private to the uploader)
+- Firm profiles (create, edit, delete), tender PDF upload, and extraction of mandatory requirements with verbatim-quote checking
+- Code-based eligibility verdicts (met / not met / needs review) and a checklist with days to deadline; every cited page opens inline
+- Cited Q&A per tender (BM25 retrieval by default, hybrid BM25 + embeddings optional; quotes verified against the page, otherwise "Not stated in the document.")
+- Relevance shortlist per firm (keyword rules; the PPRA category label counts less than the title)
+- Daily PPRA ingestion through n8n, with screen-first extraction: a tender is only read by the LLM when it matches a firm (or when someone opens it), capped per day
+- Deadline reminders by email 7, 3 and 1 days before a tracked tender closes
+- Login with per-user firm isolation (uploaded PDFs are private to the uploader) and rate-limited failed logins
 
 ## Structure
 
 | Path | What it is |
 |---|---|
 | `backend/` | FastAPI, SQLAlchemy, Alembic. Tests in `backend/tests`, evaluation tooling in `backend/eval` |
-| `frontend/` | React + Vite UI (shortlist, check a tender, firm profile) |
-| `n8n/` | PPRA parsers and the daily ingest workflow |
+| `frontend/` | React + Vite UI (shortlist, check a tender, tracked tenders, firm profile) |
+| `n8n/` | PPRA parsers, the daily ingest workflow and the deadline-reminder workflow |
 | `training/` | QLoRA fine-tune notebook for the relevance classifier |
 | `docker-compose.yml` | Postgres (pgvector), Redis, MinIO, backend, n8n, frontend |
 
@@ -77,5 +78,11 @@ node n8n/test_parsers.js
 # one-off batch ingest (backend must be running)
 node n8n/ingest_batch.js --limit 100 --pages 4
 ```
+
+### Cost controls
+
+Reading a tender with the LLM is the main cost. `EXTRACT_ON_INGEST` (`relevant` | `all` | `none`) decides which ingested
+tenders are read immediately, `MAX_EAGER_EXTRACTIONS_PER_DAY` caps that per rolling 24 hours, and anything else is read the
+first time someone opens it. Q&A uses keyword retrieval by default (`QA_RETRIEVAL=bm25`), so it makes no embedding calls.
 
 Evaluation and fine-tuning details: `backend/eval/README.md` and `training/README.md`.
