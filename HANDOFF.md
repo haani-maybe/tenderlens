@@ -20,7 +20,7 @@ never by the LLM**; weak evidence becomes "Needs review".
 - Ask before pushing. The user has asked for pushes explicitly each time so far.
 
 ## Current state (works, tested)
-- **Backend** `backend/` (FastAPI, SQLAlchemy, Alembic). **72 passing tests.** Migrations at `0005`.
+- **Backend** `backend/` (FastAPI, SQLAlchemy, Alembic). **81 passing tests.** Migrations at `0006`.
   - **AI provider (new):** `AI_BACKEND=auto` uses OpenAI if `OPENAI_API_KEY` is set, else Gemini if `GEMINI_API_KEY` is set,
     else the offline MockGateway. `OpenAIGateway` in `app/ai/gateway.py` covers extraction, Q&A, embeddings and relevance
     (Chat Completions JSON mode; `temperature` is sent only to non-reasoning models because gpt-5 models reject it).
@@ -109,8 +109,7 @@ Each improves the product, not only the write-up.
 2. **Hybrid retrieval for Q&A**: BUILT; the measurement against BM25-only and vector-only is still to do.
 3. **pgvector**: move `embedding` columns (firms, tenders, `tender_chunks`) from JSON to `vector(768)` with a new Alembic
    migration (SQLite tests need a fallback) and do similarity search in SQL. Keep the per-vector model tag.
-4. **LLM usage logging, then Langfuse**: first log model, tokens, latency and estimated cost for every gateway call to a table
-   (also tracks the spend cap); then add Langfuse tracing on the same hook.
+4. **LLM usage logging, then Langfuse**: DONE (2026-11-25). `app/ai/usage.py`: every paid call goes through `track(...)` in the gateways and writes a row to `llm_calls` (model, tokens incl. reasoning, latency, estimated cost; never the prompt). `python -m eval.cli usage` / `GET /admin/usage` summarise it. `SPEND_CAP_USD` (default 0 = off) refuses further paid calls once logged cost + `SPEND_BASELINE_USD` reaches it (API answers 402; a refused extraction stays unread, not failed). Prices in `PRICES` are list-price estimates from memory: check them. Langfuse: `app/ai/tracing.py` (SDK 5.2.0) opens one observation per call (generation or embedding) with usage, cost and, unless `LANGFUSE_CAPTURE_CONTENT=false`, the clipped prompt/output. Self-hosted stack in `langfuse/` (own compose file, secrets in gitignored `langfuse/.env`, UI on :3000, project "tender-lens" created by the user; keys in the main `.env`). Verified with a real traced call. Langfuse 4 only serves `/api/public/v2/observations` (v1 traces/observations 404). Observation: gpt-5-nano spends most output tokens on hidden reasoning even for trivial replies.
 5. **Docling with OCR fallback (conditional)**: only if scanned or image-only PDFs show up as real extraction failures.
    PyMuPDF text extraction works on the PPRA tenders seen so far.
 
