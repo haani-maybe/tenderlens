@@ -56,3 +56,27 @@ def test_retrieve_falls_back_to_bm25_when_query_embedding_fails():
     vecs = [vec_for(c["text"]) for c in chunk_pages(PAGES)]
     got = retrieve("bid security pay order", PAGES, Down(), vecs)
     assert got and got[0]["page"] == 2
+
+
+def test_retrieval_ignores_repeated_footers_and_handles_wording():
+    from app.services.retrieval import chunk_pages, search
+    footer = "e-Pak Acquisition and Disposal System (EPADS) generated document | Page"
+    pages = [f"intro text {i}\n{footer} {i}" for i in range(7)]
+    pages.append("Bid Validity period shall be: 120 Days\nsomething else")
+    assert search("For how long is the offer valid?", pages)[0]["page"] == 8  # valid~validity, offer~bid
+
+
+def test_relevance_label_agency_and_generic_terms_are_weaker():
+    from types import SimpleNamespace as NS
+    from app.services.relevance import score_tender
+    it = NS(sectors=["IT equipment"])
+    def tender(**kw):
+        base = dict(title="", category="", sector="", agency="", pages=[])
+        return NS(**{**base, **kw})
+    assert score_tender(tender(title="Procurement of laptops"), it)["level"] == "relevant"
+    assert score_tender(tender(title="Road repair", sector="Computer"), it)["level"] == "borderline"  # label alone
+    assert score_tender(tender(title="Hardware Material (Store Stock)"), it)["level"] == "borderline"  # generic word
+    assert score_tender(tender(title="Computer Stationery, Other Stores"), it)["level"] != "relevant"
+    hospital_fire = tender(title="Fire extinguishers", agency="Services Hospital")
+    assert score_tender(hospital_fire, NS(sectors=["medical"]))["level"] == "borderline"  # agency name only
+    assert score_tender(tender(title="Furniture supply"), NS(sectors=["furniture"]))["level"] == "relevant"  # own sector

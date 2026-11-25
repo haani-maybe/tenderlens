@@ -6,7 +6,7 @@ import httpx
 
 from ..config import settings
 from ..services.embeddings import normalize
-from .prompts import EXTRACT_V1, QA_V1
+from .prompts import EXTRACT_V2, QA_V1
 
 
 class AIGateway:
@@ -57,7 +57,7 @@ class GeminiGateway(AIGateway):
         return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
 
     def extract_requirements(self, pages: list[str]) -> dict:
-        prompt = EXTRACT_V1.replace("{document}", _document(pages))
+        prompt = EXTRACT_V2.replace("{document}", _document(pages))
         try:
             return self._call(settings.gemini_extract_model, prompt)
         except (ValueError, KeyError, httpx.HTTPError):
@@ -113,7 +113,7 @@ class OpenAIGateway(AIGateway):
         return json.loads(choice["message"]["content"])
 
     def extract_requirements(self, pages: list[str]) -> dict:
-        prompt = EXTRACT_V1.replace("{document}", _document(pages))
+        prompt = EXTRACT_V2.replace("{document}", _document(pages))
         try:
             return self._call(settings.openai_extract_model, prompt)
         except (ValueError, KeyError, httpx.HTTPError):

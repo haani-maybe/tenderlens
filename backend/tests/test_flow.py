@@ -445,9 +445,10 @@ class CountingEmbedder(MockGateway):
         return [[1.0, 0.0] for _ in texts]
 
 
-def test_ask_caches_chunk_embeddings_per_tender():
+def test_ask_caches_chunk_embeddings_per_tender(monkeypatch):
     from app.db import SessionLocal
     from app.models import TenderChunk
+    monkeypatch.setattr(main_mod.settings, "qa_retrieval", "hybrid")
     gw = CountingEmbedder()
     with_gateway(gw)
     try:
@@ -460,6 +461,18 @@ def test_ask_caches_chunk_embeddings_per_tender():
         assert n > 0 and first_calls == base + 2  # one batch for the chunks, one for the question
         client.post(f"/tenders/{tid}/ask", json={"question": "What is the bid security?"})
         assert gw.calls == first_calls + 1  # only the new question is embedded
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_ask_default_is_bm25_and_makes_no_embedding_calls():
+    gw = CountingEmbedder()
+    with_gateway(gw)
+    try:
+        tid = upload()
+        base = gw.calls
+        r = client.post(f"/tenders/{tid}/ask", json={"question": "Is EPADS registration required?"})
+        assert r.status_code == 200 and gw.calls == base
     finally:
         app.dependency_overrides.clear()
 

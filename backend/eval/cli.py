@@ -248,6 +248,26 @@ def cmd_eval_extraction(a):
         print("  WARNING: fewer than 50 labelled tenders; treat as a smoke test.")
 
 
+def cmd_reextract(a):
+    """Re-run extraction on stored tenders and save the result (costs API calls; resumable with --skip-done)."""
+    from app.ai.gateway import get_gateway
+    from app.models import Tender
+    from app.services.extraction import extract_tender
+    db = _db()
+    gw = get_gateway()
+    keys = a.ids or list(json.loads(Path(a.gold).read_text(encoding="utf-8")).keys())
+    for key in keys:
+        t = db.get(Tender, int(key)) if str(key).isdigit() else db.query(Tender).filter_by(source_id=key).first()
+        if not t or not t.pages:
+            print(f"{key}: not found"); continue
+        try:
+            t.extraction = extract_tender(t.pages, gw).model_dump(mode="json")
+            db.commit()
+            print(f"{key}: ok, {len(t.extraction['criteria'])} criteria")
+        except Exception as e:  # keep going; one bad tender should not stop the batch
+            db.rollback(); print(f"{key}: FAILED {type(e).__name__}: {e}")
+
+
 def _embedding_search(gw, mode):
     """search(question, pages, k) for "dense" or "hybrid"; chunk vectors are embedded once per document."""
     from app.services.retrieval import bm25_search, chunk_pages, dense_search, fuse
@@ -265,7 +285,8 @@ def _embedding_search(gw, mode):
         dense = dense_search(qv, chunks, cache[key], 20)
         if mode == "dense":
             return dense[:k]
-        return fuse([bm25_search(question, chunks, 20), dense], k)
+        from app.services.retrieval import BM25_WEIGHT
+        return fuse([bm25_search(question, chunks, 20), dense], k, weights=[BM25_WEIGHT, 1.0])
     return run
 
 
@@ -471,6 +492,10 @@ def main(argv=None):
     s.add_argument("--gold", required=True)
     s.add_argument("--rerun", action="store_true", help="call the model again instead of using stored extractions")
     s.set_defaults(fn=cmd_eval_extraction)
+    s = sub.add_parser("reextract", help="re-run extraction on stored tenders and save (costs API calls)")
+    s.add_argument("--gold", help="re-extract every tender in this gold file")
+    s.add_argument("--ids", nargs="*", help="tender ids or PPRA numbers")
+    s.set_defaults(fn=cmd_reextract)
     s = sub.add_parser("eval-retrieval")
     s.add_argument("--mode", choices=["bm25", "dense", "hybrid", "all"], default="bm25",
                    help="all = compare the three (dense/hybrid embed the document chunks; small API cost)")

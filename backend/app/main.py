@@ -250,7 +250,8 @@ class Question(BaseModel):
 @app.post("/tenders/{tender_id}/ask")
 def ask_tender(body: Question, t: Tender = Depends(_tender), gateway: AIGateway = Depends(get_gateway),
                db: Session = Depends(get_db)):
-    return ask(body.question, t.pages, gateway, chunk_vectors(db, t, gateway))
+    vecs = chunk_vectors(db, t, gateway) if settings.qa_retrieval == "hybrid" else None
+    return ask(body.question, t.pages, gateway, vecs)
 
 
 @app.get("/tenders/{tender_id}/eligibility/{firm_id}")

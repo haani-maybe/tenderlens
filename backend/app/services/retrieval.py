@@ -7,17 +7,51 @@ STOP = {"the", "a", "an", "of", "to", "in", "is", "are", "be", "for", "and", "or
         "that", "with", "as", "it", "at", "what", "which", "can", "do", "does", "how", "i", "we", "must"}
 
 
+# Procurement wording differs between questions and documents ("offer" vs "bid", "last day" vs "deadline").
+SYNONYMS = {"proposal": "bid", "offer": "bid", "quotation": "bid", "tender": "bid", "application": "bid",
+            "last": "deadline", "closing": "deadline", "close": "deadline", "submit": "submission",
+            "valid": "validity", "hold": "registration", "registered": "registration", "fee": "fee"}
+
+
+def _stem(t: str) -> str:
+    for suf in ("ations", "ation", "ities", "ity", "ings", "ing", "ies", "es", "s"):
+        if len(t) > len(suf) + 3 and t.endswith(suf):
+            return t[: -len(suf)]
+    return t
+
+
 def tokens(s: str) -> list[str]:
-    return [t for t in re.findall(r"[a-z0-9]+", s.lower()) if t not in STOP]
+    return [_stem(t) for t in re.findall(r"[a-z0-9]+", s.lower()) if t not in STOP]
+
+
+def query_tokens(question: str) -> set[str]:
+    out = set()
+    for t in re.findall(r"[a-z0-9]+", question.lower()):
+        if t not in STOP:
+            out.add(_stem(t))
+            if t in SYNONYMS:
+                out.add(_stem(SYNONYMS[t]))
+    return out
+
+
+def _boilerplate(pages: list[str]) -> set[str]:
+    """Lines repeated on many pages (EPADS footers, officer names): noise for retrieval."""
+    if len(pages) < 8:
+        return set()
+    count: Counter = Counter()
+    for text in pages:
+        count.update({ln.strip() for ln in text.split("\n") if ln.strip()})
+    return {ln for ln, c in count.items() if c >= max(4, len(pages) * 0.25) and len(ln) > 12}
 
 
 def chunk_pages(pages: list[str], size: int = 700) -> list[dict]:
     chunks = []
+    noise = _boilerplate(pages)
     for p, text in enumerate(pages, start=1):
         buf = ""
         for para in re.split(r"\n\s*\n|\n", text):
             para = para.strip()
-            if not para:
+            if not para or para in noise:
                 continue
             if buf and len(buf) + len(para) > size:
                 chunks.append({"page": p, "text": buf})
@@ -35,7 +69,7 @@ def search(question: str, pages: list[str], k: int = 5, k1: float = 1.5, b: floa
 
 def bm25_search(question: str, chunks: list[dict], k: int = 5, k1: float = 1.5, b: float = 0.75) -> list[dict]:
     docs = [Counter(tokens(c["text"])) for c in chunks]
-    q = set(tokens(question))
+    q = query_tokens(question)
     if not chunks or not q:
         return []
     avg = sum(sum(d.values()) for d in docs) / len(docs) or 1
@@ -61,20 +95,25 @@ def dense_search(query_vec: list[float], chunks: list[dict], vecs: list[list[flo
     return sorted(scored, key=lambda c: -c["score"])[:k]
 
 
-def fuse(rankings: list[list[dict]], k: int = 5, rrf_k: int = 60) -> list[dict]:
+def fuse(rankings: list[list[dict]], k: int = 5, rrf_k: int = 60, weights: list[float] | None = None) -> list[dict]:
     """Reciprocal rank fusion: a chunk scores sum(1 / (rrf_k + rank)) over the lists it appears in."""
     score: dict[tuple, float] = {}
     keep: dict[tuple, dict] = {}
-    for ranking in rankings:
+    weights = weights or [1.0] * len(rankings)
+    for w, ranking in zip(weights, rankings):
         for rank, c in enumerate(ranking, 1):
             key = (c["page"], c["text"])
-            score[key] = score.get(key, 0.0) + 1.0 / (rrf_k + rank)
+            score[key] = score.get(key, 0.0) + w / (rrf_k + rank)
             keep.setdefault(key, c)
     best = sorted(score, key=lambda key: -score[key])[:k]
     return [{**keep[key], "score": round(score[key], 5)} for key in best]
 
 
+BM25_WEIGHT = 2.0  # keyword matching beats embeddings on exact procurement terms (see eval/README, 2026-11-25)
+
+
 def hybrid_search(question: str, chunks: list[dict], vecs: list[list[float]], query_vec: list[float],
                   k: int = 5, pool: int = 20) -> list[dict]:
     """BM25 and dense rankings (top `pool` each) merged with reciprocal rank fusion."""
-    return fuse([bm25_search(question, chunks, pool), dense_search(query_vec, chunks, vecs, pool)], k)
+    return fuse([bm25_search(question, chunks, pool), dense_search(query_vec, chunks, vecs, pool)], k,
+                weights=[BM25_WEIGHT, 1.0])

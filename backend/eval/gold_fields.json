@@ -1,7 +1,7 @@
 {
-  "TS0000018508E": {"closing_date": "2026-12-09", "criteria": [{"type": "atl_status"}]},
+  "TS0000018508E": {"closing_date": "2026-12-09", "criteria": [{"type": "atl_status"}, {"type": "epads_registration"}]},
   "TS0000018512E": {"closing_date": "2026-11-30", "criteria": [{"type": "atl_status"}, {"type": "min_experience_years", "years": 3}]},
-  "TS0000018577E": {"closing_date": "2026-12-01", "criteria": [{"type": "atl_status"}]},
+  "TS0000018577E": {"closing_date": "2026-12-01", "criteria": [{"type": "atl_status"}, {"type": "epads_registration"}]},
   "FW0000018590E": {"closing_date": "2026-11-29", "criteria": [{"type": "atl_status"}, {"type": "min_turnover", "amount_pkr": 50000000, "years": 3}, {"type": "min_experience_years", "years": 5}, {"type": "similar_contracts", "count": 3}]},
   "FW0000018505E": {"closing_date": "2026-12-04"},
   "FW0000018529E": {"closing_date": "2026-12-03", "pre_bid_meeting_date": "2026-11-30"},

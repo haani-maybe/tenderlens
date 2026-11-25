@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     embed_backend: str = "hosted"
     # "auto" picks OpenAI if its key is set, else Gemini if its key is set, else the offline mock.
     ai_backend: str = "auto"  # auto | openai | gemini | mock
+    # Q&A retrieval. BM25 beat hybrid on our 18-question set (R@5 0.67 vs 0.61) and needs no embedding calls.
+    qa_retrieval: str = "bm25"  # bm25 | hybrid
     openai_api_key: str = ""
     openai_base_url: str = "https://api.openai.com/v1"
     openai_extract_model: str = "gpt-5-nano"  # extraction, relevance (cheap, high volume)
