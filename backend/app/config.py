@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     openai_extract_model: str = "gpt-5-nano"  # extraction, relevance (cheap, high volume)
     openai_reason_model: str = "gpt-5-mini"  # Q&A and the extraction fallback
     openai_embed_model: str = "text-embedding-3-small"
+    # Spend guard. The usage log sums estimated cost of every paid call; with SPEND_CAP_USD > 0 further paid calls are refused
+    # once total (logged + SPEND_BASELINE_USD, spend from before logging existed) reaches it. 0 = no cap.
+    spend_cap_usd: float = 0.0
+    spend_baseline_usd: float = 0.0
     gemini_api_key: str = ""
     gemini_extract_model: str = "gemini-3.1-flash-lite"
     gemini_reason_model: str = "gemini-3.5-flash"

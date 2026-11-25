@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import JSON, ForeignKey, UniqueConstraint, Boolean, DateTime, Integer, String
+from sqlalchemy import JSON, ForeignKey, UniqueConstraint, Boolean, DateTime, Float, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .db import Base
@@ -77,3 +77,21 @@ class TenderWatch(Base):
     tender_id: Mapped[int] = mapped_column(ForeignKey("tenders.id"), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     sent_days: Mapped[list] = mapped_column(JSON, default=list)  # reminder thresholds already emailed, e.g. [7, 3]
+
+
+class LLMCall(Base):
+    """One paid model call (see app/ai/usage.py). Prompts and outputs are never stored here."""
+    __tablename__ = "llm_calls"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+    provider: Mapped[str] = mapped_column(String(20))
+    model: Mapped[str] = mapped_column(String(100))
+    purpose: Mapped[str] = mapped_column(String(30))  # extract | qa | relevance | embed
+    ref: Mapped[str] = mapped_column(String(60), default="")  # what it was for, e.g. "tender:26"
+    input_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    output_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    reasoning_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    latency_ms: Mapped[int] = mapped_column(Integer, default=0)
+    cost_usd: Mapped[float | None] = mapped_column(Float, nullable=True)  # estimate; null when the price is unknown
+    ok: Mapped[bool] = mapped_column(Boolean, default=True)
+    error: Mapped[str] = mapped_column(String(200), default="")

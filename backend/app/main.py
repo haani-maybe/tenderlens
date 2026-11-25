@@ -11,6 +11,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy import or_
 
 from . import ratelimit
+from .ai.usage import BudgetExceeded, usage_ref
+from .ai.usage import summary as usage_summary
 from .ai.gateway import AIGateway, get_gateway
 from .auth import current_user, hash_password, make_token, owned_firm, verify_password
 from .config import settings
@@ -129,6 +131,9 @@ def store_tender(db: Session, gateway: AIGateway, content: bytes, filename: str,
         try:
             tender.extraction = extract_tender(pages, gateway).model_dump(mode="json")
             tender.status = "extracted"
+        except BudgetExceeded:
+            os.remove(path)
+            raise
         except Exception:
             tender.status = "extraction_failed"  # shown as "read manually" in the UI
     else:
@@ -162,6 +167,8 @@ def upload_tender(
         tender = store_tender(db, gateway, file.file.read(), file.filename, uploaded_by=user.id)
     except ValueError as e:
         raise HTTPException(400, str(e))
+    except BudgetExceeded as e:
+        raise HTTPException(402, str(e))
     return {"id": tender.id, "status": tender.status}
 
 
@@ -233,7 +240,10 @@ def _ingest_one(body: IngestIn, db: Session, gateway: AIGateway):
     except ValueError as e:
         raise HTTPException(422, str(e))
     if wants_extraction_on_ingest(db, tender):
-        extract_now(db, tender, gateway)
+        try:
+            extract_now(db, tender, gateway)
+        except BudgetExceeded:
+            pass  # stays "ingested"; read on first open once the cap allows it
     return {"id": tender.id, "status": tender.status, "duplicate": False}
 
 
@@ -293,6 +303,13 @@ def reminders_due(x_ingest_token: str = Header(default=""), db: Session = Depend
     return due_reminders(db)
 
 
+@app.get("/admin/usage")
+def usage(days: int = 30, x_ingest_token: str = Header(default=""), db: Session = Depends(get_db)):
+    """Model usage and estimated spend (see app/ai/usage.py)."""
+    require_token(x_ingest_token)
+    return usage_summary(db, max(1, min(days, 365)))
+
+
 class ReminderSent(BaseModel):
     watch_id: int
     days_left: int
@@ -335,13 +352,17 @@ class Question(BaseModel):
 def ask_tender(body: Question, t: Tender = Depends(_tender), gateway: AIGateway = Depends(get_gateway),
                db: Session = Depends(get_db)):
     vecs = chunk_vectors(db, t, gateway) if settings.qa_retrieval == "hybrid" else None
-    return ask(body.question, t.pages, gateway, vecs)
+    with usage_ref(f"tender:{t.id}"):
+        return ask(body.question, t.pages, gateway, vecs)
 
 
 @app.get("/tenders/{tender_id}/eligibility/{firm_id}")
 def eligibility(t: Tender = Depends(_tender), firm: Firm = Depends(owned_firm), db: Session = Depends(get_db),
                 gateway: AIGateway = Depends(get_gateway)):
-    ensure_extracted(db, t, gateway)  # PPRA tenders are read the first time someone opens them
+    try:
+        ensure_extracted(db, t, gateway)  # PPRA tenders are read the first time someone opens them
+    except BudgetExceeded as e:
+        raise HTTPException(402, str(e))
     if not t.extraction:
         raise HTTPException(409, "Tender has no extracted requirements")
     ext = TenderExtraction.model_validate(t.extraction)

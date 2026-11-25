@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
 
 from ..ai.gateway import AIGateway
+from ..ai.usage import BudgetExceeded, usage_ref
 from ..config import settings
 from ..models import Firm, Tender
 from .extraction import extract_tender
@@ -12,10 +13,14 @@ from .relevance import score_tender
 
 
 def extract_now(db: Session, tender: Tender, gateway: AIGateway) -> None:
-    """Run extraction and store the result; a failure is recorded, not raised."""
+    """Run extraction and store the result; a failure is recorded, not raised.
+    BudgetExceeded is the exception: the spend cap says "not now", so the tender stays as it was and can be read later."""
     try:
-        tender.extraction = extract_tender(tender.pages, gateway).model_dump(mode="json")
+        with usage_ref(f"tender:{tender.id}"):
+            tender.extraction = extract_tender(tender.pages, gateway).model_dump(mode="json")
         tender.status = "extracted"
+    except BudgetExceeded:
+        raise
     except Exception:
         tender.extraction = None
         tender.status = "extraction_failed"  # shown as "read manually" in the UI

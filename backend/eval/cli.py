@@ -248,6 +248,22 @@ def cmd_eval_extraction(a):
         print("  WARNING: fewer than 50 labelled tenders; treat as a smoke test.")
 
 
+def cmd_usage(a):
+    """Estimated model spend from the usage log (prices are list-price estimates; see app/ai/usage.py)."""
+    from app.ai.usage import summary
+    s = summary(_db(), a.days)
+    print(f"last {s['days']} days: {s['calls']} calls ({s['failed_calls']} failed, {s['unpriced_calls']} without a known price), "
+          f"estimated ${s['cost_usd']:.4f}")
+    for title, key in (("by purpose", "by_purpose"), ("by model", "by_model"), ("by day", "by_day")):
+        print(f"  {title}:")
+        for r in s[key]:
+            print(f"    {r['key']:28s} {r['calls']:5d} calls  in {r['input_tokens']:>9,}  out {r['output_tokens']:>8,}  "
+                  f"${r['cost_usd']:.4f}  avg {r['avg_latency_ms']} ms")
+    cap = s["spend_cap_usd"]
+    print(f"  all time (logged + baseline): ${s['all_time_usd_including_baseline']:.4f}"
+          + (f" of cap ${cap:.2f}, ${s['remaining_usd']:.2f} left" if cap else " (no cap set)"))
+
+
 def cmd_reextract(a):
     """Re-run extraction on stored tenders and save the result (costs API calls; resumable with --skip-done)."""
     from app.ai.gateway import get_gateway
@@ -492,6 +508,9 @@ def main(argv=None):
     s.add_argument("--gold", required=True)
     s.add_argument("--rerun", action="store_true", help="call the model again instead of using stored extractions")
     s.set_defaults(fn=cmd_eval_extraction)
+    s = sub.add_parser("usage", help="estimated model spend from the usage log")
+    s.add_argument("--days", type=int, default=30)
+    s.set_defaults(fn=cmd_usage)
     s = sub.add_parser("reextract", help="re-run extraction on stored tenders and save (costs API calls)")
     s.add_argument("--gold", help="re-extract every tender in this gold file")
     s.add_argument("--ids", nargs="*", help="tender ids or PPRA numbers")

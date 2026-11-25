@@ -621,3 +621,118 @@ def test_cannot_watch_someone_elses_upload(monkeypatch):
     alice, bob = register("alice9@example.com"), register("bob9@example.com")
     tid = alice.post("/tenders", files={"file": ("t.pdf", make_pdf(), "application/pdf")}).json()["id"]
     assert bob.post(f"/tenders/{tid}/watch").status_code == 404
+
+
+# ---- usage logging and spend guard ----
+class _FakeResp:
+    def __init__(self, body, status=200):
+        self._body, self.status_code = body, status
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            import httpx
+            raise httpx.HTTPStatusError("boom", request=None, response=None)
+
+    def json(self):
+        return self._body
+
+
+def _chat(content='{"answer": "x", "citations": []}', usage=None, finish="stop"):
+    return {"choices": [{"message": {"content": content}, "finish_reason": finish}],
+            "usage": usage or {"prompt_tokens": 1000, "completion_tokens": 500,
+                               "completion_tokens_details": {"reasoning_tokens": 300}}}
+
+
+def _calls():
+    from app.db import SessionLocal
+    from app.models import LLMCall
+    with SessionLocal() as db:
+        return db.query(LLMCall).order_by(LLMCall.id).all()
+
+
+def test_openai_call_is_logged_with_tokens_cost_and_ref(monkeypatch):
+    from app.ai import usage
+    from app.ai.gateway import OpenAIGateway
+    monkeypatch.setattr(main_mod.settings, "spend_cap_usd", 0.0)
+    monkeypatch.setattr("app.ai.gateway.httpx.post", lambda *a, **k: _FakeResp(_chat()))
+    before = len(_calls())
+    with usage.usage_ref("tender:42"):
+        OpenAIGateway().answer_question("q?", [{"page": 1, "text": "t"}])
+    row = _calls()[before]
+    assert (row.provider, row.model, row.purpose, row.ref) == ("openai", "gpt-5-mini", "qa", "tender:42")
+    assert (row.input_tokens, row.output_tokens, row.reasoning_tokens, row.ok) == (1000, 500, 300, True)
+    assert abs(row.cost_usd - (1000 * 0.25 + 500 * 2.00) / 1e6) < 1e-9 and row.latency_ms >= 0
+
+
+def test_embedding_and_failures_are_logged(monkeypatch):
+    from app.ai.gateway import OpenAIGateway
+    monkeypatch.setattr("app.ai.gateway.httpx.post", lambda *a, **k: _FakeResp(
+        {"data": [{"index": 0, "embedding": [1.0] + [0.0] * 767}], "usage": {"prompt_tokens": 2000}}))
+    before = len(_calls())
+    OpenAIGateway().embed(["hello"])
+    emb = _calls()[before]
+    assert emb.purpose == "embed" and emb.input_tokens == 2000 and abs(emb.cost_usd - 2000 * 0.02 / 1e6) < 1e-12
+
+    monkeypatch.setattr("app.ai.gateway.httpx.post", lambda *a, **k: _FakeResp({}, status=500))
+    import httpx
+    import pytest
+    with pytest.raises(httpx.HTTPError):
+        OpenAIGateway().answer_question("q?", [{"page": 1, "text": "t"}])
+    bad = _calls()[-1]
+    assert bad.ok is False and bad.error and bad.input_tokens == 0
+
+
+def test_truncated_response_is_logged_before_it_raises(monkeypatch):
+    import pytest
+    from app.ai.gateway import OpenAIGateway
+    monkeypatch.setattr("app.ai.gateway.httpx.post", lambda *a, **k: _FakeResp(_chat(finish="length")))
+    before = len(_calls())
+    with pytest.raises(ValueError):
+        OpenAIGateway()._call("gpt-5-nano", "p", "extract")
+    row = _calls()[before]
+    assert row.ok is False and row.error == "truncated" and row.output_tokens == 500  # tokens were still billed
+
+
+def test_unknown_model_has_no_cost_and_logging_failure_does_not_break_calls(monkeypatch):
+    from app.ai import usage
+    assert usage.estimate_cost("some-new-model", 10, 10) is None
+    assert usage.estimate_cost("gpt-5-mini-2025-08-07", 1_000_000, 0) == 0.25  # dated name matches its family
+    monkeypatch.setattr("app.db.SessionLocal", lambda: (_ for _ in ()).throw(RuntimeError("db down")))
+    usage.record(provider="openai", model="gpt-5-nano", purpose="qa", latency_ms=1)  # must not raise
+
+
+def test_spend_cap_refuses_calls_and_keeps_tenders_readable_later(monkeypatch):
+    import pytest
+    from app.ai import usage
+    from app.ai.gateway import OpenAIGateway
+    posted = []
+    monkeypatch.setattr("app.ai.gateway.httpx.post", lambda *a, **k: posted.append(1) or _FakeResp(_chat()))
+    monkeypatch.setattr(main_mod.settings, "extract_on_ingest", "none")
+    tid = ingest(monkeypatch, "CAPX", "Supply of laptops", "Information Technology", "Laptops")
+    c = register("capper@example.com")
+    fid = c.post("/firms", json={"name": "CapCo", "sectors": ["IT equipment"]}).json()["id"]
+
+    monkeypatch.setattr(main_mod.settings, "spend_baseline_usd", usage.total_spend_usd() + 1.0)
+    monkeypatch.setattr(main_mod.settings, "spend_cap_usd", 0.01)  # already over
+    with pytest.raises(usage.BudgetExceeded):
+        OpenAIGateway().answer_question("q?", [{"page": 1, "text": "t"}])
+    assert posted == []  # refused before any request was made
+
+    with_gateway(OpenAIGateway())
+    try:
+        r = c.get(f"/tenders/{tid}/eligibility/{fid}")
+        assert r.status_code == 402 and "cap" in r.json()["detail"]
+        assert client.get(f"/tenders/{tid}").json()["status"] == "ingested"  # not marked failed: retry later
+    finally:
+        app.dependency_overrides.clear()
+    monkeypatch.setattr(main_mod.settings, "spend_cap_usd", 0.0)  # cap off: calls go through again
+    OpenAIGateway().answer_question("q?", [{"page": 1, "text": "t"}])
+    assert posted == [1]
+
+
+def test_usage_endpoint_needs_token_and_summarises(monkeypatch):
+    monkeypatch.setattr(main_mod.settings, "spend_cap_usd", 0.0)
+    assert client.get("/admin/usage").status_code == 401
+    s = client.get("/admin/usage?days=30", headers=H).json()
+    assert s["calls"] >= 1 and s["by_purpose"] and s["by_model"] and s["spend_cap_usd"] is None
+    assert {r["key"] for r in s["by_purpose"]} >= {"qa", "embed"}
