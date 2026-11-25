@@ -5,6 +5,7 @@ hands the same call to the optional Langfuse exporter. Logging never raises: a l
 """
 import contextvars
 import logging
+import time
 from contextlib import contextmanager
 
 from ..config import settings
@@ -66,27 +67,63 @@ def check_budget() -> None:
         raise BudgetExceeded(f"Spend cap of ${cap:.2f} reached; raise SPEND_CAP_USD to continue.")
 
 
-def record(*, provider: str, model: str, purpose: str, latency_ms: int, ok: bool = True, error: str = "",
-           input_tokens: int = 0, output_tokens: int = 0, reasoning_tokens: int = 0,
-           prompt: str | None = None, output: str | None = None) -> None:
-    """Store one call. `prompt`/`output` go only to Langfuse (never to the database)."""
-    cost = estimate_cost(model, input_tokens, output_tokens) if provider != "ollama" else 0.0
-    call = dict(provider=provider, model=model, purpose=purpose, ref=_ref.get(), latency_ms=latency_ms, ok=ok,
-                error=error[:200], input_tokens=input_tokens, output_tokens=output_tokens,
-                reasoning_tokens=reasoning_tokens, cost_usd=cost)
+class Tracked:
+    """One model call in flight. The gateway fills in what the provider reported; `track` stores it when the block ends."""
+
+    def __init__(self, provider: str, model: str, purpose: str, prompt: str | None):
+        self.provider, self.model, self.purpose, self.prompt = provider, model, purpose, prompt
+        self.ref = _ref.get()
+        self.ok, self.error = True, ""
+        self.input_tokens = self.output_tokens = self.reasoning_tokens = 0
+        self.output: str | None = None
+        self._t0 = time.perf_counter()
+        from . import tracing
+        self._span = tracing.start(self)  # None unless Langfuse is configured; started now so its latency is real
+
+    def usage(self, input_tokens: int = 0, output_tokens: int = 0, reasoning_tokens: int = 0, output: str | None = None):
+        self.input_tokens, self.output_tokens, self.reasoning_tokens = input_tokens, output_tokens, reasoning_tokens
+        self.output = output
+
+    def fail(self, error: str) -> None:
+        self.ok, self.error = False, error[:200]
+
+    def _finish(self) -> None:
+        self.latency_ms = int((time.perf_counter() - self._t0) * 1000)
+        self.cost_usd = estimate_cost(self.model, self.input_tokens, self.output_tokens) if self.provider != "ollama" else 0.0
+        try:
+            from ..db import SessionLocal
+            from ..models import LLMCall
+            with SessionLocal() as db:
+                db.add(LLMCall(provider=self.provider, model=self.model, purpose=self.purpose, ref=self.ref,
+                               input_tokens=self.input_tokens, output_tokens=self.output_tokens,
+                               reasoning_tokens=self.reasoning_tokens, latency_ms=self.latency_ms,
+                               cost_usd=self.cost_usd, ok=self.ok, error=self.error))
+                db.commit()
+        except Exception:  # noqa: BLE001 - logging must never break the request
+            log.exception("could not store llm call")
+        try:
+            from . import tracing
+            tracing.finish(self._span, self)
+        except Exception:  # noqa: BLE001
+            log.exception("could not export llm trace")
+
+
+@contextmanager
+def track(provider: str, model: str, purpose: str, prompt: str | None = None):
+    """Wrap one paid call. An exception inside is logged as a failed call and re-raised unchanged:
+
+        with track("openai", model, "qa", prompt) as t:
+            ...call the API...
+            t.usage(input_tokens=..., output_tokens=..., output=text)
+    """
+    t = Tracked(provider, model, purpose, prompt)
     try:
-        from ..db import SessionLocal
-        from ..models import LLMCall
-        with SessionLocal() as db:
-            db.add(LLMCall(**call))
-            db.commit()
-    except Exception:  # noqa: BLE001 - logging must never break the request
-        log.exception("could not store llm call")
-    try:
-        from .tracing import export
-        export({**call, "prompt": prompt, "output": output})
-    except Exception:  # noqa: BLE001
-        log.exception("could not export llm trace")
+        yield t
+    except BaseException as e:  # noqa: BLE001
+        t.fail(repr(e))
+        raise
+    finally:
+        t._finish()
 
 
 def summary(db, days: int = 30) -> dict:

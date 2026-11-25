@@ -1,14 +1,13 @@
 """Single entry point for model calls. Swap implementations via settings."""
 import json
 import re
-import time
 
 import httpx
 
 from ..config import settings
 from ..services.embeddings import normalize
 from .prompts import EXTRACT_V2, QA_V1
-from .usage import BudgetExceeded, check_budget, record
+from .usage import BudgetExceeded, check_budget, track
 
 
 class AIGateway:
@@ -47,9 +46,7 @@ class GeminiGateway(AIGateway):
 
     def _call(self, model: str, prompt: str, purpose: str = "llm") -> dict:
         check_budget()
-        t0 = time.perf_counter()
-        ms = lambda: int((time.perf_counter() - t0) * 1000)  # noqa: E731
-        try:
+        with track("gemini", model, purpose, prompt) as t:
             r = httpx.post(
                 self.URL.format(model=model),
                 headers={"x-goog-api-key": settings.gemini_api_key},
@@ -60,16 +57,12 @@ class GeminiGateway(AIGateway):
                 timeout=120,
             )
             r.raise_for_status()
-        except Exception as e:  # noqa: BLE001
-            record(provider="gemini", model=model, purpose=purpose, latency_ms=ms(), ok=False, error=repr(e), prompt=prompt)
-            raise
-        data = r.json()
-        u = data.get("usageMetadata") or {}
-        text = data["candidates"][0]["content"]["parts"][0]["text"]
-        record(provider="gemini", model=model, purpose=purpose, latency_ms=ms(),
-               input_tokens=u.get("promptTokenCount", 0),
-               output_tokens=u.get("candidatesTokenCount", 0) + u.get("thoughtsTokenCount", 0),
-               reasoning_tokens=u.get("thoughtsTokenCount", 0), prompt=prompt, output=text)
+            data = r.json()
+            u = data.get("usageMetadata") or {}
+            text = data["candidates"][0]["content"]["parts"][0]["text"]
+            t.usage(input_tokens=u.get("promptTokenCount", 0),
+                    output_tokens=u.get("candidatesTokenCount", 0) + u.get("thoughtsTokenCount", 0),
+                    reasoning_tokens=u.get("thoughtsTokenCount", 0), output=text)
         return json.loads(text)
 
     def extract_requirements(self, pages: list[str]) -> dict:
@@ -95,21 +88,16 @@ class GeminiGateway(AIGateway):
         task ="RETRIEVAL_QUERY" if kind == "query" else "RETRIEVAL_DOCUMENT"
         model = f"models/{settings.embed_model}"
         check_budget()
-        t0 = time.perf_counter()
-        ms = lambda: int((time.perf_counter() - t0) * 1000)  # noqa: E731
-        try:
+        with track("gemini", settings.embed_model, "embed") as t:
             r = httpx.post(
                 f"https://generativelanguage.googleapis.com/v1beta/{model}:batchEmbedContents",
                 headers={"x-goog-api-key": settings.gemini_api_key},
-                json={"requests": [{"model": model, "content": {"parts": [{"text": t[:8000]}]}, "taskType": task,
-                                    "outputDimensionality": 768} for t in texts]},
+                json={"requests": [{"model": model, "content": {"parts": [{"text": x[:8000]}]}, "taskType": task,
+                                    "outputDimensionality": 768} for x in texts]},
                 timeout=60,
             )
             r.raise_for_status()
-        except Exception as e:  # noqa: BLE001
-            record(provider="gemini", model=settings.embed_model, purpose="embed", latency_ms=ms(), ok=False, error=repr(e))
-            raise
-        record(provider="gemini", model=settings.embed_model, purpose="embed", latency_ms=ms())  # the API reports no token count
+            t.usage()  # the embedding API reports no token count
         return [normalize(e["values"]) for e in r.json()["embeddings"]]
 
 
@@ -131,26 +119,21 @@ class OpenAIGateway(AIGateway):
                 "response_format": {"type": "json_object"}}
         if not model.startswith(("gpt-5", "o1", "o3", "o4")):
             body["temperature"] = 0  # reasoning models only accept the default
-        t0 = time.perf_counter()
-        ms = lambda: int((time.perf_counter() - t0) * 1000)  # noqa: E731
-        try:
+        with track("openai", model, purpose, prompt) as t:
             r = httpx.post(f"{settings.openai_base_url.rstrip('/')}/chat/completions",
                            headers=self._headers(), json=body, timeout=120)
             r.raise_for_status()
-        except Exception as e:  # noqa: BLE001 - recorded, then re-raised for the caller's fallback logic
-            record(provider="openai", model=model, purpose=purpose, latency_ms=ms(), ok=False, error=repr(e), prompt=prompt)
-            raise
-        data = r.json()
-        choice = data["choices"][0]
-        u = data.get("usage") or {}
-        ok = choice.get("finish_reason") != "length"
-        # Tokens are billed even when the answer is truncated, so log before raising.
-        record(provider="openai", model=model, purpose=purpose, latency_ms=ms(), ok=ok,
-               error="" if ok else "truncated", input_tokens=u.get("prompt_tokens", 0),
-               output_tokens=u.get("completion_tokens", 0),
-               reasoning_tokens=(u.get("completion_tokens_details") or {}).get("reasoning_tokens", 0),
-               prompt=prompt, output=choice["message"].get("content"))
-        if not ok:
+            data = r.json()
+            choice = data["choices"][0]
+            u = data.get("usage") or {}
+            # Tokens are billed even when the answer is truncated, so they are logged either way.
+            t.usage(input_tokens=u.get("prompt_tokens", 0), output_tokens=u.get("completion_tokens", 0),
+                    reasoning_tokens=(u.get("completion_tokens_details") or {}).get("reasoning_tokens", 0),
+                    output=choice["message"].get("content"))
+            truncated = choice.get("finish_reason") == "length"
+            if truncated:
+                t.fail("truncated")
+        if truncated:
             raise ValueError("OpenAI response was truncated")
         return json.loads(choice["message"]["content"])
 
@@ -173,23 +156,17 @@ class OpenAIGateway(AIGateway):
     def embed(self, texts: list[str], kind: str = "document") -> list[list[float]]:
         # OpenAI embeddings take no query/document task type, so `kind` is unused.
         check_budget()
-        model = settings.openai_embed_model
-        t0 = time.perf_counter()
-        ms = lambda: int((time.perf_counter() - t0) * 1000)  # noqa: E731
-        try:
+        with track("openai", settings.openai_embed_model, "embed", "\n---\n".join(texts)) as t:
             r = httpx.post(
                 f"{settings.openai_base_url.rstrip('/')}/embeddings",
                 headers=self._headers(),
-                json={"model": model, "input": [t[:8000] for t in texts], "dimensions": self.EMBED_DIMS},
+                json={"model": settings.openai_embed_model, "input": [x[:8000] for x in texts],
+                      "dimensions": self.EMBED_DIMS},
                 timeout=60,
             )
             r.raise_for_status()
-        except Exception as e:  # noqa: BLE001
-            record(provider="openai", model=model, purpose="embed", latency_ms=ms(), ok=False, error=repr(e))
-            raise
-        body = r.json()
-        record(provider="openai", model=model, purpose="embed", latency_ms=ms(),
-               input_tokens=(body.get("usage") or {}).get("prompt_tokens", 0))
+            body = r.json()
+            t.usage(input_tokens=(body.get("usage") or {}).get("prompt_tokens", 0))
         data = sorted(body["data"], key=lambda d: d["index"])
         if len(data) != len(texts):
             raise ValueError("OpenAI returned the wrong number of embeddings")
@@ -267,33 +244,31 @@ class OllamaGateway(AIGateway):
 
     def embed(self, texts: list[str], kind: str = "document") -> list[list[float]]:
         # BGE-M3 needs no query/document prefix, so `kind` is unused.
-        t0 = time.perf_counter()
-        r = httpx.post(
-            f"{settings.ollama_url.rstrip('/')}/api/embed",
-            json={"model": settings.ollama_embed_model, "input": [t[:8000] for t in texts]},
-            timeout=120,
-        )
-        r.raise_for_status()
-        record(provider="ollama", model=settings.ollama_embed_model, purpose="embed",
-               latency_ms=int((time.perf_counter() - t0) * 1000), input_tokens=r.json().get("prompt_eval_count", 0))
+        with track("ollama", settings.ollama_embed_model, "embed") as tr:
+            r = httpx.post(
+                f"{settings.ollama_url.rstrip('/')}/api/embed",
+                json={"model": settings.ollama_embed_model, "input": [x[:8000] for x in texts]},
+                timeout=120,
+            )
+            r.raise_for_status()
+            tr.usage(input_tokens=r.json().get("prompt_eval_count", 0))
         vecs = r.json()["embeddings"]
         if len(vecs) != len(texts):
             raise ValueError("Ollama returned the wrong number of embeddings")
         return [normalize(v) for v in vecs]
 
     def classify_relevance(self, prompt: str, model: str | None = None) -> dict:
-        t0 = time.perf_counter()
-        r = httpx.post(
-            f"{settings.ollama_url.rstrip('/')}/api/chat",
-            json={"model": model or settings.ollama_model, "stream": False, "format": "json",
-                  "messages": [{"role": "user", "content": prompt}], "options": {"temperature": 0}},
-            timeout=120,
-        )
-        r.raise_for_status()
-        body = r.json()
-        record(provider="ollama", model=model or settings.ollama_model, purpose="relevance",
-               latency_ms=int((time.perf_counter() - t0) * 1000), input_tokens=body.get("prompt_eval_count", 0),
-               output_tokens=body.get("eval_count", 0), prompt=prompt, output=body["message"]["content"])
+        with track("ollama", model or settings.ollama_model, "relevance", prompt) as tr:
+            r = httpx.post(
+                f"{settings.ollama_url.rstrip('/')}/api/chat",
+                json={"model": model or settings.ollama_model, "stream": False, "format": "json",
+                      "messages": [{"role": "user", "content": prompt}], "options": {"temperature": 0}},
+                timeout=120,
+            )
+            r.raise_for_status()
+            body = r.json()
+            tr.usage(input_tokens=body.get("prompt_eval_count", 0), output_tokens=body.get("eval_count", 0),
+                     output=body["message"]["content"])
         return json.loads(body["message"]["content"])
 
 

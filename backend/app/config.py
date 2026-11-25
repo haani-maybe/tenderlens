@@ -34,6 +34,13 @@ class Settings(BaseSettings):
     # once total (logged + SPEND_BASELINE_USD, spend from before logging existed) reaches it. 0 = no cap.
     spend_cap_usd: float = 0.0
     spend_baseline_usd: float = 0.0
+    # Langfuse tracing of every model call (see app/ai/tracing.py). Off unless both keys are set. Self-hosted by default:
+    # start it with `docker compose -f langfuse/docker-compose.yml up -d`. From Docker use host.docker.internal.
+    langfuse_public_key: str = ""
+    langfuse_secret_key: str = ""
+    langfuse_host: str = "http://host.docker.internal:3000"
+    langfuse_capture_content: bool = True  # send prompts/outputs (tender text, firm profiles); false = metadata only
+    langfuse_max_chars: int = 20000
     gemini_api_key: str = ""
     gemini_extract_model: str = "gemini-3.1-flash-lite"
     gemini_reason_model: str = "gemini-3.5-flash"

@@ -698,7 +698,8 @@ def test_unknown_model_has_no_cost_and_logging_failure_does_not_break_calls(monk
     assert usage.estimate_cost("some-new-model", 10, 10) is None
     assert usage.estimate_cost("gpt-5-mini-2025-08-07", 1_000_000, 0) == 0.25  # dated name matches its family
     monkeypatch.setattr("app.db.SessionLocal", lambda: (_ for _ in ()).throw(RuntimeError("db down")))
-    usage.record(provider="openai", model="gpt-5-nano", purpose="qa", latency_ms=1)  # must not raise
+    with usage.track("openai", "gpt-5-nano", "qa") as t:  # a broken log must not break the call
+        t.usage(input_tokens=5)
 
 
 def test_spend_cap_refuses_calls_and_keeps_tenders_readable_later(monkeypatch):
@@ -736,3 +737,83 @@ def test_usage_endpoint_needs_token_and_summarises(monkeypatch):
     s = client.get("/admin/usage?days=30", headers=H).json()
     assert s["calls"] >= 1 and s["by_purpose"] and s["by_model"] and s["spend_cap_usd"] is None
     assert {r["key"] for r in s["by_purpose"]} >= {"qa", "embed"}
+
+
+# ---- Langfuse tracing (the same hook; a fake client stands in for the server) ----
+class _FakeSpan:
+    def __init__(self, kw):
+        self.start_kw, self.update_kw, self.ended = kw, None, False
+
+    def update(self, **kw):
+        self.update_kw = kw
+
+    def end(self):
+        self.ended = True
+
+
+class _FakeLangfuse:
+    def __init__(self):
+        self.spans = []
+
+    def start_observation(self, **kw):
+        self.spans.append(_FakeSpan(kw))
+        return self.spans[-1]
+
+
+def _with_langfuse(monkeypatch, **settings_kw):
+    from app.ai import tracing
+    fake = _FakeLangfuse()
+    monkeypatch.setattr(tracing, "_client", fake)
+    monkeypatch.setattr(tracing, "_tried", True)
+    for k, v in settings_kw.items():
+        monkeypatch.setattr(main_mod.settings, k, v)
+    return fake
+
+
+def test_langfuse_gets_generation_with_usage_cost_and_ref(monkeypatch):
+    from app.ai import usage
+    from app.ai.gateway import OpenAIGateway
+    fake = _with_langfuse(monkeypatch, langfuse_capture_content=True, langfuse_max_chars=20000)
+    monkeypatch.setattr("app.ai.gateway.httpx.post", lambda *a, **k: _FakeResp(_chat(content='{"answer": "ok", "citations": []}')))
+    with usage.usage_ref("tender:7"):
+        OpenAIGateway().answer_question("what?", [{"page": 1, "text": "t"}])
+    span = fake.spans[-1]
+    assert span.start_kw["name"] == "qa" and span.start_kw["as_type"] == "generation"
+    assert span.start_kw["model"] == "gpt-5-mini" and "what?" in span.start_kw["input"]
+    assert span.start_kw["metadata"]["ref"] == "tender:7"
+    assert span.update_kw["usage_details"] == {"input": 1000, "output": 500, "total": 1500, "reasoning": 300}
+    assert abs(span.update_kw["cost_details"]["total"] - 0.00125) < 1e-9 and "level" not in span.update_kw
+    assert span.update_kw["output"] and span.ended
+
+
+def test_langfuse_marks_failures_embeddings_and_respects_privacy_settings(monkeypatch):
+    import httpx
+    import pytest
+    from app.ai.gateway import OpenAIGateway
+    fake = _with_langfuse(monkeypatch, langfuse_capture_content=False)
+    monkeypatch.setattr("app.ai.gateway.httpx.post", lambda *a, **k: _FakeResp({}, status=500))
+    with pytest.raises(httpx.HTTPError):
+        OpenAIGateway().answer_question("secret question", [{"page": 1, "text": "t"}])
+    span = fake.spans[-1]
+    assert span.update_kw["level"] == "ERROR" and span.update_kw["status_message"] and span.ended
+    assert span.start_kw["input"] is None and span.update_kw["output"] is None  # content capture is off
+
+    monkeypatch.setattr("app.ai.gateway.httpx.post", lambda *a, **k: _FakeResp(
+        {"data": [{"index": 0, "embedding": [1.0] + [0.0] * 767}], "usage": {"prompt_tokens": 3}}))
+    OpenAIGateway().embed(["x"])
+    assert fake.spans[-1].start_kw["as_type"] == "embedding"
+
+
+def test_langfuse_input_is_clipped_and_a_broken_client_never_breaks_calls(monkeypatch):
+    from app.ai import tracing
+    from app.ai.gateway import OpenAIGateway
+    fake = _with_langfuse(monkeypatch, langfuse_capture_content=True, langfuse_max_chars=50)
+    monkeypatch.setattr("app.ai.gateway.httpx.post", lambda *a, **k: _FakeResp(_chat()))
+    OpenAIGateway().classify_relevance("x" * 500)
+    assert "more characters not sent" in fake.spans[-1].start_kw["input"] and len(fake.spans[-1].start_kw["input"]) < 120
+
+    class Broken:
+        def start_observation(self, **kw):
+            raise RuntimeError("langfuse down")
+    monkeypatch.setattr(tracing, "_client", Broken())
+    assert OpenAIGateway().classify_relevance("hi") == {"answer": "x", "citations": []}  # call still works

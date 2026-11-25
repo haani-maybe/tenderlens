@@ -14,6 +14,7 @@ checklist. A person decides every bid; TenderLens never submits anything.
 - Relevance shortlist per firm (keyword rules; the PPRA category label counts less than the title)
 - Daily PPRA ingestion through n8n, with screen-first extraction: a tender is only read by the LLM when it matches a firm (or when someone opens it), capped per day
 - Deadline reminders by email 7, 3 and 1 days before a tracked tender closes
+- Usage log of every paid model call (tokens, latency, estimated cost) with an optional spend cap, and optional self-hosted Langfuse tracing
 - Login with per-user firm isolation (uploaded PDFs are private to the uploader) and rate-limited failed logins
 
 ## Structure
@@ -23,6 +24,7 @@ checklist. A person decides every bid; TenderLens never submits anything.
 | `backend/` | FastAPI, SQLAlchemy, Alembic. Tests in `backend/tests`, evaluation tooling in `backend/eval` |
 | `frontend/` | React + Vite UI (shortlist, check a tender, tracked tenders, firm profile) |
 | `n8n/` | PPRA parsers, the daily ingest workflow and the deadline-reminder workflow |
+| `langfuse/` | Optional self-hosted Langfuse stack for tracing model calls (`langfuse/README.md`) |
 | `training/` | QLoRA fine-tune notebook for the relevance classifier |
 | `docker-compose.yml` | Postgres (pgvector), Redis, MinIO, backend, n8n, frontend |
 
@@ -80,6 +82,11 @@ node n8n/ingest_batch.js --limit 100 --pages 4
 ```
 
 ### Cost controls
+
+Every paid model call is logged to the `llm_calls` table (model, tokens, latency, estimated cost; never the prompt). See the
+totals with `docker compose exec -T backend python -m eval.cli usage`, or `GET /admin/usage` (needs `X-Ingest-Token`).
+Set `SPEND_CAP_USD` to refuse further paid calls once the estimated total reaches it (the API answers 402).
+Prices in `backend/app/ai/usage.py` are list-price estimates; check them against the provider's pricing page.
 
 Reading a tender with the LLM is the main cost. `EXTRACT_ON_INGEST` (`relevant` | `all` | `none`) decides which ingested
 tenders are read immediately, `MAX_EAGER_EXTRACTIONS_PER_DAY` caps that per rolling 24 hours, and anything else is read the
