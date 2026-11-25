@@ -313,6 +313,20 @@ def test_register_login_and_duplicates():
     assert anon.post("/auth/register", json={"email": "not-an-email", "password": "correct horse"}).status_code == 422
 
 
+def test_login_is_blocked_after_repeated_failures():
+    from app import ratelimit
+    ratelimit.reset_all()
+    register("Locked@Example.com")
+    bad = {"email": "locked@example.com", "password": "wrong password"}
+    for _ in range(ratelimit.MAX_FAILURES):
+        assert anon.post("/auth/login", json=bad).status_code == 401
+    assert anon.post("/auth/login", json=bad).status_code == 429
+    # Even the right password is refused while blocked.
+    assert anon.post("/auth/login", json={"email": "locked@example.com", "password": "correct horse"}).status_code == 429
+    ratelimit.reset_all()
+    assert anon.post("/auth/login", json={"email": "locked@example.com", "password": "correct horse"}).status_code == 200
+
+
 def test_token_tampering_and_expiry():
     from app import auth
     tok = auth.make_token(5)

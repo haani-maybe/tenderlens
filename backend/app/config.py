@@ -8,8 +8,8 @@ class Settings(BaseSettings):
     secret_key: str = ""  # signs login tokens; set a long random value in production
     embed_model: str = "gemini-embedding-001"
     # Cosine thresholds are uncalibrated starting points; tune them on labelled firm-tender pairs.
-    sim_relevant: float = 0.70
-    sim_borderline: float = 0.55
+    sim_relevant: float = 0.90
+    sim_borderline: float = 0.90
     # Local relevance model served by Ollama (from Docker on Windows use http://host.docker.internal:11434).
     ollama_url: str = "http://localhost:11434"
     ollama_model: str = "tenderlens-relevance"

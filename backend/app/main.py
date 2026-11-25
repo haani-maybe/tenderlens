@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from sqlalchemy import or_
 
+from . import ratelimit
 from .ai.gateway import AIGateway, get_gateway
 from .auth import current_user, hash_password, make_token, owned_firm, verify_password
 from .config import settings
@@ -54,10 +55,15 @@ def register(body: Credentials, db: Session = Depends(get_db)):
 
 @app.post("/auth/login")
 def login(body: Credentials, db: Session = Depends(get_db)):
-    user = db.query(User).filter_by(email=body.email.strip().lower()).first()
+    email = body.email.strip().lower()
+    if ratelimit.is_blocked(email):
+        raise HTTPException(429, "Too many failed attempts. Try again in 15 minutes.")
+    user = db.query(User).filter_by(email=email).first()
     # Same error for unknown email and wrong password.
     if not user or not verify_password(body.password, user.password_hash):
+        ratelimit.record_failure(email)
         raise HTTPException(401, "Wrong email or password")
+    ratelimit.clear(email)
     return {"token": make_token(user.id), "email": user.email}
 
 

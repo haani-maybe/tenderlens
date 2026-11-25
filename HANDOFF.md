@@ -19,7 +19,7 @@ never by the LLM**; weak evidence becomes "Needs review".
 - Ask before pushing. The user has asked for pushes explicitly each time so far.
 
 ## Current state (works, tested)
-- **Backend** `backend/` (FastAPI, SQLAlchemy, Alembic). **61 passing tests.** Migrations at `0004`.
+- **Backend** `backend/` (FastAPI, SQLAlchemy, Alembic). **62 passing tests.** Migrations at `0004`.
   - **AI provider (new):** `AI_BACKEND=auto` uses OpenAI if `OPENAI_API_KEY` is set, else Gemini if `GEMINI_API_KEY` is set,
     else the offline MockGateway. `OpenAIGateway` in `app/ai/gateway.py` covers extraction, Q&A, embeddings and relevance
     (Chat Completions JSON mode; `temperature` is sent only to non-reasoning models because gpt-5 models reject it).
@@ -64,21 +64,21 @@ never by the LLM**; weak evidence becomes "Needs review".
 - **Data in the running Docker volumes (as of 2026-11-24):** 100 real PPRA tenders (ingested 2026-11-19), **all 100
   re-extracted with gpt-5-nano and all embedded** (`openai:text-embedding-3-small`), 10 synthetic firms (ids 1-10, no owner,
   invisible to the API, visible to the eval CLI) also embedded. Tender 2 has cached chunk vectors from a test.
-  `labelling_pairs.csv` (project root) = 100 firm-tender pairs waiting for the user's labels (`label` column: 1/0).
-  This is the T3 test set and the main blocker for tuning relevance.
+  `labelling_pairs.csv` (project root) = 100 firm-tender pairs with the user's labels (`label` column: 1/0). This is the T3 test set.
 - The stack was rebuilt on 2026-11-24 (migrations to 0004 applied). `.env` now has `OPENAI_API_KEY`, `SECRET_KEY` and a
   changed `INGEST_TOKEN` set by the user. Docker Desktop was running at the end of the session.
 
 ## NOT done / not real yet
-1. **Relevance thresholds are guesses** (`SIM_RELEVANT=0.70`, `SIM_BORDERLINE=0.55` in `app/config.py`) and are model-specific.
-   The embedding model changed to OpenAI's, so they need re-tuning with the user's labels
-   (`python -m eval.cli eval-relevance --labels ...` prints recall and a recommended `SIM_BORDERLINE`).
+1. **Relevance eval DONE (2026-11-25)** on the user's 100 labels (20 relevant): keyword rules alone P=0.71 R=1.00 macro-F1=0.89
+   (8 FP, 0 FN); rules+embeddings 0.82; embeddings alone best macro-F1 0.63. Embeddings add noise, so `SIM_RELEVANT` and
+   `SIM_BORDERLINE` are both set to 0.90 (effectively rules only). Option (c) (`eval-classifier --backend openai`, a few cents)
+   was skipped as optional; run it if the 8 false positives matter. Only 20 positives, so numbers are approximate.
 2. **Extraction quality is unmeasured.** No gold set. Label 10-20 tenders into `gold_fields.json`, run `eval-extraction`,
    iterate `app/ai/prompts.py`. Spot checks looked right but some tenders show unverified quotes (model quotes that are not
    verbatim) and some show 0 criteria. There is no CLI command to re-run extraction on existing tenders (a one-off script
    was used and is gone); worth adding one to `eval/cli.py`.
 3. **Hybrid vs BM25 is unmeasured** (needs `qa_pairs.json`, ~15-20 questions with gold pages). Hybrid is on by default.
-4. **Login is not hardened:** no rate limit on `/auth/login`, no password reset, no email verification, token in localStorage.
+4. **Login is partly hardened:** failed logins are rate limited per email (5 per 15 min, in memory, `app/ratelimit.py`); no password reset, no email verification, token in localStorage.
 5. Email reminders and Google Calendar not built (dates are computed in code already).
 6. n8n workflow not imported into a running n8n, SMTP credential not attached, never run on schedule.
 7. Not built: Celery/Redis workers (extraction runs inside the request), MinIO storage (PDFs sit in a Docker volume),
@@ -100,8 +100,8 @@ never by the LLM**; weak evidence becomes "Needs review".
 - Ship the fine-tune only if it wins T3. Not wired into the shortlist yet.
 
 ## Suggested next steps (in order)
-1. **User labels `labelling_pairs.csv`.** Then run `eval-relevance`, set `SIM_BORDERLINE`/`SIM_RELEVANT`, and compare option (c)
-   with `eval-classifier --backend openai` (about 100 cheap calls).
+1. ~~Label `labelling_pairs.csv`~~ done (file now holds the user's labels). Optional: compare option (c) with
+   `eval-classifier --backend openai` (about 100 cheap calls, ask first).
 2. Planned engineering upgrades (below): pgvector, usage logging then Langfuse, Docling only if needed.
 3. Write `gold_fields.json` and `qa_pairs.json` (10-20 items each) and run `eval-extraction` and `eval-retrieval --mode all`.
 4. View the frontend in a browser (never done); harden login (rate limit at least).
