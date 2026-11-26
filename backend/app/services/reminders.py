@@ -1,5 +1,5 @@
-"""Deadline reminders. Dates are computed in code, never by the LLM: the closing date comes from the extraction
-if there is one, otherwise from PPRA's own closing text on the listing."""
+"""Deadlines and reminders. Dates are computed in code, never by the LLM: the closing date comes from PPRA's own
+listing (which moves when a deadline is extended), otherwise from the extraction of the document."""
 from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy.orm import Session
@@ -15,25 +15,50 @@ def today_pkt() -> date:
     return datetime.now(PKT).date()
 
 
-def closing_date_of(t: Tender) -> date | None:
-    raw = (t.extraction or {}).get("closing_date")
-    if raw:
-        try:
-            return date.fromisoformat(str(raw)[:10])
-        except ValueError:
-            pass
-    text = (t.closing_text or "").strip()
+def parse_closing_text(text: str | None) -> date | None:
+    """PPRA's listing format, e.g. "Dec 22, 2026 11:00 AM"."""
     for fmt in _FORMATS:
         try:
-            return datetime.strptime(text, fmt).date()
+            return datetime.strptime((text or "").strip(), fmt).date()
         except ValueError:
             continue
     return None
 
 
+def closing_date_of(t: Tender) -> date | None:
+    listed = parse_closing_text(t.closing_text)
+    if listed:
+        return listed
+    try:
+        return date.fromisoformat(str((t.extraction or {}).get("closing_date"))[:10])
+    except ValueError:
+        return None
+
+
 def days_left(t: Tender, today: date | None = None) -> int | None:
     cd = closing_date_of(t)
     return (cd - (today or today_pkt())).days if cd else None
+
+
+def is_closed(t: Tender, today: date | None = None) -> bool:
+    """True only when a closing date is known and has passed; an unknown date counts as open."""
+    dl = days_left(t, today)
+    return dl is not None and dl < 0
+
+
+def update_closing(db: Session, t: Tender, text: str) -> bool:
+    """Take a newer closing text from the listing. Returns True if the closing date moved, in which case reminders
+    already sent for the old date are forgotten so they go out again for the new one. Unreadable text is ignored."""
+    if not parse_closing_text(text) or text == t.closing_text:
+        return False
+    before = closing_date_of(t)
+    t.closing_text = text
+    moved = closing_date_of(t) != before
+    if moved:
+        for w in db.query(TenderWatch).filter_by(tender_id=t.id):
+            w.sent_days = []
+    db.commit()
+    return moved
 
 
 def thresholds_to_send(dl: int, sent: list) -> list[int]:

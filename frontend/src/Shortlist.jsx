@@ -26,9 +26,10 @@ export default function Shortlist({ firmId, onOpen }) {
           <input type="checkbox" checked={borderline} onChange={(e) => setBorderline(e.target.checked)} /> include borderline
         </label>
       </div>
+      <p className="muted">Tenders past their closing date are hidden.</p>
       {rows.length === 0 && (
         <div className="card muted">
-          Nothing matches this firm's sectors yet. Check the sectors on the Firm tab, or wait for the next daily ingestion.
+          No open tender matches this firm's sectors yet. Check the sectors on the Firm tab, or wait for the next daily ingestion.
         </div>
       )}
       {rows.map((t) => (

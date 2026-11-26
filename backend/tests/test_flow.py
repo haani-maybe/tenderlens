@@ -139,7 +139,8 @@ import app.main as main_mod  # noqa: E402
 
 H = {"X-Ingest-Token": "test-token"}
 ITEM = {"source_id": "TS0000018503E", "title": "Invitation to E-Bid", "agency": "OGDCL",
-        "closing": "Dec 22, 2026 11:00 AM", "detail_url": "https://epms.ppra.gov.pk/public/tenders/tender-details/TS0000018503E",
+        # far in the future so shortlist tests do not start failing once a real date passes
+        "closing": "Dec 22, 2099 11:00 AM", "detail_url": "https://epms.ppra.gov.pk/public/tenders/tender-details/TS0000018503E",
         "pdf_url": "https://epms.ppra.gov.pk/pdf?file=abc"}
 
 
@@ -615,6 +616,77 @@ def test_watch_flow_and_reminder_emails(monkeypatch):
 
     assert c.delete(f"/tenders/{tid}/watch").status_code == 200
     assert c.get("/watches").json() == []
+
+
+def test_listing_date_wins_over_document_date():
+    from datetime import date
+    from types import SimpleNamespace as NS
+    from app.services.reminders import closing_date_of
+    both = NS(extraction={"closing_date": "2026-10-22"}, closing_text="Dec 08, 2026 11:00 AM")
+    assert closing_date_of(both) == date(2026, 12, 8)
+
+
+def test_shortlist_hides_closed_tenders_but_keeps_unknown_dates(monkeypatch):
+    from datetime import date
+    from app.services import reminders
+    monkeypatch.setattr(main_mod.settings, "extract_on_ingest", "none")
+    monkeypatch.setattr(main_mod, "fetch_pdf", lambda url: make_pdf())
+    monkeypatch.setattr(reminders, "today_pkt", lambda: date(2026, 12, 10))
+
+    def add(sid, closing):
+        item = {**ITEM, "source_id": sid, "title": "Supply of Laptops", "closing": closing}
+        return client.post("/ingest/tenders", json=item, headers=H).json()["id"]
+    closed = add("OPEN1", "Dec 09, 2026 11:00 AM")
+    today = add("OPEN2", "Dec 10, 2026 11:00 AM")
+    unknown = add("OPEN3", "")
+    fid = client.post("/firms", json={"name": "DateCo", "sectors": ["IT equipment"]}).json()["id"]
+    got = {t["id"] for t in client.get(f"/firms/{fid}/shortlist").json()}
+    assert {today, unknown} <= got and closed not in got
+
+
+def test_changed_deadline_is_picked_up_and_reminders_start_again(monkeypatch):
+    from datetime import date
+    from app.services import reminders
+    c = register("extended@example.com")
+    monkeypatch.setattr(main_mod.settings, "extract_on_ingest", "none")
+    monkeypatch.setattr(reminders, "today_pkt", lambda: date(2026, 12, 8))
+    monkeypatch.setattr(main_mod, "fetch_pdf", lambda url: make_pdf())
+    item = {**ITEM, "source_id": "EXT1", "closing": "Dec 10, 2026 11:00 AM"}
+    tid = client.post("/ingest/tenders", json=item, headers=H).json()["id"]
+    c.post(f"/tenders/{tid}/watch")
+
+    def mine():
+        due = client.get("/admin/reminders/due", headers=H).json()
+        return [d for d in due if d["to"] == "extended@example.com"]
+
+    def again(closing):
+        return client.post("/ingest/tenders", json={**item, "closing": closing}, headers=H).json()["closing_changed"]
+    client.post("/admin/reminders/sent", headers=H, json={"watch_id": mine()[0]["watch_id"], "days_left": 2})
+    assert not mine()
+    assert again("Dec 10, 2026 11:00 AM") is False
+    assert again("Dec 10, 2026 02:00 PM") is False  # same day, later hour: no new reminders
+    assert again("") is False and again("to be announced") is False  # never replaces a readable date
+    assert not mine()
+    assert again("Dec 15, 2026 11:00 AM") is True
+    watch = c.get("/watches").json()[0]
+    assert watch["days_left"] == 7 and watch["reminders_sent"] == []
+    assert mine()[0]["days_left"] == 7
+
+
+def test_eligibility_view_shows_listing_date_and_flags_a_different_document_date(monkeypatch):
+    from datetime import date
+    from app.services import reminders
+    monkeypatch.setattr(main_mod.settings, "extract_on_ingest", "all")
+    monkeypatch.setattr(main_mod.settings, "max_eager_extractions_per_day", 0)
+    monkeypatch.setattr(main_mod, "fetch_pdf", lambda url: make_pdf())  # the document says 2026-12-15
+    monkeypatch.setattr(reminders, "today_pkt", lambda: date(2026, 12, 10))
+    tid = client.post("/ingest/tenders", headers=H,
+                      json={**ITEM, "source_id": "DIFF1", "closing": "Dec 20, 2026 11:00 AM"}).json()["id"]
+    fid = firm()
+    c = client.get(f"/tenders/{tid}/eligibility/{fid}").json()["checklist"]
+    assert (c["closing_date"], c["days_to_close"], c["document_closing_date"]) == ("2026-12-20", 10, "2026-12-15")
+    c = client.get(f"/tenders/{upload()}/eligibility/{fid}").json()["checklist"]  # an upload has no listing date
+    assert (c["closing_date"], c["days_to_close"], c["document_closing_date"]) == ("2026-12-15", 5, None)
 
 
 def test_cannot_watch_someone_elses_upload(monkeypatch):

@@ -3,6 +3,7 @@ from datetime import date
 
 from ..models import Firm
 from ..schemas import Criterion, CriterionType, TenderExtraction
+from . import reminders
 
 
 def check_criterion(c: Criterion, firm: Firm) -> dict:
@@ -41,8 +42,10 @@ def check_tender(ext: TenderExtraction, firm: Firm) -> list[dict]:
     return [check_criterion(c, firm) for c in ext.criteria]
 
 
-def build_checklist(ext: TenderExtraction, today: date | None = None) -> dict:
-    today = today or date.today()
+def build_checklist(ext: TenderExtraction, listed_closing: date | None = None, today: date | None = None) -> dict:
+    """`listed_closing` is the date on PPRA's listing; it wins over the document's, which is reported when it differs."""
+    today = today or reminders.today_pkt()
+    closing = listed_closing or ext.closing_date
 
     def days(d: date | None) -> int | None:
         return (d - today).days if d else None
@@ -54,8 +57,10 @@ def build_checklist(ext: TenderExtraction, today: date | None = None) -> dict:
                       "page": None, "verified": True})
     return {
         "items": items,
-        "closing_date": ext.closing_date,
-        "days_to_close": days(ext.closing_date),
+        "closing_date": closing,
+        "days_to_close": days(closing),
+        "document_closing_date": ext.closing_date if ext.closing_date != closing else None,
+        "procurement_method": ext.procurement_method,
         "pre_bid_meeting_date": ext.pre_bid_meeting_date,
         "days_to_pre_bid": days(ext.pre_bid_meeting_date),
     }

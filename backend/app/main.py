@@ -29,7 +29,8 @@ from .services.relevance import score_tender, with_similarity
 from .services.chunk_vectors import ensure_chunk_vectors
 from .services.vectors import nearest_chunks, tender_similarities
 from .services.qa import ask
-from .services.reminders import closing_date_of, days_left, due_reminders, mark_sent
+from .services.reminders import (closing_date_of, days_left, due_reminders, is_closed, mark_sent, parse_closing_text,
+                                 update_closing)
 from .services.screening import ensure_extracted, extract_now, wants_extraction_on_ingest
 
 run_migrations()
@@ -226,7 +227,9 @@ def ingest_tender(
 def _ingest_one(body: IngestIn, db: Session, gateway: AIGateway):
     existing = db.query(Tender).filter_by(source=body.source, source_id=body.source_id).first()
     if existing:
-        return {"id": existing.id, "status": existing.status, "duplicate": True}
+        # Not downloaded or read again, but an extended (or shortened) deadline on the listing is picked up.
+        moved = update_closing(db, existing, body.closing)
+        return {"id": existing.id, "status": existing.status, "duplicate": True, "closing_changed": moved}
     try:
         content = fetch_pdf(body.pdf_url)
     except ValueError as e:
@@ -336,8 +339,12 @@ def shortlist(include_borderline: bool = True, firm: Firm = Depends(owned_firm),
         except Exception:
             pass  # rules-only
     out = []
+    # Closed tenders are dropped before the limit, so they cannot crowd out open ones.
+    dates = (db.query(Tender.id, Tender.closing_text, Tender.extraction)
+             .filter(visible_to(user)).order_by(Tender.id.desc()).all())
+    open_ids = [row.id for row in dates if not is_closed(row)][:500]
     tenders = (db.query(Tender).options(defer(Tender.embedding))  # similarities come from the database, not Python
-               .filter(visible_to(user)).order_by(Tender.id.desc()).limit(500).all())
+               .filter(Tender.id.in_(open_ids)).order_by(Tender.id.desc()).all())
     sims = tender_similarities(db, firm.embedding, firm.embedding_model, [t.id for t in tenders])
     for t in tenders:
         r = with_similarity(score_tender(t, firm), sims.get(t.id))
@@ -372,4 +379,5 @@ def eligibility(t: Tender = Depends(_tender), firm: Firm = Depends(owned_firm), 
     if not t.extraction:
         raise HTTPException(409, "Tender has no extracted requirements")
     ext = TenderExtraction.model_validate(t.extraction)
-    return {"verdicts": check_tender(ext, firm), "checklist": build_checklist(ext)}
+    return {"verdicts": check_tender(ext, firm),
+            "checklist": build_checklist(ext, parse_closing_text(t.closing_text))}

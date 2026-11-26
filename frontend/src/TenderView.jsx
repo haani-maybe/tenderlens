@@ -3,6 +3,8 @@ import { api, json } from "./api.js";
 
 const LABEL = { met: "Met", not_met: "Not met", needs_review: "Needs review" };
 const ORDER = { not_met: 0, needs_review: 1, met: 2 };
+const left = (d) => (d < 0 ? "already closed" : d === 0 ? "closes today" : d === 1 ? "1 day left" : `${d} days left`);
+const until = (d) => (d < 0 ? "already passed" : d === 0 ? "today" : d === 1 ? "tomorrow" : `in ${d} days`);
 
 // "page 12" link that shows the page text under the quote, so the person can read the source.
 function PageLink({ tenderId, page }) {
@@ -73,9 +75,15 @@ export default function TenderView({ tenderId, firmId }) {
           <button type="button" onClick={toggleWatch}>{watching ? "✓ Tracking (stop)" : "Track deadline"}</button>{" "}
           <span className="muted">{watchNote || (watching ? "You will get reminder emails 7, 3 and 1 days before it closes." : "Get reminder emails before it closes.")}</span>
         </p>
-        {c.closing_date && (
-          <p><strong>Closes {c.closing_date}</strong> — {c.days_to_close < 0 ? "already closed" : `${c.days_to_close} days left`}</p>
+        {c.closing_date
+          ? <p><strong>Closes {c.closing_date}</strong> — {left(c.days_to_close)}</p>
+          : <p className="muted">No closing date was found. Check the document.</p>}
+        {c.document_closing_date && (
+          <p className="err">The document says {c.document_closing_date}, but the PPRA listing says {c.closing_date}.
+            Confirm the deadline on PPRA.</p>
         )}
+        {c.pre_bid_meeting_date && <p>Pre-bid meeting {c.pre_bid_meeting_date} — {until(c.days_to_pre_bid)}</p>}
+        {c.procurement_method && <p className="muted">Procurement method: {c.procurement_method}</p>}
         {verdicts.length === 0
           ? <div className="muted">No requirements were found automatically. Read the document yourself before deciding.</div>
           : <p className="muted">{count("not_met")} not met · {count("needs_review")} need review · {count("met")} met</p>}

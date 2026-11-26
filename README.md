@@ -11,7 +11,8 @@ checklist. A person decides every bid; TenderLens never submits anything.
 - Firm profiles (create, edit, delete), tender PDF upload, and extraction of mandatory requirements with verbatim-quote checking
 - Code-based eligibility verdicts (met / not met / needs review) and a checklist with days to deadline; every cited page opens inline
 - Cited Q&A per tender (BM25 retrieval by default, hybrid BM25 + embeddings optional; quotes verified against the page, otherwise "Not stated in the document.")
-- Relevance shortlist per firm (keyword rules; the PPRA category label counts less than the title)
+- Relevance shortlist per firm (keyword rules; the PPRA category label counts less than the title); closed tenders are hidden
+- Deadlines follow the PPRA listing, including later changes picked up by ingestion; a different date in the document is flagged
 - Daily PPRA ingestion through n8n, with screen-first extraction: a tender is only read by the LLM when it matches a firm (or when someone opens it), capped per day
 - Deadline reminders by email 7, 3 and 1 days before a tracked tender closes
 - Usage log of every paid model call (tokens, latency, estimated cost) with an optional spend cap, and optional self-hosted Langfuse tracing
