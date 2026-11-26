@@ -1,6 +1,6 @@
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import JSON, ForeignKey, UniqueConstraint, Boolean, DateTime, Float, Integer, String
+from sqlalchemy import JSON, ForeignKey, UniqueConstraint, Boolean, Date, DateTime, Float, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .db import Base
@@ -32,6 +32,22 @@ class Firm(Base):
     past_contracts: Mapped[list] = mapped_column(JSON, default=list)
     embedding: Mapped[list | None] = mapped_column(Embedding, nullable=True)
     embedding_model: Mapped[str | None] = mapped_column(String(100), nullable=True)  # which model made `embedding`
+
+
+class FirmDocument(Base):
+    """A certificate, statement or other file a firm keeps on record (see services/documents.py). Private to the firm's
+    owner and never sent to a model."""
+    __tablename__ = "firm_documents"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    firm_id: Mapped[int] = mapped_column(ForeignKey("firms.id"), index=True)
+    doc_type: Mapped[str] = mapped_column(String(30))  # a key of documents.DOC_TYPES
+    title: Mapped[str] = mapped_column(String(200))
+    filename: Mapped[str] = mapped_column(String(300))  # as uploaded, used only for downloading
+    path: Mapped[str] = mapped_column(String(500))
+    content_type: Mapped[str] = mapped_column(String(50))
+    size: Mapped[int] = mapped_column(Integer)
+    expires_on: Mapped[date | None] = mapped_column(Date, nullable=True)  # entered by the user; null = does not expire
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
 class Tender(Base):

@@ -29,14 +29,15 @@ LLM**; weak evidence becomes "Needs review".
 Done and tested: login and per-user isolation, firm profiles (create/edit/delete), PDF upload, extraction with verbatim-quote
 checks, code-based eligibility, cited Q&A, relevance shortlist, PPRA ingestion (n8n), screen-first extraction with a daily cap,
 deadline reminders (email), usage logging with an optional spend cap, Langfuse tracing, pgvector, CI (SQLite and PostgreSQL).
-**87 backend tests** pass on SQLite by default and on PostgreSQL with `TEST_DATABASE_URL` (both run 2026-11-27). Migrations are
-at `0007`.
+**123 backend tests** pass on SQLite by default and on PostgreSQL with `TEST_DATABASE_URL` (both run 2026-11-27). Migrations are
+at `0008`.
+Added 2026-11-27: the firm document vault (below). Its screens were not checked in a browser either; the API was, over HTTP.
 Added 2026-11-27: closed tenders hidden from the shortlist; changed deadlines picked up on ingest; tender view shows pre-bid
 date, procurement method and a date-mismatch warning; per-task `reasoning_effort` settings. The new screens were **not** checked
 in a browser (Chrome extension not connected); their API responses were.
-Core proposal features still incomplete (C1-C7 in the proposal): no firm document vault (C1, so no document evidence behind
-verdicts, C5); evaluation criteria not extracted (C3); checklist has no tick-off or per-item dates, no pre-bid reminders, no
-Google Calendar (C7).
+Core proposal features still incomplete (C1-C7 in the proposal): no staff field in the profile and documents are not read
+(C1); document contents are not evidence, so turnover and contract documents are only listed beside verdicts (C5); evaluation
+criteria not extracted (C3); checklist has no tick-off or per-item dates, no pre-bid reminders, no Google Calendar (C7).
 Not done: see "Open items" below and `Polish.md`.
 
 ## How the system works
@@ -76,6 +77,13 @@ Not done: see "Open items" below and `Polish.md`.
   models are never compared) and JSON on SQLite. `tender_similarities` (shortlist) and `nearest_chunks` (hybrid Q&A) compute
   cosine distance in the database with `<=>`, with a Python fallback. No HNSW index on purpose (the shortlist needs every
   tender's similarity; 225 tenders take about 13 ms).
+- **Document vault** (`app/services/documents.py`, table `firm_documents`, migration 0008): `GET/POST
+  /firms/{id}/documents`, `GET .../{doc_id}/file`, `DELETE .../{doc_id}`, owner only. PDF/PNG/JPEG by file signature, 10 MB,
+  50 per firm, files in `<upload_dir>/firm_docs`; not encrypted at rest; never sent to a model. The user gives type and expiry.
+  ATL/EPADS verdicts: expired -> not met; expires before closing -> needs review; current but profile says no -> needs
+  review; no document -> the profile decides (reason says nothing is on file). Turnover, experience and similar-contract
+  verdicts are unchanged, documents are only listed. Checklist items are matched to types by regex (84 of 464 distinct stored
+  entries match; the rules were tuned on those same entries, so their accuracy is not independently measured).
 - **Deadline reminders** (`app/services/reminders.py`): users track tenders (`POST/DELETE /tenders/{id}/watch`, `GET /watches`,
   table `tender_watches`). Days left are computed in code in Pakistan time from PPRA's listing closing text, else the
   extraction's closing date (listing first since 2026-11-27: the two agreed on 77 of 82 stored tenders, and one document date

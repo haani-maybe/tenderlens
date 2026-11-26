@@ -14,6 +14,9 @@ checklist. A person decides every bid; TenderLens never submits anything.
 - Relevance shortlist per firm (keyword rules; the PPRA category label counts less than the title); closed tenders are hidden
 - Deadlines follow the PPRA listing, including later changes picked up by ingestion; a different date in the document is flagged
 - Daily PPRA ingestion through n8n, with screen-first extraction: a tender is only read by the LLM when it matches a firm (or when someone opens it), capped per day
+- Document vault per firm: certificates and statements with expiry dates (PDF, PNG, JPEG). An expired ATL or EPADS proof
+  marks that requirement not met, other documents are shown as support, and checklist items show what is on file, missing
+  or due for renewal. Documents are matched by the type the user gives them; their contents are never read or sent to a model
 - Deadline reminders by email 7, 3 and 1 days before a tracked tender closes
 - Usage log of every paid model call (tokens, latency, estimated cost) with an optional spend cap, and optional self-hosted Langfuse tracing
 - Login with per-user firm isolation (uploaded PDFs are private to the uploader) and rate-limited failed logins

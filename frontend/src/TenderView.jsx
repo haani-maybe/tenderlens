@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, json } from "./api.js";
+import DocLink, { STATE } from "./DocLink.jsx";
 
 const LABEL = { met: "Met", not_met: "Not met", needs_review: "Needs review" };
 const ORDER = { not_met: 0, needs_review: 1, met: 2 };
@@ -66,6 +67,7 @@ export default function TenderView({ tenderId, firmId }) {
   const verdicts = [...result.verdicts].sort((a, b) => ORDER[a.verdict] - ORDER[b.verdict]);
   const count = (k) => verdicts.filter((v) => v.verdict === k).length;
   const c = result.checklist;
+  const have = (s) => c.items.filter((it) => it.status === s).length;
 
   return (
     <>
@@ -95,13 +97,32 @@ export default function TenderView({ tenderId, firmId }) {
               “{v.criterion.quote}” — <PageLink tenderId={tenderId} page={v.criterion.page} />
               {!v.criterion.verified && <div className="err">Quote not found on that page. Check it manually.</div>}
             </div>
+            {v.evidence.map((d) => (
+              <div key={d.id} className="muted">Your document: <DocLink firmId={firmId} doc={d} /></div>
+            ))}
           </div>
         ))}
         <h4>Checklist</h4>
         {c.items.length === 0 && <div className="muted">No documents were listed.</div>}
+        {c.items.some((it) => it.status) && (
+          <p className="muted">
+            {have("valid")} on file · {have("missing")} missing · {have("expired") + have("expires_before_closing")} to renew.
+            Documents are matched by type only, so check each one satisfies the clause. Items without a label were not matched.
+          </p>
+        )}
         <ul>
           {c.items.map((it, i) => (
-            <li key={i}>{it.text}{it.page ? <> (<PageLink tenderId={tenderId} page={it.page} />)</> : ""}</li>
+            <li key={i}>
+              {it.status && <><span className={`verdict ${STATE[it.status][1]}`}>{STATE[it.status][0]}</span>{" "}</>}
+              {it.text}{it.page ? <> (<PageLink tenderId={tenderId} page={it.page} />)</> : ""}
+              {it.matches.map((m) => (
+                <div key={m.type} className="muted">
+                  {m.type_label}:{" "}
+                  {m.document ? <><DocLink firmId={firmId} doc={m.document} />{m.status !== "valid" && ` — ${STATE[m.status][0].toLowerCase()}`}</>
+                    : "none on file"}
+                </div>
+              ))}
+            </li>
           ))}
         </ul>
         <div className="muted">Decision support only, not legal advice. You submit bids yourself on EPADS.</div>

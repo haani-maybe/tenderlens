@@ -2,9 +2,11 @@ import hmac
 import os
 import threading
 import uuid
+from datetime import date
 
-from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session, defer
 
@@ -18,7 +20,7 @@ from .auth import current_user, hash_password, make_token, owned_firm, verify_pa
 from .config import settings
 from .db import get_db
 from .migrate import run_migrations
-from .models import Firm, Tender, TenderWatch, User
+from .models import Firm, FirmDocument, Tender, TenderWatch, User
 from .schemas import FirmIn, IngestIn, TenderExtraction
 from .services.eligibility import build_checklist, check_tender
 from .services.extraction import extract_tender
@@ -29,8 +31,9 @@ from .services.relevance import score_tender, with_similarity
 from .services.chunk_vectors import ensure_chunk_vectors
 from .services.vectors import nearest_chunks, tender_similarities
 from .services.qa import ask
+from .services import documents
 from .services.reminders import (closing_date_of, days_left, due_reminders, is_closed, mark_sent, parse_closing_text,
-                                 update_closing)
+                                 today_pkt, update_closing)
 from .services.screening import ensure_extracted, extract_now, wants_extraction_on_ingest
 
 run_migrations()
@@ -99,9 +102,70 @@ def update_firm(body: FirmIn, firm: Firm = Depends(owned_firm), db: Session = De
 
 @app.delete("/firms/{firm_id}")
 def delete_firm(firm: Firm = Depends(owned_firm), db: Session = Depends(get_db)):
+    firm_id = firm.id
+    docs = db.query(FirmDocument).filter_by(firm_id=firm_id).all()
+    paths = [d.path for d in docs]
+    for d in docs:
+        db.delete(d)
+    db.flush()  # documents go first: they reference the firm
     db.delete(firm)
     db.commit()
-    return {"deleted": firm.id}
+    documents.remove_files(paths)  # only once the rows are really gone
+    return {"deleted": firm_id}
+
+
+# ---- document vault (private to the firm's owner) ----
+def _document(doc_id: int, firm: Firm = Depends(owned_firm), db: Session = Depends(get_db)) -> FirmDocument:
+    doc = db.get(FirmDocument, doc_id)
+    if not doc or doc.firm_id != firm.id:
+        raise HTTPException(404, "Document not found")
+    return doc
+
+
+@app.get("/firms/{firm_id}/documents")
+def list_documents(firm: Firm = Depends(owned_firm), db: Session = Depends(get_db)):
+    today = today_pkt()
+    rows = db.query(FirmDocument).filter_by(firm_id=firm.id).order_by(FirmDocument.id.desc()).all()
+    return {"types": [{"key": k, "label": v} for k, v in documents.DOC_TYPES.items()],
+            "documents": [documents.public(d, today) for d in rows]}
+
+
+@app.post("/firms/{firm_id}/documents")
+def add_document(
+    file: UploadFile = File(...),
+    doc_type: str = Form(...),
+    title: str = Form(""),
+    expires_on: str = Form(""),
+    firm: Firm = Depends(owned_firm),
+    db: Session = Depends(get_db),
+):
+    try:
+        expiry = date.fromisoformat(expires_on) if expires_on.strip() else None
+    except ValueError:
+        raise HTTPException(400, "Expiry date should look like 2027-06-30")
+    try:
+        doc = documents.store(db, firm.id, file.file.read(documents.MAX_BYTES + 1), file.filename or "", doc_type,
+                              title, expiry)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return documents.public(doc, today_pkt())
+
+
+@app.get("/firms/{firm_id}/documents/{doc_id}/file")
+def download_document(doc: FirmDocument = Depends(_document)):
+    if not os.path.exists(doc.path):
+        raise HTTPException(404, "The file is missing")
+    return FileResponse(doc.path, media_type=doc.content_type, filename=doc.filename,
+                        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"})
+
+
+@app.delete("/firms/{firm_id}/documents/{doc_id}")
+def delete_document(doc: FirmDocument = Depends(_document), db: Session = Depends(get_db)):
+    doc_id, path = doc.id, doc.path
+    db.delete(doc)
+    db.commit()
+    documents.remove_files([path])
+    return {"deleted": doc_id}
 
 
 @app.get("/firms")
@@ -379,5 +443,10 @@ def eligibility(t: Tender = Depends(_tender), firm: Firm = Depends(owned_firm), 
     if not t.extraction:
         raise HTTPException(409, "Tender has no extracted requirements")
     ext = TenderExtraction.model_validate(t.extraction)
-    return {"verdicts": check_tender(ext, firm),
-            "checklist": build_checklist(ext, parse_closing_text(t.closing_text))}
+    verdicts = check_tender(ext, firm)
+    checklist = build_checklist(ext, parse_closing_text(t.closing_text))
+    docs = db.query(FirmDocument).filter_by(firm_id=firm.id).all()
+    today, closing = today_pkt(), checklist["closing_date"]
+    documents.attach_to_verdicts(verdicts, docs, today, closing)
+    documents.attach_to_checklist(checklist["items"], docs, today, closing)
+    return {"verdicts": verdicts, "checklist": checklist}

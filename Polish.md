@@ -57,7 +57,8 @@ extraction, CI on SQLite and PostgreSQL, the frontend review.
 - Compliance drafting (draft the bid documents checklist and forms).
 - Corrigendum tracking (detect amendments to a tender already followed). Changed closing dates on the fetched listing pages are
   picked up; changed documents and conditions, tenders further down the listing, and telling the user are not done.
-- Firm document vault (upload certificates, contracts, statements) used as evidence in verdicts and the checklist.
+- Document vault upgrades (a first version exists): read the type, expiry date and figures from uploaded files (costs model
+  calls), check turnover and contracts against them, remind before a document expires.
 - WhatsApp alerts; Google Calendar reminders (email reminders exist).
 - Deployment (hosting, HTTPS, secrets handling): not needed for a learning project.
 

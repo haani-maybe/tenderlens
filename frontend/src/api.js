@@ -10,7 +10,7 @@ export const token = {
 let onUnauthorized = () => {};
 export const setUnauthorizedHandler = (fn) => { onUnauthorized = fn; };
 
-export async function api(path, opts = {}) {
+async function send(path, opts = {}) {
   const t = token.get();
   const headers = { ...(opts.headers || {}), ...(t ? { Authorization: `Bearer ${t}` } : {}) };
   const r = await fetch(API + path, { ...opts, headers });
@@ -21,7 +21,19 @@ export async function api(path, opts = {}) {
     const d = body.detail;
     throw new Error(typeof d === "string" ? d : Array.isArray(d) ? "Check the email and password (8+ characters)" : r.statusText);
   }
-  return r.json();
+  return r;
+}
+
+export const api = async (path, opts) => (await send(path, opts)).json();
+
+// Saves a file from the API. A plain link cannot be used because the request needs the login header.
+export async function download(path, filename) {
+  const url = URL.createObjectURL(await (await send(path)).blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export const json = (method, body) => ({

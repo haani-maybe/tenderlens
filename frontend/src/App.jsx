@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, setUnauthorizedHandler, token } from "./api.js";
+import Documents from "./Documents.jsx";
 import FirmPanel from "./FirmPanel.jsx";
 import Login from "./Login.jsx";
 import Shortlist from "./Shortlist.jsx";
@@ -58,6 +59,7 @@ export default function App() {
       {firm && tab !== "firm" && <div className="muted">Working as <strong>{firm.name}</strong> (change on the Firm tab)</div>}
 
       {tab === "firm" && <FirmPanel firmId={firmId} firms={firms} onChanged={loadFirms} onSelect={pickFirm} />}
+      {tab === "firm" && firm && <Documents firmId={firm.id} firmName={firm.name} />}
 
       {tab === "shortlist" && (tenderId ? (
         <>
