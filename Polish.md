@@ -15,8 +15,8 @@ extraction, CI on SQLite and PostgreSQL, the frontend review.
 4. Anything else only if it interests you.
 
 ## First, before trusting the newest features
-- Required documents under `EXTRACT_V3`: two gold tenders returned none (see HANDOFF). Repeat the run (about $0.06, ask
-  first) and label required documents for a few tenders; no gold set scores them.
+- Required documents vary widely between runs with V2 and V3 alike (see HANDOFF). Label them for a few tenders (no gold set
+  scores them), then try extracting them in a separate call or from the data-sheet pages only. Costs model calls, ask first.
 - Evaluation criteria are sometimes bare labels from score tables; ask for a complete statement with its number in the
   prompt, then re-check criteria quality.
 - Figure reading and the similar-work suggestion have only seen made-up samples; try real documents. No eval exists.

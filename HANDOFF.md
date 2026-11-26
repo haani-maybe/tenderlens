@@ -43,7 +43,10 @@ read from documents; similar-work suggestions. Built and tested on the mock mode
   same-day 0.91 / 1.00 (the earlier stored V2 run was also 0.82 / 0.90). Both differences are in one tender: a stray count on
   the ATL rule (ignored by the verdict) and an EPADS rule the gold set does not label. Closing date 9/9, citations 95% (V2
   90%), $0.056 (V2 $0.048), median 49 s (V2 44 s). Required documents 62 vs 84 and 73 in the two V2 runs, with 0 for two
-  tenders (not seen in V2): per-tender counts swing widely between runs, so check this before trusting the checklist.
+  tenders (not seen in V2).
+- Repeat V3 run (same day, $0.056, median 52 s, no failures): criteria P 1.00 / R 0.90, citations 91%, closing date 9/9,
+  required documents 80, the two empty tenders returned 10 and 8. So no sign that V3 itself loses documents, but **checklists
+  are unreliable between runs** with either prompt: one tender gave 9, 22, 7 and 14 documents over four runs.
 - New fields, no gold set: 87 evaluation criteria, 78 quotes found, 22 entries only a short label; one tender exceeded the
   15-entry limit (23). Closing date citation found for 5 of 9, procurement method 8 of 9.
 - Sample files made for the test (not real firm documents): turnover 3/3 correct including figures in thousands, an injected
