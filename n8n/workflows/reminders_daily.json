@@ -93,7 +93,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ watch_id: $('Due reminders').item.json.watch_id, days_left: $('Due reminders').item.json.days_left }) }}",
+        "jsonBody": "={{ JSON.stringify({ watch_id: $('Due reminders').item.json.watch_id, days_left: $('Due reminders').item.json.days_left, kind: $('Due reminders').item.json.kind }) }}",
         "options": {
           "timeout": 60000
         }

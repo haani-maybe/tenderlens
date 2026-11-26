@@ -8,16 +8,22 @@ checklist. A person decides every bid; TenderLens never submits anything.
 
 ## Features
 
-- Firm profiles (create, edit, delete), tender PDF upload, and extraction of mandatory requirements with verbatim-quote checking
-- Code-based eligibility verdicts (met / not met / needs review) and a checklist with days to deadline; every cited page opens inline
+- Firm profiles (create, edit, delete), tender PDF upload, and extraction of mandatory requirements, required documents,
+  evaluation criteria, bid security and dates, each with a quote checked verbatim against its page
+- Code-based eligibility verdicts (met / not met / needs review) and a checklist with days to deadline that can be ticked
+  off per firm; every cited page opens inline
 - Cited Q&A per tender (BM25 retrieval by default, hybrid BM25 + embeddings optional; quotes verified against the page, otherwise "Not stated in the document.")
 - Relevance shortlist per firm (keyword rules; the PPRA category label counts less than the title); closed tenders are hidden
 - Deadlines follow the PPRA listing, including later changes picked up by ingestion; a different date in the document is flagged
 - Daily PPRA ingestion through n8n, with screen-first extraction: a tender is only read by the LLM when it matches a firm (or when someone opens it), capped per day
 - Document vault per firm: certificates and statements with expiry dates (PDF, PNG, JPEG). An expired ATL or EPADS proof
   marks that requirement not met, other documents are shown as support, and checklist items show what is on file, missing
-  or due for renewal. Documents are matched by the type the user gives them; their contents are never read or sent to a model
-- Deadline reminders by email 7, 3 and 1 days before a tracked tender closes
+  or due for renewal. Documents are matched by the type the user gives them
+- On request only, figures are read from a financial statement (turnover by year) or experience certificate (contracts).
+  The owner confirms them before code compares them with a tender's thresholds; disagreements become "Needs review"
+- Suggestion of which past contracts look like the "similar work" a tender asks for; a person still decides
+- Email reminders 7, 3 and 1 days before a tracked tender closes and 3 and 1 days before its pre-bid meeting, plus Google
+  Calendar links and a downloadable calendar file for both dates
 - Usage log of every paid model call (tokens, latency, estimated cost) with an optional spend cap, and optional self-hosted Langfuse tracing
 - Login with per-user firm isolation (uploaded PDFs are private to the uploader) and rate-limited failed logins
 
@@ -73,6 +79,8 @@ run `POST /admin/embed-missing` after switching.
 ```bash
 # backend tests (from backend/, using the built image); SQLite by default
 docker run --rm -v "$(pwd):/srv" -w /srv tenderlens-backend python -m pytest -q
+# calendar file and links (from frontend/)
+node test_calendar.mjs
 # the same tests on PostgreSQL + pgvector (create an empty database first)
 docker run --rm --network tenderlens_default -e TEST_DATABASE_URL=postgresql+psycopg://tenderlens:tenderlens@db:5432/tl_test \
   -v "$(pwd):/srv" -w /srv tenderlens-backend python -m pytest -q

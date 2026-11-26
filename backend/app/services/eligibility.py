@@ -1,4 +1,5 @@
 """Deterministic eligibility checks. All number/date comparisons live here, never in the LLM."""
+import hashlib
 from datetime import date
 
 from ..models import Firm
@@ -39,7 +40,13 @@ def check_criterion(c: Criterion, firm: Firm) -> dict:
 
 
 def check_tender(ext: TenderExtraction, firm: Firm) -> list[dict]:
-    return [check_criterion(c, firm) for c in ext.criteria]
+    """One verdict per criterion, in extraction order; "index" lets a client refer to one after sorting."""
+    return [{**check_criterion(c, firm), "index": i} for i, c in enumerate(ext.criteria)]
+
+
+def item_key(text: str) -> str:
+    """Identifies a checklist item across requests by its wording."""
+    return hashlib.sha256(" ".join(text.lower().split()).encode()).hexdigest()[:32]
 
 
 def build_checklist(ext: TenderExtraction, listed_closing: date | None = None, today: date | None = None) -> dict:
@@ -53,14 +60,19 @@ def build_checklist(ext: TenderExtraction, listed_closing: date | None = None, t
     items = [{"text": d.text, "page": d.page, "verified": d.verified} for d in ext.required_documents]
     if ext.bid_security_amount_pkr:
         forms = ", ".join(ext.bid_security_forms) or "form not stated"
+        cited = ext.citations.get("bid_security_amount_pkr")
         items.append({"text": f"Bid security Rs. {ext.bid_security_amount_pkr:,} ({forms})",
-                      "page": None, "verified": True})
+                      "page": cited.page if cited and cited.verified else None, "verified": True})
+    for item in items:
+        item["key"] = item_key(item["text"])
     return {
         "items": items,
         "closing_date": closing,
         "days_to_close": days(closing),
         "document_closing_date": ext.closing_date if ext.closing_date != closing else None,
         "procurement_method": ext.procurement_method,
+        "evaluation_criteria": [x.model_dump() for x in ext.evaluation_criteria],
+        "citations": {k: v.model_dump() for k, v in ext.citations.items()},
         "pre_bid_meeting_date": ext.pre_bid_meeting_date,
         "days_to_pre_bid": days(ext.pre_bid_meeting_date),
     }

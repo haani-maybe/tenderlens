@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api.js";
 import DocLink, { STATE } from "./DocLink.jsx";
+import Figures from "./Figures.jsx";
 
 // The selected firm's certificates and statements. The person says what each one is; the files are not read.
 export default function Documents({ firmId, firmName }) {
@@ -49,7 +50,8 @@ export default function Documents({ firmId, firmName }) {
     <form className="card" onSubmit={add}>
       <h3>Documents of {firmName}</h3>
       <div className="muted">Used to check tender requirements and your checklist, by the type and expiry date you give here.
-        The files are not read or sent to an AI model.</div>
+        A file is sent to the AI provider only if you ask for its figures to be read (financial statements and experience
+        certificates).</div>
       {data && data.documents.length === 0 && <p className="muted">No documents yet.</p>}
       {data && data.documents.map((d) => (
         <div className="item" key={d.id}>
@@ -59,6 +61,7 @@ export default function Documents({ firmId, firmName }) {
             {d.type_label}{" · "}
             <button type="button" className="linkish" onClick={() => remove(d)}>Delete</button>
           </div>
+          {d.readable && <Figures firmId={firmId} doc={d} onChange={load} />}
         </div>
       ))}
       <label htmlFor="d-type">Document type</label>

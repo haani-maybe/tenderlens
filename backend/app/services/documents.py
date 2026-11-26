@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..models import FirmDocument
+from .doc_facts import READABLE
 
 DOC_TYPES = {
     "atl": "Active Taxpayer (ATL) proof",
@@ -87,7 +88,8 @@ def state_of(expires_on: date | None, today: date, closing: date | None = None) 
 
 
 def public(doc: FirmDocument, today: date, closing: date | None = None) -> dict:
-    return {"id": doc.id, "type": doc.doc_type, "type_label": DOC_TYPES.get(doc.doc_type, doc.doc_type),
+    return {"readable": doc.doc_type in READABLE and doc.content_type == "application/pdf", "facts": doc.facts,
+            "id": doc.id, "type": doc.doc_type, "type_label": DOC_TYPES.get(doc.doc_type, doc.doc_type),
             "title": doc.title, "filename": doc.filename, "size": doc.size, "expires_on": doc.expires_on,
             "state": state_of(doc.expires_on, today, closing)}
 

@@ -29,15 +29,29 @@ LLM**; weak evidence becomes "Needs review".
 Done and tested: login and per-user isolation, firm profiles (create/edit/delete), PDF upload, extraction with verbatim-quote
 checks, code-based eligibility, cited Q&A, relevance shortlist, PPRA ingestion (n8n), screen-first extraction with a daily cap,
 deadline reminders (email), usage logging with an optional spend cap, Langfuse tracing, pgvector, CI (SQLite and PostgreSQL).
-**123 backend tests** pass on SQLite by default and on PostgreSQL with `TEST_DATABASE_URL` (both run 2026-11-27). Migrations are
-at `0008`.
+**145 backend tests** pass on SQLite by default and on PostgreSQL with `TEST_DATABASE_URL` (both run 2026-11-27).
+`node frontend/test_calendar.mjs` passes. Migrations are at `0009`.
 Added 2026-11-27: the firm document vault (below). Its screens were not checked in a browser either; the API was, over HTTP.
 Added 2026-11-27: closed tenders hidden from the shortlist; changed deadlines picked up on ingest; tender view shows pre-bid
 date, procurement method and a date-mismatch warning; per-task `reasoning_effort` settings. The new screens were **not** checked
 in a browser (Chrome extension not connected); their API responses were.
-Core proposal features still incomplete (C1-C7 in the proposal): no staff field in the profile and documents are not read
-(C1); document contents are not evidence, so turnover and contract documents are only listed beside verdicts (C5); evaluation
-criteria not extracted (C3); checklist has no tick-off or per-item dates, no pre-bid reminders, no Google Calendar (C7).
+Also added 2026-11-27 to finish the proposal's core (C1-C7): staff count and NTN in the profile; evaluation criteria and
+page citations for single fields (`EXTRACT_V3`); checklist ticks; pre-bid reminders; Google Calendar links and .ics; figures
+read from documents; similar-work suggestions. Built and tested on the mock model, then checked on the real one
+(2026-11-27, one run each):
+- `EXTRACT_V3` on the 9 gold tenders (gpt-5-nano, default effort, no failures): criteria P 0.82 / R 0.90 against V2's
+  same-day 0.91 / 1.00 (the earlier stored V2 run was also 0.82 / 0.90). Both differences are in one tender: a stray count on
+  the ATL rule (ignored by the verdict) and an EPADS rule the gold set does not label. Closing date 9/9, citations 95% (V2
+  90%), $0.056 (V2 $0.048), median 49 s (V2 44 s). Required documents 62 vs 84 and 73 in the two V2 runs, with 0 for two
+  tenders (not seen in V2): per-tender counts swing widely between runs, so check this before trusting the checklist.
+- New fields, no gold set: 87 evaluation criteria, 78 quotes found, 22 entries only a short label; one tender exceeded the
+  15-entry limit (23). Closing date citation found for 5 of 9, procurement method 8 of 9.
+- Sample files made for the test (not real firm documents): turnover 3/3 correct including figures in thousands, an injected
+  instruction ignored; contract values 2/2, one year missing in one of two runs; similar-work 6/6. About $0.008.
+No screen has been checked in a browser (server-rendered once with real API responses; clicks untested).
+Known differences from the proposal: calendar entries are links/files, not created through the Google API; no per-item due
+dates; scans and images cannot be read; similarity is advice, not a verdict; no agent (decided); tenders extracted before
+V3 show no evaluation criteria until re-extracted (costs API calls).
 Not done: see "Open items" below and `Polish.md`.
 
 ## How the system works
@@ -50,7 +64,8 @@ Not done: see "Open items" below and `Polish.md`.
   offline MockGateway. Defaults: `gpt-5-nano` (extraction, relevance), `gpt-5-mini` (Q&A, extraction fallback),
   `text-embedding-3-small` at 768 dims. `temperature` is sent only to non-reasoning models (gpt-5 rejects it). Gemini and
   Ollama gateways exist but have never been called with a real key. Prompts in `app/ai/prompts.py`: extraction is
-  `EXTRACT_V2` (mandatory pass/fail requirements only; scoring tiers are not criteria).
+  `EXTRACT_V3` = `EXTRACT_V2` (mandatory pass/fail requirements only; scoring tiers are not criteria) plus evaluation
+  criteria and field citations.
 - **Usage log and Langfuse** (`app/ai/usage.py`, `app/ai/tracing.py`): every paid call runs inside `track(...)`, writes a row to
   `llm_calls` (model, tokens incl. reasoning, latency, estimated cost; never the prompt) and, if configured, opens a Langfuse
   observation. `python -m eval.cli usage` and `GET /admin/usage` summarise it. `SPEND_CAP_USD` (default 0 = off) refuses
@@ -59,7 +74,8 @@ Not done: see "Open items" below and `Polish.md`.
   compose file; UI :3000; project "tender-lens"; secrets in gitignored `langfuse/.env`; keys in the main `.env`; see
   `langfuse/README.md`). Verified with real calls. Langfuse 4 only serves `/api/public/v2/observations` (v1 endpoints 404).
 - **Extraction** (`app/services/extraction.py`): null fields dropped, unknown criterion types become `other`, quotes checked
-  verbatim on the cited page (a quote found verbatim on exactly one other page gets its citation corrected).
+  verbatim on the cited page (a quote found verbatim on exactly one other page gets its citation corrected). Since V3 it also
+  stores `evaluation_criteria` and `citations`; malformed entries there are dropped without failing the extraction.
 - **Screen-first extraction** (`app/services/screening.py`): ingest stores and embeds a PPRA tender as status `ingested`; the
   LLM reads it at ingest only if the keyword rules rate it "relevant" for some real user's firm, up to
   `MAX_EAGER_EXTRACTIONS_PER_DAY` (20 per rolling 24 h); otherwise it is read the first time someone opens its eligibility
@@ -77,6 +93,13 @@ Not done: see "Open items" below and `Polish.md`.
   models are never compared) and JSON on SQLite. `tender_similarities` (shortlist) and `nearest_chunks` (hybrid Q&A) compute
   cosine distance in the database with `<=>`, with a Python fallback. No HNSW index on purpose (the shortlist needs every
   tender's similarity; 225 tenders take about 13 ms).
+- **Figures from documents** (`app/services/doc_facts.py`): `POST .../documents/{id}/read` (owner's request only, text PDFs,
+  120k characters, model `OPENAI_REASON_MODEL`, prompt and answer kept out of traces) stores unconfirmed figures; `PUT
+  .../facts {keep}` confirms them, `DELETE` discards. Only confirmed figures with a verbatim quote count. Turnover: profile
+  and documents are merged per year; differences over 1% -> needs review. Contracts never turn a verdict into "met".
+  `POST /tenders/{id}/eligibility/{firm}/similar` asks the model which contract titles look similar; values compared in code.
+- **Checklist ticks** (`checklist_ticks`, keyed by a hash of the item text, so re-extraction can orphan them):
+  `PUT /tenders/{id}/checklist/{firm}`.
 - **Document vault** (`app/services/documents.py`, table `firm_documents`, migration 0008): `GET/POST
   /firms/{id}/documents`, `GET .../{doc_id}/file`, `DELETE .../{doc_id}`, owner only. PDF/PNG/JPEG by file signature, 10 MB,
   50 per firm, files in `<upload_dir>/firm_docs`; not encrypted at rest; never sent to a model. The user gives type and expiry.

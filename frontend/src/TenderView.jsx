@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { api, json } from "./api.js";
+import CalendarLinks from "./CalendarLinks.jsx";
 import DocLink, { STATE } from "./DocLink.jsx";
+import SimilarWork from "./SimilarWork.jsx";
 
 const LABEL = { met: "Met", not_met: "Not met", needs_review: "Needs review" };
 const ORDER = { not_met: 0, needs_review: 1, met: 2 };
@@ -37,10 +39,11 @@ export default function TenderView({ tenderId, firmId }) {
   const [askError, setAskError] = useState("");
   const [watching, setWatching] = useState(false);
   const [watchNote, setWatchNote] = useState("");
+  const [tickError, setTickError] = useState("");
 
   useEffect(() => {
     setResult(null); setQa(null); setError(""); setAskError(""); setQuestion("");
-    setWatchNote("");
+    setWatchNote(""); setTickError("");
     api("/watches").then((w) => setWatching(w.some((x) => x.tender_id === tenderId))).catch(() => {});
     api(`/tenders/${tenderId}/eligibility/${firmId}`).then(setResult).catch((e) => setError(e.message));
   }, [tenderId, firmId]);
@@ -51,6 +54,15 @@ export default function TenderView({ tenderId, firmId }) {
       if (watching) { await api(`/tenders/${tenderId}/watch`, { method: "DELETE" }); setWatching(false); }
       else { const r = await api(`/tenders/${tenderId}/watch`, { method: "POST" }); setWatching(true); setWatchNote(r.note || ""); }
     } catch (err) { setWatchNote(err.message); }
+  }
+
+  // Identical wording shares a key, so every item with that key changes together.
+  async function tick(key, done) {
+    const set = (value) => setResult((r) => r && { ...r, checklist: { ...r.checklist,
+      items: r.checklist.items.map((it) => (it.key === key ? { ...it, done: value } : it)) } });
+    setTickError(""); set(done);
+    try { await api(`/tenders/${tenderId}/checklist/${firmId}`, json("PUT", { key, done })); }
+    catch (err) { set(!done); setTickError(err.message); }
   }
 
   async function ask(e) {
@@ -68,29 +80,44 @@ export default function TenderView({ tenderId, firmId }) {
   const count = (k) => verdicts.filter((v) => v.verdict === k).length;
   const c = result.checklist;
   const have = (s) => c.items.filter((it) => it.status === s).length;
+  const cite = (field) => {
+    const x = c.citations[field];
+    return x && x.verified ? <> (<PageLink key={`${tenderId}-${field}`} tenderId={tenderId} page={x.page} />)</> : null;
+  };
 
   return (
     <>
       <div className="card">
-        <h3>Eligibility (tender #{tenderId})</h3>
+        <h3>{result.tender.title}</h3>
+        <div className="muted">Tender #{tenderId}
+          {result.tender.url && <> · <a href={result.tender.url} target="_blank" rel="noreferrer">Open on PPRA ↗</a></>}
+        </div>
         <p>
           <button type="button" onClick={toggleWatch}>{watching ? "✓ Tracking (stop)" : "Track deadline"}</button>{" "}
-          <span className="muted">{watchNote || (watching ? "You will get reminder emails 7, 3 and 1 days before it closes." : "Get reminder emails before it closes.")}</span>
+          <span className="muted">{watchNote || (watching
+            ? "You will get reminder emails before it closes and before any pre-bid meeting."
+            : "Get reminder emails before it closes and before any pre-bid meeting.")}</span>
         </p>
         {c.closing_date
-          ? <p><strong>Closes {c.closing_date}</strong> — {left(c.days_to_close)}</p>
-          : <p className="muted">No closing date was found. Check the document.</p>}
+          ? <div><strong>Closes {c.closing_date}</strong> — {left(c.days_to_close)}{!c.document_closing_date && cite("closing_date")}</div>
+          : <div className="muted">No closing date was found. Check the document.</div>}
         {c.document_closing_date && (
-          <p className="err">The document says {c.document_closing_date}, but the PPRA listing says {c.closing_date}.
-            Confirm the deadline on PPRA.</p>
+          <div className="err">The document says {c.document_closing_date}{cite("closing_date")}, but the PPRA listing says
+            {" "}{c.closing_date}. Confirm the deadline on PPRA.</div>
         )}
-        {c.pre_bid_meeting_date && <p>Pre-bid meeting {c.pre_bid_meeting_date} — {until(c.days_to_pre_bid)}</p>}
-        {c.procurement_method && <p className="muted">Procurement method: {c.procurement_method}</p>}
+        {c.pre_bid_meeting_date && (
+          <div>Pre-bid meeting {c.pre_bid_meeting_date} — {until(c.days_to_pre_bid)}{cite("pre_bid_meeting_date")}</div>
+        )}
+        {c.procurement_method && <div className="muted">Procurement method: {c.procurement_method}{cite("procurement_method")}</div>}
+        <CalendarLinks tenderId={tenderId} title={result.tender.title} url={result.tender.url} closing={c.closing_date}
+          daysToClose={c.days_to_close} preBid={c.pre_bid_meeting_date} daysToPreBid={c.days_to_pre_bid} />
+
+        <h4>Eligibility</h4>
         {verdicts.length === 0
           ? <div className="muted">No requirements were found automatically. Read the document yourself before deciding.</div>
           : <p className="muted">{count("not_met")} not met · {count("needs_review")} need review · {count("met")} met</p>}
-        {verdicts.map((v, i) => (
-          <div key={i} className="item">
+        {verdicts.map((v) => (
+          <div key={`${tenderId}-${firmId}-${v.index}`} className="item">
             <span className={`verdict ${v.verdict}`}>{LABEL[v.verdict]}</span> <strong>{v.criterion.text}</strong>
             <div className="muted">{v.reason}</div>
             <div className="quote">
@@ -98,33 +125,56 @@ export default function TenderView({ tenderId, firmId }) {
               {!v.criterion.verified && <div className="err">Quote not found on that page. Check it manually.</div>}
             </div>
             {v.evidence.map((d) => (
-              <div key={d.id} className="muted">Your document: <DocLink firmId={firmId} doc={d} /></div>
+              <div key={d.id} className="muted">Your document: <DocLink firmId={firmId} doc={d} />
+                {d.facts && d.facts.confirmed ? " — figures confirmed" : ""}</div>
             ))}
+            {v.criterion.type === "similar_contracts" && v.criterion.verified &&
+              <SimilarWork tenderId={tenderId} firmId={firmId} index={v.index} />}
           </div>
         ))}
-        <h4>Checklist</h4>
-        {c.items.length === 0 && <div className="muted">No documents were listed.</div>}
-        {c.items.some((it) => it.status) && (
-          <p className="muted">
-            {have("valid")} on file · {have("missing")} missing · {have("expired") + have("expires_before_closing")} to renew.
-            Documents are matched by type only, so check each one satisfies the clause. Items without a label were not matched.
-          </p>
+
+        <h4>How bids are evaluated</h4>
+        {c.evaluation_criteria.length === 0 && (
+          <div className="muted">No evaluation criteria are recorded for this tender. Check the document.</div>
         )}
         <ul>
-          {c.items.map((it, i) => (
-            <li key={i}>
-              {it.status && <><span className={`verdict ${STATE[it.status][1]}`}>{STATE[it.status][0]}</span>{" "}</>}
-              {it.text}{it.page ? <> (<PageLink tenderId={tenderId} page={it.page} />)</> : ""}
-              {it.matches.map((m) => (
-                <div key={m.type} className="muted">
-                  {m.type_label}:{" "}
-                  {m.document ? <><DocLink firmId={firmId} doc={m.document} />{m.status !== "valid" && ` — ${STATE[m.status][0].toLowerCase()}`}</>
-                    : "none on file"}
-                </div>
-              ))}
+          {c.evaluation_criteria.map((x, i) => (
+            <li key={`${tenderId}-${i}`}>{x.text} (<PageLink tenderId={tenderId} page={x.page} />)
+              {/* the quote often carries the number that a short entry such as "Passing Marks" leaves out */}
+              {x.quote.trim() !== x.text.trim() && <div className="quote">“{x.quote}”</div>}
+              {!x.verified && <div className="err">Quote not found on that page. Check it manually.</div>}
             </li>
           ))}
         </ul>
+
+        <h4>Checklist</h4>
+        {c.items.length === 0 && <div className="muted">No documents were listed.</div>}
+        {c.items.length > 0 && (
+          <p className="muted">
+            {c.items.filter((it) => it.done).length} of {c.items.length} ticked off.
+            {c.closing_date && c.days_to_close >= 0 && ` Have everything ready before ${c.closing_date}.`}
+            {c.items.some((it) => it.status) && ` Your documents: ${have("valid")} on file, ${have("missing")} missing, ${
+              have("expired") + have("expires_before_closing")} to renew. They are matched by type only, so check each one
+              satisfies the clause.`}
+          </p>
+        )}
+        {tickError && <div className="err" role="alert">{tickError}</div>}
+        {c.items.map((it, i) => (
+          <div key={`${tenderId}-${i}`} className="item">
+            <input type="checkbox" checked={it.done} aria-label={`Prepared: ${it.text}`}
+              onChange={(e) => tick(it.key, e.target.checked)} />{" "}
+            {it.status && <><span className={`verdict ${STATE[it.status][1]}`}>{STATE[it.status][0]}</span>{" "}</>}
+            <span className={it.done ? "done" : ""}>{it.text}</span>
+            {it.page ? <> (<PageLink tenderId={tenderId} page={it.page} />)</> : ""}
+            {it.matches.map((m) => (
+              <div key={m.type} className="muted">
+                {m.type_label}:{" "}
+                {m.document ? <><DocLink firmId={firmId} doc={m.document} />{m.status !== "valid" && ` — ${STATE[m.status][0].toLowerCase()}`}</>
+                  : "none on file"}
+              </div>
+            ))}
+          </div>
+        ))}
         <div className="muted">Decision support only, not legal advice. You submit bids yourself on EPADS.</div>
       </div>
 

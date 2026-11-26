@@ -1,7 +1,7 @@
 import re
 
 from ..ai.gateway import AIGateway
-from ..schemas import CriterionType, TenderExtraction
+from ..schemas import CITED_FIELDS, CriterionType, TenderExtraction
 
 
 def _norm(s: str) -> str:
@@ -21,19 +21,38 @@ def _drop_nulls(x):
     return x
 
 
+def verify_citation(item, pages: list[str]) -> None:
+    """Set item.verified (the quote is verbatim on item.page), repairing a miscounted page where that is unambiguous."""
+    item.verified = quote_on_page(item.quote, item.page, pages)
+    if not item.verified and item.quote:
+        # Models often miscount pages. If the quote is verbatim on exactly one page, fix the citation.
+        hits = [i + 1 for i in range(len(pages)) if quote_on_page(item.quote, i + 1, pages)]
+        if len(hits) == 1:
+            item.page, item.verified = hits[0], True
+
+
+def well_formed(item, *text_keys: str) -> bool:
+    """A cited entry with a page number and the given text fields. Used to drop broken extras instead of failing."""
+    return (isinstance(item, dict) and isinstance(item.get("page"), int)
+            and all(isinstance(item.get(k), str) for k in text_keys))
+
+
 def extract_tender(pages: list[str], gateway: AIGateway) -> TenderExtraction:
     raw = _drop_nulls(gateway.extract_requirements(pages))
     known = {c.value for c in CriterionType}
     for c in raw.get("criteria", []):
         if isinstance(c, dict) and c.get("type") not in known:
             c["type"] = CriterionType.other.value  # unknown kinds still show up, as "other"
+    # These two are supporting detail: a malformed entry must not cost the person the whole extraction.
+    evaluation, citations = raw.get("evaluation_criteria"), raw.get("citations")
+    raw["evaluation_criteria"] = [x for x in evaluation if well_formed(x, "text", "quote")] \
+        if isinstance(evaluation, list) else []
+    raw["citations"] = {k: v for k, v in citations.items() if k in CITED_FIELDS and well_formed(v, "quote")} \
+        if isinstance(citations, dict) else {}
     ext = TenderExtraction.model_validate(raw)
+    # A citation for a value that was not extracted says nothing.
+    ext.citations = {k: v for k, v in ext.citations.items() if getattr(ext, k) not in (None, "")}
     # Every extracted item must cite a verbatim quote; unverified ones are flagged, not trusted.
-    for item in [*ext.criteria, *ext.required_documents]:
-        item.verified = quote_on_page(item.quote, item.page, pages)
-        if not item.verified and item.quote:
-            # Models often miscount pages. If the quote is verbatim on exactly one page, fix the citation.
-            hits = [i + 1 for i in range(len(pages)) if quote_on_page(item.quote, i + 1, pages)]
-            if len(hits) == 1:
-                item.page, item.verified = hits[0], True
+    for item in [*ext.criteria, *ext.required_documents, *ext.evaluation_criteria, *ext.citations.values()]:
+        verify_citation(item, pages)
     return ext

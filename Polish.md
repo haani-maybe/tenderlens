@@ -14,6 +14,13 @@ extraction, CI on SQLite and PostgreSQL, the frontend review.
 3. **Grow the evaluation sets** (everything above is judged on 9 and 18 items).
 4. Anything else only if it interests you.
 
+## First, before trusting the newest features
+- Required documents under `EXTRACT_V3`: two gold tenders returned none (see HANDOFF). Repeat the run (about $0.06, ask
+  first) and label required documents for a few tenders; no gold set scores them.
+- Evaluation criteria are sometimes bare labels from score tables; ask for a complete statement with its number in the
+  prompt, then re-check criteria quality.
+- Figure reading and the similar-work suggestion have only seen made-up samples; try real documents. No eval exists.
+
 ## Cost and quality
 - **`reasoning_effort`.** Tested for extraction: `low` halves criteria quality, so the default stays (see HANDOFF). Q&A
   effort cannot be judged yet: there is no answer-quality eval.
@@ -57,8 +64,9 @@ extraction, CI on SQLite and PostgreSQL, the frontend review.
 - Compliance drafting (draft the bid documents checklist and forms).
 - Corrigendum tracking (detect amendments to a tender already followed). Changed closing dates on the fetched listing pages are
   picked up; changed documents and conditions, tenders further down the listing, and telling the user are not done.
-- Document vault upgrades (a first version exists): read the type, expiry date and figures from uploaded files (costs model
-  calls), check turnover and contracts against them, remind before a document expires.
+- Document vault upgrades: detect type and expiry date from the file, read scans and images (OCR), remind before a document
+  expires.
+- Create calendar events through the Google Calendar API (links and .ics files exist).
 - WhatsApp alerts; Google Calendar reminders (email reminders exist).
 - Deployment (hosting, HTTPS, secrets handling): not needed for a learning project.
 

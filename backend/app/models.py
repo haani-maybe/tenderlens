@@ -26,6 +26,7 @@ class Firm(Base):
     epads_registered: Mapped[bool] = mapped_column(Boolean, default=False)
     atl_active: Mapped[bool] = mapped_column(Boolean, default=False)
     years_experience: Mapped[int] = mapped_column(Integer, default=0)
+    staff_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     # {"2023": 60000000, ...} in PKR
     turnover: Mapped[dict] = mapped_column(JSON, default=dict)
     # [{"title": str, "value_pkr": int, "year": int, "sector": str}]
@@ -47,6 +48,19 @@ class FirmDocument(Base):
     content_type: Mapped[str] = mapped_column(String(50))
     size: Mapped[int] = mapped_column(Integer)
     expires_on: Mapped[date | None] = mapped_column(Date, nullable=True)  # entered by the user; null = does not expire
+    # Figures read from the file when the owner asks (see services/doc_facts.py); used only once the owner confirms them.
+    facts: Mapped[dict | None] = mapped_column(JSON(none_as_null=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class ChecklistTick(Base):
+    """A checklist item a firm has marked as prepared. Items are identified by a hash of their text."""
+    __tablename__ = "checklist_ticks"
+    __table_args__ = (UniqueConstraint("firm_id", "tender_id", "item_key"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    firm_id: Mapped[int] = mapped_column(ForeignKey("firms.id"), index=True)
+    tender_id: Mapped[int] = mapped_column(ForeignKey("tenders.id"))
+    item_key: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
@@ -94,6 +108,7 @@ class TenderWatch(Base):
     tender_id: Mapped[int] = mapped_column(ForeignKey("tenders.id"), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     sent_days: Mapped[list] = mapped_column(JSON, default=list)  # reminder thresholds already emailed, e.g. [7, 3]
+    sent_pre_bid: Mapped[list] = mapped_column(JSON, default=list, server_default="[]")  # same, for the pre-bid meeting
 
 
 class LLMCall(Base):
@@ -103,7 +118,7 @@ class LLMCall(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
     provider: Mapped[str] = mapped_column(String(20))
     model: Mapped[str] = mapped_column(String(100))
-    purpose: Mapped[str] = mapped_column(String(30))  # extract | qa | relevance | embed
+    purpose: Mapped[str] = mapped_column(String(30))  # extract | qa | relevance | embed | document | similar
     ref: Mapped[str] = mapped_column(String(60), default="")  # what it was for, e.g. "tender:26"
     input_tokens: Mapped[int] = mapped_column(Integer, default=0)
     output_tokens: Mapped[int] = mapped_column(Integer, default=0)

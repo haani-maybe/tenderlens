@@ -16,7 +16,7 @@ const nodes = [
     credentials: {}, notes: "Attach the SMTP credential in n8n before enabling." },
   { id: "sent", name: "Mark sent", type: "n8n-nodes-base.httpRequest", typeVersion: 4.2, position: [660, 0],
     parameters: { method: "POST", url: "={{ $env.BACKEND_URL }}/admin/reminders/sent", ...token, sendBody: true, specifyBody: "json",
-      jsonBody: "={{ JSON.stringify({ watch_id: $('Due reminders').item.json.watch_id, days_left: $('Due reminders').item.json.days_left }) }}",
+      jsonBody: "={{ JSON.stringify({ watch_id: $('Due reminders').item.json.watch_id, days_left: $('Due reminders').item.json.days_left, kind: $('Due reminders').item.json.kind }) }}",
       options: { timeout: 60000 } } },
 ];
 const chain = nodes.map((n) => n.name);

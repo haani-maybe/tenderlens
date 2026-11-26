@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { api, json } from "./api.js";
 
-const empty = { name: "", sectors: "", epads_registered: false, atl_active: false, years_experience: 0,
-  turnover: "2023:0, 2024:0, 2025:0", contracts: "" };
+const empty = { name: "", sectors: "", ntn: "", epads_registered: false, atl_active: false, years_experience: 0,
+  staff_count: 0, turnover: "2023:0, 2024:0, 2025:0", contracts: "" };
 
 // "2023:5000000, 2024:7000000" -> {"2023": 5000000, ...}; throws a readable message on bad input.
 function parseTurnover(s) {
@@ -32,7 +32,7 @@ function parseContracts(s) {
 const toForm = (firm) => ({
   name: firm.name || "", sectors: (firm.sectors || []).join(", "),
   epads_registered: !!firm.epads_registered, atl_active: !!firm.atl_active,
-  years_experience: firm.years_experience || 0,
+  ntn: firm.ntn || "", years_experience: firm.years_experience || 0, staff_count: firm.staff_count || 0,
   turnover: Object.entries(firm.turnover || {}).map(([y, v]) => `${y}:${v}`).join(", "),
   contracts: (firm.past_contracts || []).map((c) => `${c.title}, ${c.value_pkr}`).join("\n"),
 });
@@ -73,6 +73,7 @@ export default function FirmPanel({ firmId, firms, onChanged, onSelect }) {
         sectors: f.sectors.split(",").map((s) => s.trim()).filter(Boolean),
         epads_registered: f.epads_registered, atl_active: f.atl_active,
         years_experience: Math.max(0, Math.floor(Number(f.years_experience) || 0)),
+        ntn: f.ntn.trim(), staff_count: Math.max(0, Math.floor(Number(f.staff_count) || 0)),
         turnover: parseTurnover(f.turnover), past_contracts: parseContracts(f.contracts),
       };
     } catch (err) { setError(err.message); return; }
@@ -119,6 +120,10 @@ export default function FirmPanel({ firmId, firms, onChanged, onSelect }) {
         <input id="f-sectors" type="text" required value={f.sectors} onChange={set("sectors")} />
         <label htmlFor="f-years">Years of experience</label>
         <input id="f-years" type="number" min="0" value={f.years_experience} onChange={set("years_experience")} />
+        <label htmlFor="f-staff">Number of staff</label>
+        <input id="f-staff" type="number" min="0" value={f.staff_count} onChange={set("staff_count")} />
+        <label htmlFor="f-ntn">NTN (optional)</label>
+        <input id="f-ntn" type="text" maxLength="50" value={f.ntn} onChange={set("ntn")} />
         <label htmlFor="f-turnover">Turnover by year, PKR (year:amount, comma-separated)</label>
         <input id="f-turnover" type="text" value={f.turnover} onChange={set("turnover")} />
         <label htmlFor="f-contracts">Past contracts (one per line: title, value in PKR)</label>

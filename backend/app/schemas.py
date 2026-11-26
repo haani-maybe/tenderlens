@@ -31,6 +31,16 @@ class CitedItem(BaseModel):
     verified: bool = True
 
 
+class Citation(BaseModel):
+    quote: str
+    page: int
+    verified: bool = True
+
+
+# Single-value fields that carry their own citation in TenderExtraction.citations.
+CITED_FIELDS = ("procurement_method", "bid_security_amount_pkr", "closing_date", "pre_bid_meeting_date")
+
+
 class TenderExtraction(BaseModel):
     title: str = ""
     procuring_agency: str = ""
@@ -41,6 +51,8 @@ class TenderExtraction(BaseModel):
     pre_bid_meeting_date: date | None = None
     required_documents: list[CitedItem] = Field(default_factory=list)
     criteria: list[Criterion] = Field(default_factory=list)
+    evaluation_criteria: list[CitedItem] = Field(default_factory=list)  # how bids are scored and the winner chosen
+    citations: dict[str, Citation] = Field(default_factory=dict)  # field name (see CITED_FIELDS) -> where it is stated
 
 
 class FirmIn(BaseModel):
@@ -50,6 +62,7 @@ class FirmIn(BaseModel):
     epads_registered: bool = False
     atl_active: bool = False
     years_experience: int = 0
+    staff_count: int = Field(0, ge=0, le=1_000_000)
     turnover: dict[str, int] = {}
     past_contracts: list[dict] = []
 

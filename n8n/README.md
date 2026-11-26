@@ -32,4 +32,6 @@ Edit `parsers.js`, then rerun `node build_workflow.js` and re-import.
 `workflows/reminders_daily.json`: every day at 07:00 it calls `GET /admin/reminders/due` (header `X-Ingest-Token`), emails each
 reminder with the same SMTP credential, then calls `POST /admin/reminders/sent` so it is not sent twice. Users choose which
 tenders to track in the app. Which tenders are due, and when, is computed in the backend (`app/services/reminders.py`):
-7, 3 and 1 days before the closing date (PPRA's listing date, else the date read from the document), each once. Attach the SMTP credential to the "Send reminder" node after importing.
+7, 3 and 1 days before the closing date (PPRA's listing date, else the date read from the document), and 3 and 1 days
+before a pre-bid meeting stated in the document, each once. Each due item has a `kind` that the workflow sends back; an
+imported copy from before pre-bid reminders must be re-imported, or it would record them as closing reminders. Attach the SMTP credential to the "Send reminder" node after importing.

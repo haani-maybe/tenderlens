@@ -1,8 +1,10 @@
 import hmac
+import json
 import os
 import threading
 import uuid
 from datetime import date
+from typing import Literal
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -20,8 +22,8 @@ from .auth import current_user, hash_password, make_token, owned_firm, verify_pa
 from .config import settings
 from .db import get_db
 from .migrate import run_migrations
-from .models import Firm, FirmDocument, Tender, TenderWatch, User
-from .schemas import FirmIn, IngestIn, TenderExtraction
+from .models import ChecklistTick, Firm, FirmDocument, Tender, TenderWatch, User
+from .schemas import CriterionType, FirmIn, IngestIn, TenderExtraction
 from .services.eligibility import build_checklist, check_tender
 from .services.extraction import extract_tender
 from .services.ingest import fetch_pdf
@@ -31,9 +33,9 @@ from .services.relevance import score_tender, with_similarity
 from .services.chunk_vectors import ensure_chunk_vectors
 from .services.vectors import nearest_chunks, tender_similarities
 from .services.qa import ask
-from .services import documents
+from .services import doc_facts, documents
 from .services.reminders import (closing_date_of, days_left, due_reminders, is_closed, mark_sent, parse_closing_text,
-                                 today_pkt, update_closing)
+                                 pre_bid_date_of, today_pkt, update_closing)
 from .services.screening import ensure_extracted, extract_now, wants_extraction_on_ingest
 
 run_migrations()
@@ -103,6 +105,7 @@ def update_firm(body: FirmIn, firm: Firm = Depends(owned_firm), db: Session = De
 @app.delete("/firms/{firm_id}")
 def delete_firm(firm: Firm = Depends(owned_firm), db: Session = Depends(get_db)):
     firm_id = firm.id
+    db.query(ChecklistTick).filter_by(firm_id=firm_id).delete()
     docs = db.query(FirmDocument).filter_by(firm_id=firm_id).all()
     paths = [d.path for d in docs]
     for d in docs:
@@ -157,6 +160,50 @@ def download_document(doc: FirmDocument = Depends(_document)):
         raise HTTPException(404, "The file is missing")
     return FileResponse(doc.path, media_type=doc.content_type, filename=doc.filename,
                         headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"})
+
+
+@app.post("/firms/{firm_id}/documents/{doc_id}/read")
+def read_document(doc: FirmDocument = Depends(_document), db: Session = Depends(get_db),
+                  gateway: AIGateway = Depends(get_gateway)):
+    """Send this file's text to the AI provider and store the figures it finds, unconfirmed."""
+    try:
+        with usage_ref(f"firm:{doc.firm_id}"):
+            facts = doc_facts.read_facts(doc, gateway)
+    except json.JSONDecodeError:  # a ValueError too, but the provider's fault
+        raise HTTPException(502, "The AI provider returned an unreadable answer; try again")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except BudgetExceeded as e:
+        raise HTTPException(402, str(e))
+    except Exception:
+        raise HTTPException(502, "Could not read the document with the AI provider; try again")
+    doc.facts = facts
+    db.commit()
+    return documents.public(doc, today_pkt())
+
+
+class Confirm(BaseModel):
+    keep: list[int]  # positions of the figures the owner says are right; the others are discarded
+
+
+@app.put("/firms/{firm_id}/documents/{doc_id}/facts")
+def confirm_facts(body: Confirm, doc: FirmDocument = Depends(_document), db: Session = Depends(get_db)):
+    if not doc.facts:
+        raise HTTPException(409, "Read the document first")
+    items = doc.facts["items"]
+    if any(not 0 <= i < len(items) or not items[i]["verified"] for i in body.keep):
+        raise HTTPException(400, "Only figures whose quote was found in the document can be confirmed")
+    kept = [items[i] for i in sorted(set(body.keep))]
+    doc.facts = {"items": kept, "confirmed": True} if kept else None
+    db.commit()
+    return documents.public(doc, today_pkt())
+
+
+@app.delete("/firms/{firm_id}/documents/{doc_id}/facts")
+def forget_facts(doc: FirmDocument = Depends(_document), db: Session = Depends(get_db)):
+    doc.facts = None
+    db.commit()
+    return documents.public(doc, today_pkt())
 
 
 @app.delete("/firms/{firm_id}/documents/{doc_id}")
@@ -358,7 +405,9 @@ def list_watches(user: User = Depends(current_user), db: Session = Depends(get_d
     rows = db.query(TenderWatch, Tender).join(Tender, TenderWatch.tender_id == Tender.id) \
         .filter(TenderWatch.user_id == user.id).all()
     out = [{"tender_id": t.id, "title": t.title or t.filename, "agency": t.agency, "url": t.source_url,
-            "closing_date": closing_date_of(t), "days_left": days_left(t), "reminders_sent": w.sent_days or []}
+            "closing_date": closing_date_of(t), "days_left": days_left(t), "reminders_sent": w.sent_days or [],
+            "pre_bid_date": pre_bid_date_of(t),
+            "days_to_pre_bid": (pre_bid_date_of(t) - today_pkt()).days if pre_bid_date_of(t) else None}
            for w, t in rows]
     # soonest deadline first; tenders with no known date last
     return sorted(out, key=lambda x: (x["days_left"] is None, x["days_left"] if x["days_left"] is not None else 0))
@@ -381,12 +430,13 @@ def usage(days: int = 30, x_ingest_token: str = Header(default=""), db: Session 
 class ReminderSent(BaseModel):
     watch_id: int
     days_left: int
+    kind: Literal["closing", "pre_bid"] = "closing"
 
 
 @app.post("/admin/reminders/sent")
 def reminders_sent(body: ReminderSent, x_ingest_token: str = Header(default=""), db: Session = Depends(get_db)):
     require_token(x_ingest_token)
-    if not mark_sent(db, body.watch_id, body.days_left):
+    if not mark_sent(db, body.watch_id, body.days_left, body.kind):
         raise HTTPException(404, "Watch not found")
     return {"ok": True}
 
@@ -433,20 +483,74 @@ def ask_tender(body: Question, t: Tender = Depends(_tender), gateway: AIGateway 
         return ask(body.question, t.pages, gateway, None, dense)
 
 
-@app.get("/tenders/{tender_id}/eligibility/{firm_id}")
-def eligibility(t: Tender = Depends(_tender), firm: Firm = Depends(owned_firm), db: Session = Depends(get_db),
-                gateway: AIGateway = Depends(get_gateway)):
+def _extraction_of(db: Session, t: Tender, gateway: AIGateway) -> TenderExtraction:
     try:
         ensure_extracted(db, t, gateway)  # PPRA tenders are read the first time someone opens them
     except BudgetExceeded as e:
         raise HTTPException(402, str(e))
     if not t.extraction:
         raise HTTPException(409, "Tender has no extracted requirements")
-    ext = TenderExtraction.model_validate(t.extraction)
+    return TenderExtraction.model_validate(t.extraction)
+
+
+@app.get("/tenders/{tender_id}/eligibility/{firm_id}")
+def eligibility(t: Tender = Depends(_tender), firm: Firm = Depends(owned_firm), db: Session = Depends(get_db),
+                gateway: AIGateway = Depends(get_gateway)):
+    ext = _extraction_of(db, t, gateway)
     verdicts = check_tender(ext, firm)
     checklist = build_checklist(ext, parse_closing_text(t.closing_text))
     docs = db.query(FirmDocument).filter_by(firm_id=firm.id).all()
     today, closing = today_pkt(), checklist["closing_date"]
     documents.attach_to_verdicts(verdicts, docs, today, closing)
+    doc_facts.attach_facts(verdicts, firm, docs)
     documents.attach_to_checklist(checklist["items"], docs, today, closing)
-    return {"verdicts": verdicts, "checklist": checklist}
+    done = {row.item_key for row in db.query(ChecklistTick).filter_by(firm_id=firm.id, tender_id=t.id)}
+    for item in checklist["items"]:
+        item["done"] = item["key"] in done
+    return {"tender": {"title": t.title or ext.title or t.filename, "url": t.source_url},
+            "verdicts": verdicts, "checklist": checklist}
+
+
+class Tick(BaseModel):
+    key: str = Field(min_length=1, max_length=64)
+    done: bool
+
+
+@app.put("/tenders/{tender_id}/checklist/{firm_id}")
+def tick_item(body: Tick, t: Tender = Depends(_tender), firm: Firm = Depends(owned_firm), db: Session = Depends(get_db)):
+    if not t.extraction:
+        raise HTTPException(409, "Tender has no extracted requirements")
+    items = build_checklist(TenderExtraction.model_validate(t.extraction))["items"]
+    if body.key not in {i["key"] for i in items}:
+        raise HTTPException(404, "No such checklist item")
+    mine = db.query(ChecklistTick).filter_by(firm_id=firm.id, tender_id=t.id, item_key=body.key)
+    if body.done and not mine.first():
+        db.add(ChecklistTick(firm_id=firm.id, tender_id=t.id, item_key=body.key))
+    elif not body.done:
+        mine.delete()
+    db.commit()
+    return {"key": body.key, "done": body.done}
+
+
+class Compare(BaseModel):
+    index: int = Field(ge=0)  # position of the similar-contracts criterion, as given in the eligibility response
+
+
+@app.post("/tenders/{tender_id}/eligibility/{firm_id}/similar")
+def compare_contracts(body: Compare, t: Tender = Depends(_tender), firm: Firm = Depends(owned_firm),
+                      db: Session = Depends(get_db), gateway: AIGateway = Depends(get_gateway)):
+    """Which of the firm's contracts look similar to what the tender asks for: a suggestion, never a verdict."""
+    ext = _extraction_of(db, t, gateway)
+    criterion = ext.criteria[body.index] if body.index < len(ext.criteria) else None
+    if not criterion or criterion.type != CriterionType.similar_contracts or not criterion.verified:
+        raise HTTPException(400, "Not a similar-contracts requirement with a confirmed quote")
+    docs = db.query(FirmDocument).filter_by(firm_id=firm.id).all()
+    contracts = doc_facts.contracts_of(firm, docs)[:40]
+    try:
+        with usage_ref(f"tender:{t.id}"):
+            found = doc_facts.similar_contracts(criterion.model_dump(), contracts, gateway)
+    except BudgetExceeded as e:
+        raise HTTPException(402, str(e))
+    except Exception:
+        raise HTTPException(502, "Could not compare the contracts with the AI provider; try again")
+    return {"contracts": found, "required": criterion.count}
