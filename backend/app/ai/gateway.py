@@ -117,7 +117,12 @@ class OpenAIGateway(AIGateway):
         check_budget()
         body = {"model": model, "messages": [{"role": "user", "content": prompt}],
                 "response_format": {"type": "json_object"}}
-        if not model.startswith(("gpt-5", "o1", "o3", "o4")):
+        if model.startswith(("gpt-5", "o1", "o3", "o4")):
+            effort = {"extract": settings.openai_effort_extract, "qa": settings.openai_effort_qa,
+                      "relevance": settings.openai_effort_relevance}.get(purpose)
+            if effort:
+                body["reasoning_effort"] = effort
+        else:
             body["temperature"] = 0  # reasoning models only accept the default
         with track("openai", model, purpose, prompt) as t:
             r = httpx.post(f"{settings.openai_base_url.rstrip('/')}/chat/completions",

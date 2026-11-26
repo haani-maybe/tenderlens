@@ -30,6 +30,11 @@ class Settings(BaseSettings):
     openai_extract_model: str = "gpt-5-nano"  # extraction, relevance (cheap, high volume)
     openai_reason_model: str = "gpt-5-mini"  # Q&A and the extraction fallback
     openai_embed_model: str = "text-embedding-3-small"
+    # reasoning_effort per task, sent only to reasoning models. Empty = not sent (the model's default). Accepted values
+    # depend on the model; a rejected value is an HTTP 400.
+    openai_effort_extract: str = ""
+    openai_effort_qa: str = ""
+    openai_effort_relevance: str = ""
     # Spend guard. The usage log sums estimated cost of every paid call; with SPEND_CAP_USD > 0 further paid calls are refused
     # once total (logged + SPEND_BASELINE_USD, spend from before logging existed) reaches it. 0 = no cap.
     spend_cap_usd: float = 0.0

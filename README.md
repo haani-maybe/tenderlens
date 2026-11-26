@@ -49,7 +49,9 @@ docker compose up --build
 
 `AI_BACKEND=auto` uses OpenAI when `OPENAI_API_KEY` is set and Gemini when only `GEMINI_API_KEY` is set. Force one with
 `AI_BACKEND=openai` or `AI_BACKEND=gemini`. Model names are set in `.env` (`OPENAI_EXTRACT_MODEL`, `OPENAI_REASON_MODEL`,
-`OPENAI_EMBED_MODEL`). Any OpenAI-compatible server works through `OPENAI_BASE_URL`.
+`OPENAI_EMBED_MODEL`). Any OpenAI-compatible server works through `OPENAI_BASE_URL`. For reasoning models,
+`OPENAI_EFFORT_EXTRACT`, `OPENAI_EFFORT_QA` and `OPENAI_EFFORT_RELEVANCE` set `reasoning_effort` per task (empty = the
+model's default).
 
 ### Local embeddings (optional)
 

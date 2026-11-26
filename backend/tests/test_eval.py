@@ -254,6 +254,34 @@ def test_openai_json_call_and_fallback(monkeypatch):
     assert sent[-1][2]["model"] == settings.openai_reason_model
 
 
+def test_openai_reasoning_effort_is_per_task_and_only_for_reasoning_models(monkeypatch):
+    import httpx
+    from app.ai.gateway import OpenAIGateway
+    from app.config import settings
+    sent = []
+
+    def fake_post(url, headers, json, timeout):
+        sent.append(json)
+        body = {"choices": [{"finish_reason": "stop", "message": {"content": "{}"}}]}
+        return httpx.Response(200, json=body, request=httpx.Request("POST", url))
+    monkeypatch.setattr(httpx, "post", fake_post)
+    for name in ("openai_effort_extract", "openai_effort_qa", "openai_effort_relevance"):
+        monkeypatch.setattr(settings, name, "")
+    gw = OpenAIGateway()
+    gw.extract_requirements(["t"])
+    assert "reasoning_effort" not in sent[-1]  # empty = the model's default
+    monkeypatch.setattr(settings, "openai_effort_extract", "low")
+    monkeypatch.setattr(settings, "openai_effort_relevance", "minimal")
+    gw.extract_requirements(["t"])
+    assert sent[-1]["reasoning_effort"] == "low"
+    gw.classify_relevance("p")
+    assert sent[-1]["reasoning_effort"] == "minimal"
+    gw.answer_question("q?", [{"page": 1, "text": "t"}])
+    assert "reasoning_effort" not in sent[-1]  # Q&A has its own setting, still empty
+    gw.classify_relevance("p", model="gpt-4o-mini")
+    assert "reasoning_effort" not in sent[-1]
+
+
 def test_openai_truncated_answer_is_rejected(monkeypatch):
     import httpx
     from app.ai.gateway import OpenAIGateway

@@ -99,8 +99,9 @@ Not done: see "Open items" below and `Polish.md`.
   Sending 8 passages instead of 5 raised the hit rate from 0.72 to 0.89 (found in the browser: "how many days must the bid
   remain valid" missed page 30 at 5).
 - **Cost observation:** gpt-5-nano spends most of its output tokens on hidden reasoning even for trivial replies (128 of 143 for a
-  one-word answer). The idea of a `reasoning_effort` setting per task (relevance minimal, Q&A and extraction low) is untested;
-  validate against the gold set before adopting (see Polish.md).
+  one-word answer). Settings `OPENAI_EFFORT_{EXTRACT,QA,RELEVANCE}` now exist (empty by default). On one trivial prompt
+  (2026-11-27) gpt-5-nano and gpt-5-mini both accepted `minimal` and `low`, with 0 reasoning tokens (nano 143 -> 14-15 output
+  tokens, mini 79 -> 15). Extraction quality at lower effort is untested; validate against the gold set before adopting.
 
 ## Data and environment state (end of 2026-11-25)
 - Docker Postgres holds 225 PPRA tenders (100 ingested 2026-11-19, 125 more by the first full n8n run): 109 extracted (the original

@@ -15,12 +15,11 @@ extraction, CI on SQLite and PostgreSQL, the frontend review.
 4. Anything else only if it interests you.
 
 ## Cost and quality
-- **`reasoning_effort` per task.** gpt-5-nano spent 128 of 143 output tokens on hidden reasoning for a one-word answer (seen in
-  Langfuse). Add a per-task setting (idea: relevance `minimal`, Q&A and extraction `low`; supported values depend on the model
-  version, so confirm from the API response). Step 1: a few tiny calls to confirm it is accepted and see the token drop
-  (a fraction of a cent). Step 2: `eval-extraction --gold ... --rerun` on the 9 gold tenders and compare with the current
-  numbers (criteria precision 0.82 / recall 0.90, closing date 9/9); costs a few cents, ask first. Adopt only if quality holds.
-  The usage log and Langfuse will show the saving per call.
+- **`reasoning_effort` per task.** The settings and the tiny-call check are done (see HANDOFF). Remaining:
+  `eval-extraction --gold ... --rerun` on the 9 gold tenders at the default and with `OPENAI_EFFORT_EXTRACT=low` (703 pages,
+  about $0.04-0.08 for both, ask first); compare with each other and with criteria precision 0.82 / recall 0.90, closing date
+  9/9. Check `llm_calls` for failures and fallbacks to the larger model. Adopt only if quality holds. Q&A effort cannot be
+  judged yet: there is no answer-quality eval.
 - **Spend cap.** Consider `SPEND_CAP_USD=1.5` and `SPEND_BASELINE_USD=0.5` in `.env` (off by default). Check `PRICES` in
   `backend/app/ai/usage.py` against OpenAI's pricing page; they are list-price estimates written from memory.
 - **Option (c) relevance comparison:** `eval-classifier --backend openai` against the keyword rules (about 100 cheap calls, ask
