@@ -111,7 +111,12 @@ Not done: see "Open items" below and `Polish.md`.
 - **Cost observation:** gpt-5-nano spends most of its output tokens on hidden reasoning even for trivial replies (128 of 143 for a
   one-word answer). Settings `OPENAI_EFFORT_{EXTRACT,QA,RELEVANCE}` now exist (empty by default). On one trivial prompt
   (2026-11-27) gpt-5-nano and gpt-5-mini both accepted `minimal` and `low`, with 0 reasoning tokens (nano 143 -> 14-15 output
-  tokens, mini 79 -> 15). Extraction quality at lower effort is untested; validate against the gold set before adopting.
+  tokens, mini 79 -> 15).
+- **Extraction effort: keep the default** (9 gold tenders, one run each, 2026-11-27, gpt-5-nano, no failures or fallbacks).
+  Default: criteria P 0.91 / R 1.00, $0.048, median 43.5 s per tender. `low`: P 0.46 / R 0.60, $0.019, median 11.7 s. Closing
+  date was 9/9 for both. `low` missed ATL/EPADS rules and invented "similar contracts" entries with count 5, apparently echoing
+  the "(if stated)" prompt rule. The same default setting scored 0.82 / 0.90 on the stored run, so expect run-to-run noise. The
+  scorer also hides some errors: a default run labelled CNIC/NTN lines as `epads_registration` and still scored 2/0/0.
 
 ## Data and environment state (end of 2026-11-25)
 - Docker Postgres holds 225 PPRA tenders (100 ingested 2026-11-19, 125 more by the first full n8n run): 109 extracted (the original

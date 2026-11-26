@@ -15,11 +15,10 @@ extraction, CI on SQLite and PostgreSQL, the frontend review.
 4. Anything else only if it interests you.
 
 ## Cost and quality
-- **`reasoning_effort` per task.** The settings and the tiny-call check are done (see HANDOFF). Remaining:
-  `eval-extraction --gold ... --rerun` on the 9 gold tenders at the default and with `OPENAI_EFFORT_EXTRACT=low` (703 pages,
-  about $0.04-0.08 for both, ask first); compare with each other and with criteria precision 0.82 / recall 0.90, closing date
-  9/9. Check `llm_calls` for failures and fallbacks to the larger model. Adopt only if quality holds. Q&A effort cannot be
-  judged yet: there is no answer-quality eval.
+- **`reasoning_effort`.** Tested for extraction: `low` halves criteria quality, so the default stays (see HANDOFF). Q&A
+  effort cannot be judged yet: there is no answer-quality eval.
+- **Extraction scoring.** The criteria score does not penalise some repeated or mislabelled entries; tighten it
+  (`evaluate_extraction` in `backend/eval/cli.py`).
 - **Spend cap.** Consider `SPEND_CAP_USD=1.5` and `SPEND_BASELINE_USD=0.5` in `.env` (off by default). Check `PRICES` in
   `backend/app/ai/usage.py` against OpenAI's pricing page; they are list-price estimates written from memory.
 - **Option (c) relevance comparison:** `eval-classifier --backend openai` against the keyword rules (about 100 cheap calls, ask
