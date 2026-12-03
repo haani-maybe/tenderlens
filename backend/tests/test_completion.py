@@ -13,6 +13,7 @@ from app.ai.gateway import MockGateway, get_gateway
 from app.db import SessionLocal
 from app.models import ChecklistTick
 from app.services import doc_facts, reminders
+from app.services.eligibility import build_checklist
 from app.services.extraction import extract_tender
 
 TODAY = date(2026, 12, 1)
@@ -113,6 +114,59 @@ def test_broken_extras_do_not_cost_the_extraction():
         def extract_requirements(self, p):
             return {"evaluation_criteria": "none", "citations": []}
     assert extract_tender(pages, WorseShape()).citations == {}
+
+
+def test_v4_prompt_adds_percentage_bid_security_to_v3():
+    from app.ai.prompts import EXTRACT_V3, EXTRACT_V4
+    assert '"bid_security_percent": number|null' in EXTRACT_V4 and '"bid_security_forms" |' in EXTRACT_V4
+    changed = {line for line in EXTRACT_V3.splitlines() if line not in EXTRACT_V4.splitlines()}
+    assert all("citations" in x or "named fields" in x or "set to null" in x or "closing_date" in x for x in changed)
+    assert "four named" not in EXTRACT_V4 and "{document}" in EXTRACT_V4
+
+
+def bid_checklist(pages=("Bid security: 2% of the bid price, as a bank guarantee.",), **fields):
+    class Reads(MockGateway):
+        def extract_requirements(self, p):
+            return dict(fields)
+    return build_checklist(extract_tender(list(pages), Reads()), today=TODAY)
+
+
+QUOTE = {"quote": "2% of the bid price", "page": 1}
+
+
+@pytest.mark.parametrize("fields, text", [
+    ({"bid_security_amount_pkr": 500_000, "bid_security_forms": ["pay order"]},
+     "Bid security Rs. 500,000 (pay order)"),  # unchanged wording keeps existing ticks
+    ({"bid_security_percent": "2%", "bid_security_forms": ["bank guarantee"]}, "Bid security 2% (bank guarantee)"),
+    ({"bid_security_percent": 2.5}, "Bid security 2.5% (form not stated)"),
+    ({"bid_security_forms": ["pay order"]}, "Bid security (pay order): amount not read, check the document"),
+])
+def test_bid_security_is_listed_with_whatever_was_read(fields, text):
+    c = bid_checklist(**fields)
+    assert c["bid_security_found"] and [i["text"] for i in c["items"]] == [text]
+
+
+@pytest.mark.parametrize("percent", [None, "", "2-5%", "two percent", 0, 250, True])
+def test_unusable_percentage_is_dropped_without_failing(percent):
+    c = bid_checklist(bid_security_percent=percent, citations={"bid_security_percent": QUOTE})
+    assert not c["bid_security_found"] and c["items"] == [] and c["citations"] == {}
+
+
+@pytest.mark.parametrize("field, value", [("bid_security_percent", 2), ("bid_security_forms", ["bank guarantee"])])
+def test_bid_security_source_page_and_whether_it_was_confirmed(field, value):
+    def item(**extra):
+        return bid_checklist(**{field: value}, **extra)["items"][0]
+    good = item(citations={field: QUOTE})
+    assert (good["page"], good["verified"]) == (1, True)
+    bad = item(citations={field: {"quote": "not in the document", "page": 1}})
+    assert (bad["page"], bad["verified"]) == (1, False)
+    none = item()
+    assert (none["page"], none["verified"]) == (None, None)
+
+
+def test_unconfirmed_required_document_is_flagged():
+    c = bid_checklist(required_documents=[{"text": "Affidavit", "quote": "not in the document", "page": 1}])
+    assert c["items"][0]["verified"] is False
 
 
 def test_profile_keeps_ntn_and_staff():

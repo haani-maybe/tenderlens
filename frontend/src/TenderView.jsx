@@ -149,6 +149,9 @@ export default function TenderView({ tenderId, firmId }) {
 
         <h4>Checklist</h4>
         {c.items.length === 0 && <div className="muted">No documents were listed.</div>}
+        {!c.bid_security_found && (
+          <div className="muted">No bid security was found automatically. Check the document for one.</div>
+        )}
         {c.items.length > 0 && (
           <p className="muted">
             {c.items.filter((it) => it.done).length} of {c.items.length} ticked off.
@@ -166,6 +169,7 @@ export default function TenderView({ tenderId, firmId }) {
             {it.status && <><span className={`verdict ${STATE[it.status][1]}`}>{STATE[it.status][0]}</span>{" "}</>}
             <span className={it.done ? "done" : ""}>{it.text}</span>
             {it.page ? <> (<PageLink tenderId={tenderId} page={it.page} />)</> : ""}
+            {it.verified === false && <div className="err">Quote not found on that page. Check it manually.</div>}
             {it.matches.map((m) => (
               <div key={m.type} className="muted">
                 {m.type_label}:{" "}

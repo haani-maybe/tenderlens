@@ -38,7 +38,8 @@ class Citation(BaseModel):
 
 
 # Single-value fields that carry their own citation in TenderExtraction.citations.
-CITED_FIELDS = ("procurement_method", "bid_security_amount_pkr", "closing_date", "pre_bid_meeting_date")
+BID_SECURITY_FIELDS = ("bid_security_amount_pkr", "bid_security_percent", "bid_security_forms")
+CITED_FIELDS = ("procurement_method", *BID_SECURITY_FIELDS, "closing_date", "pre_bid_meeting_date")
 
 
 class TenderExtraction(BaseModel):
@@ -46,6 +47,7 @@ class TenderExtraction(BaseModel):
     procuring_agency: str = ""
     procurement_method: str = ""
     bid_security_amount_pkr: int | None = None
+    bid_security_percent: float | None = None  # when stated as a share of the price instead
     bid_security_forms: list[str] = Field(default_factory=list)
     closing_date: date | None = None
     pre_bid_meeting_date: date | None = None

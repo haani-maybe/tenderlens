@@ -37,12 +37,20 @@ def well_formed(item, *text_keys: str) -> bool:
             and all(isinstance(item.get(k), str) for k in text_keys))
 
 
+def _percent(value) -> float | None:
+    """2, 2.5 or "2%". Anything else (a range, a sentence) is dropped instead of failing the extraction."""
+    m = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*%?\s*", str(value))
+    percent = float(m.group(1)) if m else 0
+    return percent if 0 < percent <= 100 else None
+
+
 def extract_tender(pages: list[str], gateway: AIGateway) -> TenderExtraction:
     raw = _drop_nulls(gateway.extract_requirements(pages))
     known = {c.value for c in CriterionType}
     for c in raw.get("criteria", []):
         if isinstance(c, dict) and c.get("type") not in known:
             c["type"] = CriterionType.other.value  # unknown kinds still show up, as "other"
+    raw["bid_security_percent"] = _percent(raw.get("bid_security_percent"))
     # These two are supporting detail: a malformed entry must not cost the person the whole extraction.
     evaluation, citations = raw.get("evaluation_criteria"), raw.get("citations")
     raw["evaluation_criteria"] = [x for x in evaluation if well_formed(x, "text", "quote")] \
@@ -51,7 +59,7 @@ def extract_tender(pages: list[str], gateway: AIGateway) -> TenderExtraction:
         if isinstance(citations, dict) else {}
     ext = TenderExtraction.model_validate(raw)
     # A citation for a value that was not extracted says nothing.
-    ext.citations = {k: v for k, v in ext.citations.items() if getattr(ext, k) not in (None, "")}
+    ext.citations = {k: v for k, v in ext.citations.items() if getattr(ext, k) not in (None, "", [])}
     # Every extracted item must cite a verbatim quote; unverified ones are flagged, not trusted.
     for item in [*ext.criteria, *ext.required_documents, *ext.evaluation_criteria, *ext.citations.values()]:
         verify_citation(item, pages)

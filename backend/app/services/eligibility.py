@@ -3,7 +3,7 @@ import hashlib
 from datetime import date
 
 from ..models import Firm
-from ..schemas import Criterion, CriterionType, TenderExtraction
+from ..schemas import BID_SECURITY_FIELDS, Criterion, CriterionType, TenderExtraction
 from . import reminders
 
 
@@ -49,6 +49,24 @@ def item_key(text: str) -> str:
     return hashlib.sha256(" ".join(text.lower().split()).encode()).hexdigest()[:32]
 
 
+def _bid_security_item(ext: TenderExtraction) -> dict | None:
+    """Whatever was read about the bid security, so that a missing amount never hides it."""
+    sums = []
+    if ext.bid_security_amount_pkr:
+        sums.append(f"Rs. {ext.bid_security_amount_pkr:,}")
+    if ext.bid_security_percent:
+        sums.append(f"{ext.bid_security_percent:g}%")
+    if not sums and not ext.bid_security_forms:
+        return None
+    forms = ", ".join(ext.bid_security_forms) or "form not stated"
+    text = (f"Bid security {', '.join(sums)} ({forms})" if sums
+            else f"Bid security ({forms}): amount not read, check the document")
+    found = [ext.citations[f] for f in BID_SECURITY_FIELDS if f in ext.citations]
+    cited = next((c for c in found if c.verified), found[0] if found else None)
+    # verified is None when no source was recorded (tenders read before citations existed).
+    return {"text": text, "page": cited.page if cited else None, "verified": cited.verified if cited else None}
+
+
 def build_checklist(ext: TenderExtraction, listed_closing: date | None = None, today: date | None = None) -> dict:
     """`listed_closing` is the date on PPRA's listing; it wins over the document's, which is reported when it differs."""
     today = today or reminders.today_pkt()
@@ -58,15 +76,14 @@ def build_checklist(ext: TenderExtraction, listed_closing: date | None = None, t
         return (d - today).days if d else None
 
     items = [{"text": d.text, "page": d.page, "verified": d.verified} for d in ext.required_documents]
-    if ext.bid_security_amount_pkr:
-        forms = ", ".join(ext.bid_security_forms) or "form not stated"
-        cited = ext.citations.get("bid_security_amount_pkr")
-        items.append({"text": f"Bid security Rs. {ext.bid_security_amount_pkr:,} ({forms})",
-                      "page": cited.page if cited and cited.verified else None, "verified": True})
+    bid_security = _bid_security_item(ext)
+    if bid_security:
+        items.append(bid_security)
     for item in items:
         item["key"] = item_key(item["text"])
     return {
         "items": items,
+        "bid_security_found": bid_security is not None,
         "closing_date": closing,
         "days_to_close": days(closing),
         "document_closing_date": ext.closing_date if ext.closing_date != closing else None,
