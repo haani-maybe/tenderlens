@@ -80,3 +80,20 @@ def test_relevance_label_agency_and_generic_terms_are_weaker():
     hospital_fire = tender(title="Fire extinguishers", agency="Services Hospital")
     assert score_tender(hospital_fire, NS(sectors=["medical"]))["level"] == "borderline"  # agency name only
     assert score_tender(tender(title="Furniture supply"), NS(sectors=["furniture"]))["level"] == "relevant"  # own sector
+
+
+def test_data_sheet_outranks_standard_instructions_that_repeat_the_words():
+    from app.services.retrieval import search
+    pages = ["Bid validity: the bid validity period is explained here. A bid with shorter bid validity is rejected.",
+             "BDS Clause Number 10\nITB Number 17.1\nThe Bid Validity period shall be: 90 Days",
+             "Delivery within 30 days."]
+    assert search("What is the bid validity period?", pages)[0]["page"] == 2
+
+
+def test_one_passage_per_page_keeps_page_order():
+    from app.services.retrieval import by_page
+    chunks = [{"page": 1, "text": t} for t in ("a", "b", "c")] + [{"page": 2, "text": "d"}]
+    ranked = [{**chunks[i], "score": s} for i, s in ((2, 9), (0, 8), (1, 7), (3, 6))]
+    out = by_page(ranked, chunks, 5)
+    assert [p["page"] for p in out] == [1, 2]
+    assert out[0]["text"] == "a\n...\nc" and out[0]["score"] == 9  # two best chunks, as ordered on the page

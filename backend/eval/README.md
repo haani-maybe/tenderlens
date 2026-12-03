@@ -59,6 +59,10 @@ Criteria are matched on (type, amount_pkr, years, count). Also reports how many 
 `qa_pairs.json`: `[{"tender": 12, "question": "What form of bid security is accepted?", "page": 2}]`
 (`page` may be a list when several pages answer it).
 
+An optional `answer` (a regular expression) also checks that the retrieved passage contains the answer, not only that it
+comes from the right page. `qa_pairs_heldout.json` holds 32 more questions on 7 other tenders: choose ranking settings on
+`qa_pairs.json` and use the held-out file only to check them.
+
 `python -m eval.cli eval-retrieval --qa qa_pairs.json` reports Recall@1, Recall@5, MRR and lists missed questions
 for error analysis. `--mode bm25|dense|hybrid|all` compares retrieval methods (dense and hybrid need an embedding model and
 cost a fraction of a cent for a handful of tenders). The repo ships `qa_pairs.json` (18 questions, gold pages checked by hand

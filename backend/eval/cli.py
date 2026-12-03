@@ -146,13 +146,19 @@ def evaluate_extraction(pairs: list[tuple[dict, dict]]) -> dict:
 
 # ---------- retrieval evaluation ----------
 def evaluate_retrieval(items: list[dict], search) -> dict:
-    """items: {question, pages: [gold pages], pages_text: [page texts]}; search(question, pages_text, k)."""
-    ranks = []
+    """items: {question, gold_pages, pages_text: [page texts], answer?: regex}; search(question, pages_text, k).
+    With `answer`, also checks that the retrieved passage from a gold page really contains it."""
+    ranks, answered = [], []
     for it in items:
         gold = set(it["gold_pages"])
         results = search(it["question"], it["pages_text"], 20)
         ranks.append(next((i for i, r in enumerate(results, 1) if r["page"] in gold), None))
+        if it.get("answer"):
+            answered.append(next((i for i, r in enumerate(results, 1) if r["page"] in gold and
+                                  re.search(it["answer"], " ".join(r["text"].split()), re.I)), None))
     return {"n": len(items), "recall@1": recall_at_k(ranks, 1), "recall@5": recall_at_k(ranks, 5),
+            "answer@5": recall_at_k(answered, 5) if answered else None,
+            "answer@8": recall_at_k(answered, 8) if answered else None,
             "mrr": mrr(ranks), "misses": [it["question"] for it, r in zip(items, ranks) if r is None]}
 
 
@@ -286,7 +292,7 @@ def cmd_reextract(a):
 
 def _embedding_search(gw, mode):
     """search(question, pages, k) for "dense" or "hybrid"; chunk vectors are embedded once per document."""
-    from app.services.retrieval import bm25_search, chunk_pages, dense_search, fuse
+    from app.services.retrieval import bm25_search, by_page, chunk_pages, dense_search, fuse
     cache: dict = {}
 
     def run(question, pages, k=5):
@@ -298,11 +304,12 @@ def _embedding_search(gw, mode):
                 vecs += gw.embed([c["text"] for c in chunks[i:i + 64]], "document")
             cache[key] = vecs
         qv = gw.embed([question], "query")[0]
-        dense = dense_search(qv, chunks, cache[key], 20)
+        dense = dense_search(qv, chunks, cache[key], 40)
         if mode == "dense":
-            return dense[:k]
+            return by_page(dense, chunks, k)
         from app.services.retrieval import BM25_WEIGHT
-        return fuse([bm25_search(question, chunks, 20), dense], k, weights=[BM25_WEIGHT, 1.0])
+        fused = fuse([bm25_search(question, chunks, 20), dense[:20]], 40, weights=[BM25_WEIGHT, 1.0])
+        return by_page(fused, chunks, k)
     return run
 
 
@@ -317,7 +324,7 @@ def cmd_eval_retrieval(a):
             missing += 1
             continue
         pages = q["page"] if isinstance(q["page"], list) else [q["page"]]
-        items.append({"question": q["question"], "gold_pages": pages, "pages_text": t.pages})
+        items.append({"question": q["question"], "gold_pages": pages, "pages_text": t.pages, "answer": q.get("answer")})
     modes = ["bm25", "dense", "hybrid"] if a.mode == "all" else [a.mode]
     if modes != ["bm25"]:
         from app.ai.gateway import get_gateway
@@ -329,7 +336,8 @@ def cmd_eval_retrieval(a):
         fn = search if mode == "bm25" else _embedding_search(gw, mode)
         rep = evaluate_retrieval(items, fn)
         print(f"{mode:7} {rep['n']} questions ({missing} skipped): Recall@1 {rep['recall@1']:.2f}  "
-              f"Recall@5 {rep['recall@5']:.2f}  MRR {rep['mrr']:.2f}")
+              f"Recall@5 {rep['recall@5']:.2f}  MRR {rep['mrr']:.2f}"
+              + (f"  answer in passage @5 {rep['answer@5']:.2f} @8 {rep['answer@8']:.2f}" if rep["answer@5"] is not None else ""))
         for q in rep["misses"][:10]:
             print("  missed:", q)
     if rep["n"] < 50:

@@ -32,9 +32,9 @@ extraction, CI on SQLite and PostgreSQL, the frontend review.
   first). Only worth it if the 13 remaining false positives (precision 0.61 with borderline) matter.
 
 ## Retrieval and extraction quality
-- **Q&A retrieval** (BM25 R@5 0.67; hybrid and dense were worse): ideas, in order of cost: query rewriting, a small reranker over
-  the top 20 chunks, chunks that keep their section heading (the data-sheet line "Bid Validity period shall be: 120 Days" is
-  buried among generic instruction pages), better handling of the EPADS data-sheet pages. Measure on `backend/eval/qa_pairs.json`.
+- **Q&A retrieval** (held-out page R@5 0.84, see HANDOFF): remaining ideas: recognise table-style data sheets (no "ITB
+  Number" wording), query rewriting, a small reranker, chunks that keep their section heading, re-measure hybrid. Check on
+  fresh questions: both current sets have now been seen.
 - **Extraction misses:** turnover look-back years are sometimes null (the one remaining false negative in the gold set); 86% of
   citations are found on their page; some tenders still show 0 criteria. Iterate `EXTRACT_V2` in `backend/app/ai/prompts.py`.
 - **Shortlist noise:** keyword rules still match "Modbus Boosters" to an IT firm via "software"; tighten the synonym lists using

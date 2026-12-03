@@ -1,6 +1,6 @@
 from ..ai.gateway import AIGateway
 from .extraction import quote_on_page
-from .retrieval import BM25_WEIGHT, bm25_search, chunk_pages, fuse, hybrid_search
+from .retrieval import BM25_WEIGHT, bm25_search, by_page, chunk_pages, fuse, hybrid_search
 
 # Passages sent to the answer model. 5 missed answers buried on busy pages (hit rate 0.72 vs 0.89 at 8 on our 18 questions).
 ANSWER_PASSAGES = 8
@@ -17,7 +17,8 @@ def retrieve(question: str, pages: list[str], gateway: AIGateway, chunk_vecs: li
         try:
             qvec = gateway.embed([question], "query")[0]
             ranked = [{**chunks[i], "score": round(s, 4)} for i, s in dense(qvec, 20) if i < len(chunks)]
-            return fuse([bm25_search(question, chunks, 20), ranked], ANSWER_PASSAGES, weights=[BM25_WEIGHT, 1.0])
+            fused = fuse([bm25_search(question, chunks, 20), ranked], 40, weights=[BM25_WEIGHT, 1.0])
+            return by_page(fused, chunks, ANSWER_PASSAGES)
         except Exception:
             pass  # embedding service or vector search down: keyword search still works
     elif chunk_vecs and len(chunk_vecs) == len(chunks):
@@ -26,7 +27,7 @@ def retrieve(question: str, pages: list[str], gateway: AIGateway, chunk_vecs: li
             return hybrid_search(question, chunks, chunk_vecs, qvec, ANSWER_PASSAGES)
         except Exception:
             pass  # embedding service down: keyword search still works
-    return bm25_search(question, chunks, ANSWER_PASSAGES)
+    return by_page(bm25_search(question, chunks, len(chunks)), chunks, ANSWER_PASSAGES)
 
 
 def ask(question: str, pages: list[str], gateway: AIGateway, chunk_vecs: list[list[float]] | None = None,
