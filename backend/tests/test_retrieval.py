@@ -90,6 +90,15 @@ def test_data_sheet_outranks_standard_instructions_that_repeat_the_words():
     assert search("What is the bid validity period?", pages)[0]["page"] == 2
 
 
+def test_neighbouring_chunks_join_without_a_gap_mark():
+    from app.services.extraction import quote_on_page
+    from app.services.retrieval import by_page
+    pages = ["turnover of not less than Rs. 50 million\nduring the last three years"]
+    chunks = [{"page": 1, "text": t} for t in pages[0].split("\n")]
+    got = by_page([{**c, "score": 1} for c in chunks], chunks, 5)
+    assert quote_on_page(got[0]["text"], 1, pages)
+
+
 def test_one_passage_per_page_keeps_page_order():
     from app.services.retrieval import by_page
     chunks = [{"page": 1, "text": t} for t in ("a", "b", "c")] + [{"page": 2, "text": "d"}]
@@ -97,3 +106,18 @@ def test_one_passage_per_page_keeps_page_order():
     out = by_page(ranked, chunks, 5)
     assert [p["page"] for p in out] == [1, 2]
     assert out[0]["text"] == "a\n...\nc" and out[0]["score"] == 9  # two best chunks, as ordered on the page
+
+
+def test_ask_corrects_a_miscounted_page_but_not_an_ambiguous_one():
+    class Model:
+        def __init__(self, page, quote):
+            self.cite = {"page": page, "quote": quote}
+
+        def answer_question(self, question, passages):
+            return {"answer": "yes", "citations": [self.cite]}
+
+    q = "How is bid security payable?"
+    assert ask(q, PAGES, Model(3, "payable by pay order"))["citations"] == [{"page": 2, "quote": "payable by pay order"}]
+    twice = PAGES + [PAGES[1]]
+    assert ask(q, twice, Model(1, "payable by pay order"))["citations"] == []  # on two other pages: which one?
+    assert ask(q, PAGES, Model(2, "payable by cheque"))["answer"] == "Not stated in the document."

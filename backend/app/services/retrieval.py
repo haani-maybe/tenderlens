@@ -88,7 +88,14 @@ def by_page(ranked: list[dict], chunks: list[dict], k: int) -> list[dict]:
     out = []
     for page, group in list(best.items())[:k]:
         parts = sorted(group, key=lambda c: position[(c["page"], c["text"])])
-        out.append({"page": page, "text": "\n...\n".join(c["text"] for c in parts), "score": group[0]["score"]})
+        text, last = "", None
+        for c in parts:
+            at = position[(page, c["text"])]
+            if last is not None:
+                # Neighbouring chunks are continuous page text: a gap mark there would break quotes that span them.
+                text += "\n" if at == last + 1 else "\n...\n"
+            text, last = text + c["text"], at
+        out.append({"page": page, "text": text, "score": group[0]["score"]})
     return out
 
 

@@ -251,7 +251,7 @@ def test_openai_json_call_and_fallback(monkeypatch):
     OpenAIGateway()._call("gpt-4o-mini", "p")
     assert sent[-1][2]["temperature"] == 0
     OpenAIGateway().answer_question("q?", [{"page": 1, "text": "t"}])
-    assert sent[-1][2]["model"] == settings.openai_reason_model
+    assert sent[-1][2]["model"] == settings.openai_qa_model
 
 
 def test_openai_reasoning_effort_is_per_task_and_only_for_reasoning_models(monkeypatch):
@@ -332,3 +332,32 @@ def test_openai_relevance_backend_requires_key():
     from app.ai.gateway import get_relevance_backend
     with pytest.raises(RuntimeError):
         get_relevance_backend("openai")
+
+
+def test_groundedness_scoring_and_failed_calls_are_not_answers():
+    from eval.groundedness import answer_one, score_groundedness
+
+    class Model:
+        def __init__(self, raw):
+            self.raw = raw
+
+        def answer_question(self, question, passages):
+            if self.raw is None:
+                raise RuntimeError("down")
+            return self.raw
+
+    pages = ["The bid validity period is 90 days."]
+    q = {"tender": 1, "question": "What is the bid validity period?"}
+    good = answer_one(q, pages, Model({"answer": "90 days", "citations": [{"page": 1, "quote": "validity period is 90 days"}]}))
+    assert good["answerable"] and good["cited_passages"][0]["page"] == 1
+    bad_quote = answer_one({**q, "absent": "x"}, pages, Model({"answer": "7", "citations": [{"page": 1, "quote": "not there"}]}))
+    assert bad_quote["citations"] == [] and not bad_quote["answerable"]
+    with pytest.raises(RuntimeError):
+        answer_one(q, pages, Model(None))
+    with pytest.raises(ValueError):
+        score_groundedness([good])  # unlabelled
+    good["label"] = {"claims": [{"claim": "90 days", "supported": True}, {"claim": "renewable", "supported": False}],
+                     "correct": True}
+    rep = score_groundedness([good, bad_quote])
+    assert rep["groundedness"] == 0.5 and rep["fully_grounded_answers"] == 0.0
+    assert rep["refused_unanswerable"] == 1.0 and rep["hallucination_rate"] == 0.5 and rep["dropped_by_quote_check"] == 1

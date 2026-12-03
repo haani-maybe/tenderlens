@@ -8,8 +8,8 @@ file. Keep it that way.
 
 ## Where we stopped (2026-11-28)
 The user asked what was left in the core features; two code gaps were found and fixed (see Status at a glance), then the
-session was paused. On 2026-12-03 these fixes and the retrieval improvement (see Measured results) were committed
-locally; **neither commit is pushed**.
+session was paused. On 2026-12-03 these fixes and the retrieval improvement (see Measured results) were committed and
+pushed (`fea354b`); CI passed on it (backend on SQLite and PostgreSQL, frontend, parser test).
 
 In order:
 1. **Check `EXTRACT_V4` on the gold set** (offered, about $0.06, **not yet approved: ask first**). Rebuild the backend so it has
@@ -18,8 +18,7 @@ In order:
    (calls the model and scores; stored extractions are not overwritten). Compare with the V3 rows under Measured results. The
    scorer does not cover the percentage field and the gold set barely covers bid security, so also read one tender that states
    a percentage (the sample tender in Stage 0 can).
-2. **Push** only after asking, and check CI afterwards (it runs the PostgreSQL tests, not re-run since 11-27).
-3. **Run the testing plan.**
+2. **Run the testing plan.**
 
 ## What this is
 AI tender-intelligence tool for small Pakistani suppliers: ingest PPRA tenders daily, extract eligibility requirements with
@@ -35,12 +34,16 @@ the LLM**; weak evidence becomes "Needs review".
   blocked such a chain). The user has confirmed each push explicitly.
 - **OpenAI budget about $1.50 total.** Logged $0.19 plus roughly $0.50 estimated from before logging = about $0.69 used
   (2026-11-27). Check `python -m eval.cli usage` and the OpenAI usage page. No bulk paid calls (re-extracting many tenders,
+  2026-12-03: groundedness runs added $0.117 (logged total $0.30, about $0.80 with the estimate).
   `silver-label`, large ingests) without asking first.
 - **Never ask for or enter the user's passwords** (n8n owner account, Gmail app password, Langfuse account). The user types
   those; Claude can attach already-created credentials by id through n8n's export/import (see Gotchas).
 - **This is a learning project** (user, 2026-11-25): it does not need to keep running once it works, and the user will stop the
   n8n schedule themselves. Deployment and uptime are low priority; finishing, measuring and understanding features is the goal.
 - The user asked (2026-11-27) to build first and **leave manual testing to the very end**. Building is now done.
+- **Cheapest model that does the job** (user requirement, 2026-12-03): where model choice does not change results, use the
+  cheapest possible model. Show "does not change" by measuring on the task's eval set; where nothing has been compared yet
+  (Q&A, document reading, similar work all use `gpt-5-mini`), it is an open item, not an assumption.
 - Scrape only public PPRA pages, politely.
 
 ## Status at a glance
@@ -269,8 +272,20 @@ the user whether to keep or delete test accounts and files.
   text (14 chunks) found 0.89 / 0.84. Quote the held-out numbers: 0.84 is just under the 0.86 the user asked about. Caveats:
   Claude wrote both sets from the PDFs, the held-out ones after seeing the data-sheet pattern; dense and hybrid were not
   re-measured (older results, before this change: BM25 beat both). Rejected: page-level scores, other chunk sizes, down-weighting
-  text shared between tenders. Answer correctness, groundedness and confident-wrong "Met"
-  verdicts are unmeasured.
+  text shared between tenders. A faulty dev question (tender 46 pre-application meeting: the date is blank) moved to the
+  unanswerable set; on the remaining 17, page R@5 and answer-in-passage are 1.00. Confident-wrong "Met" verdicts are unmeasured.
+- **Q&A answers** (2026-12-03; 64 questions: 49 answerable, 15 not; labelled by Claude, blind to model, **not yet spot-checked
+  by the user**; files in `backend/eval/results/`):
+
+  | Model | Groundedness (claims) | Correct, of answerable | Refused answerable | Refused unanswerable | Hallucination | Cost, 64 q | Avg time |
+  |---|---|---|---|---|---|---|---|
+  | gpt-5-mini | 0.91 (of 56) | 0.86 | 5/49 | 15/15 | 4/64 | $0.086 | 8.3 s |
+  | gpt-5-nano | 0.96 (of 50) | 0.84 | 5/49 | 15/15 | 2/64 | $0.031 | 5.3 s |
+
+  Differences are a few questions: treat as equal. **Q&A now uses nano** (`OPENAI_QA_MODEL`). 7 of the 10 refusals of
+  answerable questions were answers thrown away by the quote check: 2 (mini) came from the `...` mark the new passages put
+  between neighbouring chunks (fixed afterwards, not re-run); 3 (nano) quoted correctly but gave the wrong page number (Q&A
+  now corrects it like extraction; free replay of stored replies: nano correct 44/49, refused 2/49). Support is judged against cited pages only.
   confident-wrong "Met" verdicts are unmeasured.
 
 ## Data and environment state (2026-11-27)
@@ -351,5 +366,5 @@ the user whether to keep or delete test accounts and files.
 relevance_llm,embeddings,reminders,ingest,parsing}.py` · `app/models.py` · `app/vector_type.py` ·
 `alembic/versions/0001..0009_*.py` · `backend/eval/` (cli, README, gold_fields.json, qa_pairs.json, labelling_pairs.csv) ·
 `backend/tests/` · `training/` · `n8n/{parsers,build_workflow,build_reminders,ingest_batch}.js`, `n8n/README.md` · `langfuse/` ·
-`frontend/src/{App,Login,FirmPanel,Documents,Figures,DocLink,Shortlist,TenderView,SimilarWork,CalendarLinks,Tracked}.jsx`,
+`METRICS.md` (all measured numbers; update it when one changes) · `frontend/src/{App,Login,FirmPanel,Documents,Figures,DocLink,Shortlist,TenderView,SimilarWork,CalendarLinks,Tracked}.jsx`,
 `api.js`, `calendar.js` · `.github/workflows/ci.yml` · `docker-compose.yml` · `.env.example` · `Polish.md`.

@@ -21,14 +21,23 @@ def _drop_nulls(x):
     return x
 
 
+def find_quote_page(quote: str, page: int, pages: list[str]) -> int | None:
+    """The page the quote is verbatim on: the cited one, or, since models often miscount pages, the only other page
+    that has it. None if no page has it, or several others do."""
+    if quote_on_page(quote, page, pages):
+        return page
+    if not quote:
+        return None
+    hits = [i + 1 for i in range(len(pages)) if quote_on_page(quote, i + 1, pages)]
+    return hits[0] if len(hits) == 1 else None
+
+
 def verify_citation(item, pages: list[str]) -> None:
     """Set item.verified (the quote is verbatim on item.page), repairing a miscounted page where that is unambiguous."""
-    item.verified = quote_on_page(item.quote, item.page, pages)
-    if not item.verified and item.quote:
-        # Models often miscount pages. If the quote is verbatim on exactly one page, fix the citation.
-        hits = [i + 1 for i in range(len(pages)) if quote_on_page(item.quote, i + 1, pages)]
-        if len(hits) == 1:
-            item.page, item.verified = hits[0], True
+    found = find_quote_page(item.quote, item.page, pages)
+    item.verified = found is not None
+    if item.verified:
+        item.page = found
 
 
 def well_formed(item, *text_keys: str) -> bool:

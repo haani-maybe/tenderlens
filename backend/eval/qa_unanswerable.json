@@ -1,0 +1,17 @@
+[
+  {"tender": 220, "question": "What minimum annual turnover must a bidder have?", "absent": "turn[\\s-]?over"},
+  {"tender": 22, "question": "What average annual turnover is required?", "absent": "turn[\\s-]?over"},
+  {"tender": 59, "question": "How much yearly turnover do we need to qualify?", "absent": "turn[\\s-]?over"},
+  {"tender": 26, "question": "What is the minimum turnover requirement?", "absent": "turn[\\s-]?over"},
+  {"tender": 59, "question": "Which ISO certification must the supplier hold?", "absent": "\\bISO\\b"},
+  {"tender": 26, "question": "Is ISO certification required, and which one?", "absent": "\\bISO\\b"},
+  {"tender": 67, "question": "What price preference do women-owned firms get?", "absent": "women|female"},
+  {"tender": 90, "question": "Is any share of the contract reserved for women-owned businesses?", "absent": "women[- ]owned|female"},
+  {"tender": 22, "question": "What is the estimated cost of the work?", "absent": "estimated (cost|value|price)|budget of"},
+  {"tender": 142, "question": "What budget has been allocated for this work?", "absent": "estimated budget|allocated budget|budget of"},
+  {"tender": 72, "question": "What price did the agency pay for this licence last time?", "absent": "last (year|time).{0,30}(price|paid)|previous (price|rate)"},
+  {"tender":40,"question":"Which ISO certification must the consultancy firm hold?","absent":"\\bISO\\b"},
+  {"tender": 90, "question": "How many samples must be submitted with the bid?", "absent": "samples? (must|shall|should) "},
+  {"tender": 104, "question": "What is the email address for sending clarification questions?", "absent": "[\\w.]+@[\\w.]+\\.\\w+"},
+  {"tender":46,"question":"When is the pre-application meeting?","absent":"pre-?(application|bid) meeting:? *(clarification )?date: *(mon|tue|wed|thu|fri|sat|sun)"}
+]

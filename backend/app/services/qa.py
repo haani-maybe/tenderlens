@@ -1,5 +1,5 @@
 from ..ai.gateway import AIGateway
-from .extraction import quote_on_page
+from .extraction import find_quote_page
 from .retrieval import BM25_WEIGHT, bm25_search, by_page, chunk_pages, fuse, hybrid_search
 
 # Passages sent to the answer model. 5 missed answers buried on busy pages (hit rate 0.72 vs 0.89 at 8 on our 18 questions).
@@ -40,9 +40,13 @@ def ask(question: str, pages: list[str], gateway: AIGateway, chunk_vecs: list[li
     except Exception:
         return {"answer": "The answer service is unavailable. Showing the closest passages instead.",
                 "citations": [], "passages": passages[:3]}
-    # Keep only citations whose quote really appears on the cited page.
-    cites = [c for c in raw.get("citations", [])
-             if isinstance(c.get("page"), int) and quote_on_page(str(c.get("quote", "")), c["page"], pages)]
+    # Keep only citations whose quote really appears in the document, correcting a miscounted page number.
+    cites = []
+    for c in raw.get("citations", []):
+        if isinstance(c.get("page"), int):
+            page = find_quote_page(str(c.get("quote", "")), c["page"], pages)
+            if page is not None:
+                cites.append({**c, "page": page})
     answer = str(raw.get("answer", "")).strip()
     if not cites or not answer:
         return {"answer": NOT_STATED, "citations": []}

@@ -7,6 +7,8 @@ Run from the backend folder (inside the backend container, or any env with the a
   python -m eval.cli eval-relevance --labels pairs.csv
   python -m eval.cli eval-extraction --gold gold_fields.json [--rerun]
   python -m eval.cli eval-retrieval --qa qa_pairs.json
+  python -m eval.cli eval-answers --qa a.json b.json --out answers.json     # paid; then label by reading
+  python -m eval.cli score-groundedness answers.json
   python -m eval.cli kappa a.csv b.csv                      # self- or two-rater agreement
 """
 import argparse
@@ -344,6 +346,54 @@ def cmd_eval_retrieval(a):
         print("  WARNING: fewer than 50 questions; treat as a smoke test.")
 
 
+def cmd_eval_answers(a):
+    from app.ai.gateway import get_gateway
+    from app.ai.usage import total_spend_usd, usage_ref
+    from app.models import Tender
+    from eval.groundedness import answer_one, item_id
+    db, gw = _db(), get_gateway()
+    questions = [q for path in a.qa for q in json.loads(Path(path).read_text(encoding="utf-8"))]
+    out = Path(a.out)
+    items = json.loads(out.read_text(encoding="utf-8")) if out.exists() else []
+    done = {i["id"] for i in items}
+    todo = [q for q in questions if item_id(q) not in done][: a.limit or None]
+    print(f"{len(todo)} questions to answer with {type(gw).__name__} ({len(done)} already in {out})")
+    start, failed = total_spend_usd(), 0
+    for q in todo:
+        t = db.get(Tender, int(q["tender"]))
+        if not t:
+            print("  no such tender:", item_id(q))
+            continue
+        if total_spend_usd() - start >= a.max_usd:
+            print(f"Stopped: this run reached ${a.max_usd:.2f}.")
+            break
+        try:
+            with usage_ref("eval-answers"):
+                items.append(answer_one(q, t.pages, gw))
+            failed = 0
+        except Exception as e:  # not stored, so a later run retries it
+            print("  failed:", item_id(q), type(e).__name__)
+            failed += 1
+            if failed >= 3:
+                print("Stopped after 3 failures in a row.")
+                break
+            continue
+        out.write_text(json.dumps(items, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(f"{len(items)} answers in {out}; estimated cost of this run ${total_spend_usd() - start:.4f}")
+
+
+def cmd_score_groundedness(a):
+    from eval.groundedness import score_groundedness
+    try:
+        rep = score_groundedness(json.loads(Path(a.answers).read_text(encoding="utf-8")))
+    except ValueError as e:
+        sys.exit(str(e))
+    for key, v in rep.items():
+        print(f"  {key:26} {v:.2f}" if isinstance(v, float) else f"  {key:26} {v}")
+    if rep["questions"] < 100:
+        print("  WARNING: fewer than 100 questions; treat as a smoke test.")
+
+
 def cmd_kappa(a):
     def load(p):
         with open(p, newline="", encoding="utf-8-sig") as f:
@@ -528,6 +578,15 @@ def main(argv=None):
                    help="all = compare the three (dense/hybrid embed the document chunks; small API cost)")
     s.add_argument("--qa", required=True)
     s.set_defaults(fn=cmd_eval_retrieval)
+    s = sub.add_parser("eval-answers", help="answer test questions with the configured model (costs API calls); resumable")
+    s.add_argument("--qa", nargs="+", required=True)
+    s.add_argument("--out", required=True)
+    s.add_argument("--limit", type=int, default=0)
+    s.add_argument("--max-usd", type=float, default=0.30, help="stop once this run's estimated cost reaches this")
+    s.set_defaults(fn=cmd_eval_answers)
+    s = sub.add_parser("score-groundedness", help="score a hand-labelled answers file")
+    s.add_argument("answers")
+    s.set_defaults(fn=cmd_score_groundedness)
     s = sub.add_parser("export-train-pairs", help="all firm-tender pairs outside the test set, split by tender")
     s.add_argument("--test-labels", required=True, help="the hand-labelled test CSV; its tenders are excluded")
     s.add_argument("--out", default="train_pairs.jsonl")

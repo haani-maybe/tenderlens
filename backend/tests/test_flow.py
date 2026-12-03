@@ -731,9 +731,9 @@ def test_openai_call_is_logged_with_tokens_cost_and_ref(monkeypatch):
     with usage.usage_ref("tender:42"):
         OpenAIGateway().answer_question("q?", [{"page": 1, "text": "t"}])
     row = _calls()[before]
-    assert (row.provider, row.model, row.purpose, row.ref) == ("openai", "gpt-5-mini", "qa", "tender:42")
+    assert (row.provider, row.model, row.purpose, row.ref) == ("openai", "gpt-5-nano", "qa", "tender:42")
     assert (row.input_tokens, row.output_tokens, row.reasoning_tokens, row.ok) == (1000, 500, 300, True)
-    assert abs(row.cost_usd - (1000 * 0.25 + 500 * 2.00) / 1e6) < 1e-9 and row.latency_ms >= 0
+    assert abs(row.cost_usd - (1000 * 0.05 + 500 * 0.40) / 1e6) < 1e-9 and row.latency_ms >= 0
 
 
 def test_embedding_and_failures_are_logged(monkeypatch):
@@ -851,10 +851,10 @@ def test_langfuse_gets_generation_with_usage_cost_and_ref(monkeypatch):
         OpenAIGateway().answer_question("what?", [{"page": 1, "text": "t"}])
     span = fake.spans[-1]
     assert span.start_kw["name"] == "qa" and span.start_kw["as_type"] == "generation"
-    assert span.start_kw["model"] == "gpt-5-mini" and "what?" in span.start_kw["input"]
+    assert span.start_kw["model"] == "gpt-5-nano" and "what?" in span.start_kw["input"]
     assert span.start_kw["metadata"]["ref"] == "tender:7"
     assert span.update_kw["usage_details"] == {"input": 1000, "output": 500, "total": 1500, "reasoning": 300}
-    assert abs(span.update_kw["cost_details"]["total"] - 0.00125) < 1e-9 and "level" not in span.update_kw
+    assert abs(span.update_kw["cost_details"]["total"] - 0.00025) < 1e-9 and "level" not in span.update_kw
     assert span.update_kw["output"] and span.ended
 
 

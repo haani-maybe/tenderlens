@@ -184,7 +184,7 @@ class OpenAIGateway(AIGateway):
 
     def answer_question(self, question: str, passages: list[dict]) -> dict:
         prompt = QA_V1.replace("{question}", question).replace("{passages}", _passages(passages))
-        return self._call(settings.openai_reason_model, prompt, "qa")
+        return self._call(settings.openai_qa_model, prompt, "qa")
 
     def classify_relevance(self, prompt: str, model: str | None = None) -> dict:
         return self._call(model or settings.openai_extract_model, prompt, "relevance")

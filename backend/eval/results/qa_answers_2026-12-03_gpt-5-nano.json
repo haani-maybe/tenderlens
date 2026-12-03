@@ -1,0 +1,2109 @@
+[
+ {
+  "id": "26: What is the deadline for submitting bids?",
+  "tender": 26,
+  "question": "What is the deadline for submitting bids?",
+  "answerable": true,
+  "answer": "Wednesday, December 9, 2026 11:00 AM",
+  "citations": [
+   {
+    "page": 31,
+    "quote": "The deadline for Bids submission is: Wednesday, December 9, 2026 11:00 AM"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 31,
+    "text": "BDS Clause Number 12\nITB Number 20.1\nBid shall be submitted online on EPADS v2.0 whereas hard copy of the bid\nsecurity should be submitted to the following;\nH-12, Islamabad Capital Territory before bid submission deadline.\nBids that are not submitted on EPADS v2.0 shall be disqualified.\nThe deadline for Bids submission is: Wednesday, December 9, 2026 11:00\nAM\nDay : Wednesday\nDate: Wednesday, December 9, 2026\nTime : 11:30 AM\nE. Opening and Evaluation of Bids\nBDS Clause Number 13\nITB Number 23.1\n...\nThe Bids opening shall take place on EPADS v2.0.\nDay : Wednesday\nDate: Wednesday, December 9, 2026\nTime : 11:30 AM\nITB Number 29.2\nThe procuring agency shall consider the following:\nlump sum bid basis; or\nitems wise; or\nLot wise (contracts),\nITB Number 30.1\nBDS Clause Number 14\nITB Number 31.1\nDomestic Preference [applicable / not applicable]\nITB Number 31.2\nPage 28 of 77"
+   }
+  ],
+  "raw": {
+   "answer": "Wednesday, December 9, 2026 11:00 AM",
+   "citations": [
+    {
+     "page": 31,
+     "quote": "The deadline for Bids submission is: Wednesday, December 9, 2026 11:00 AM"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "26: How many days must the bid remain valid?",
+  "tender": 26,
+  "question": "How many days must the bid remain valid?",
+  "answerable": true,
+  "answer": "120 Days",
+  "citations": [
+   {
+    "page": 30,
+    "quote": "The Bids/Bid Validity period shall be: 120 Days"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 30,
+    "text": "BDS Clause Number 6\nITB Number 11.1\nDocuments required / not required with bid submission [enter list of\ndocuments] Samples required / not required with the bid [Enter the names and\nnumber of samples]\nItems/Lots and their related documents:\nSee section items and Lots\nBDS Clause Number 7\nITB Number 12.1\nItems / Lots Specifications:\nsee section of items specifications.\nBDS Clause Number 8\nITB Number 15.6\nThe price shall be Fixed.\nBDS Clause Number 9\nITB Number 16.1\n...\nCurrency of the Bids shall be : PKR\nBDS Clause Number 10\nITB Number 17.1\nThe Bids/Bid Validity period shall be: 120 Days\nBDS Clause Number 11\nITB Number 18.1\nThe amount of Bid Security shall be as defined in Bid Security Section for items\nand lots given in BDS 6\nInstrument of Bid Security shall be in the Name of :\nThe Bid Security shall be in the form of:\nITB Number 18.2\nThe address for submission of original bid security is [ Insert the address for bid\nsecurity submission]\nD. Submission of Bids"
+   }
+  ],
+  "raw": {
+   "answer": "120 Days",
+   "citations": [
+    {
+     "page": 30,
+     "quote": "The Bids/Bid Validity period shall be: 120 Days"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "26: What is the split between technical and financial marks?",
+  "tender": 26,
+  "question": "What is the split between technical and financial marks?",
+  "answerable": true,
+  "answer": "Technical: 70%, Financial: 30%.",
+  "citations": [
+   {
+    "page": 34,
+    "quote": "Quality and Cost Based Selection (QCBS)\nWeightage\nTechnical Evaluation %\nFinancial Evaluation %\n70\n30"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 34,
+    "text": "Evaluation Criteria\nEligibile bidder(s) with substantially responsive bid(s) offering Quality and Cost Based Selection (QCBS) shall be consider for\nthe award of contract(s).\nQuality and Cost Based Selection (QCBS)\nWeightage\nTechnical Evaluation %\nFinancial Evaluation %\n70\n30\nTechnical Marks\n100\nPassing Marks\n70\nConfirmation of specs\nConfirmation of specs (Quantitative)(Doc Required)\nFull compliance    (50)\nMinor Non-Critical Deviation    (35)\n50"
+   }
+  ],
+  "raw": {
+   "answer": "Technical: 70%, Financial: 30%.",
+   "citations": [
+    {
+     "page": 34,
+     "quote": "Quality and Cost Based Selection (QCBS)\nWeightage\nTechnical Evaluation %\nFinancial Evaluation %\n70\n30"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "26: Which registrations does a bidder need to hold?",
+  "tender": 26,
+  "question": "Which registrations does a bidder need to hold?",
+  "answerable": true,
+  "answer": "NADRA Citizenship (CNIC/NICOP); FBR NTN; FBR GSTN.",
+  "citations": [
+   {
+    "page": 33,
+    "quote": "Required Registration\nNADRA CITIZENSHIP (CNIC/NICOP)\nFBR (NTN)\nFBR (GSTN)"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 33,
+    "text": "Eligibility Criteria\nAll Active Taxpayers shall be eligible to participate in the procurement process, unless expressly excluded or otherwise restricted\nunder the Eligibility Criteria specified by the Procuring Agency.\nRequired Registration\nNADRA CITIZENSHIP (CNIC/NICOP)\nFBR (NTN)\nFBR (GSTN)\nPage 30 of 77"
+   }
+  ],
+  "raw": {
+   "answer": "NADRA Citizenship (CNIC/NICOP); FBR NTN; FBR GSTN.",
+   "citations": [
+    {
+     "page": 33,
+     "quote": "Required Registration\nNADRA CITIZENSHIP (CNIC/NICOP)\nFBR (NTN)\nFBR (GSTN)"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "72: How many years of experience are compulsory?",
+  "tender": 72,
+  "question": "How many years of experience are compulsory?",
+  "answerable": true,
+  "answer": "three years",
+  "citations": [
+   {
+    "page": 35,
+    "quote": "Minimum three years’ experience required as mandatory experience"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 35,
+    "text": "In 5 to 8 Working days    (10)\n20\nTotal strength of relevant Technical Staff at Rawalpindi / Islamabad (List shall be attached with name, designation,\nqualification/certifications and related (Quantitative)(Doc Required)\n7 or more relevant technical Staff in Islamabad    (20)\n4 to 6 relevant technical staff in Islamabad    (15)\n2 to 3 relevant technical staff in Islamabad    (10)\n20\nCompany/Firm/Bidder Experience (beyond Minimum three years’ experience required as mandatory experience) in\n...\nPakistan Experience will be considered from purchase orders, contracts, certificates of completion/delivary.\n(Quantitative)(Doc Required)\n7 or more years experience    (20)\n6 years of experience    (15)\n5 years experience    (10)\n4 years experience    (5)\n20\nPage 32 of 92"
+   }
+  ],
+  "raw": {
+   "answer": "three years",
+   "citations": [
+    {
+     "page": 35,
+     "quote": "Minimum three years’ experience required as mandatory experience"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "72: By what date and time must the offer be submitted?",
+  "tender": 72,
+  "question": "By what date and time must the offer be submitted?",
+  "answerable": true,
+  "answer": "Monday, November 30, 2026 at 11:00 AM",
+  "citations": [
+   {
+    "page": 31,
+    "quote": "The deadline for Bids submission is: Monday, November 30, 2026 11:00 AM"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 31,
+    "text": "BDS Clause Number 12\nITB Number 20.1\nBid shall be submitted online on EPADS v2.0 whereas hard copy of the bid\nsecurity should be submitted to the following;\nF-5/1, Islamabad before bid submission deadline.\nBids that are not submitted on EPADS v2.0 shall be disqualified.\nThe deadline for Bids submission is: Monday, November 30, 2026 11:00 AM\nDay : Monday\nDate: Monday, November 30, 2026\nTime : 11:30 AM\nE. Opening and Evaluation of Bids\nBDS Clause Number 13\nITB Number 23.1\n...\nThe Bids opening shall take place on EPADS v2.0.\nDay : Monday\nDate: Monday, November 30, 2026\nTime : 11:30 AM\nITB Number 29.2\nThe procuring agency shall consider the following:\nlump sum bid basis; or\nitems wise; or\nLot wise (contracts),\nITB Number 30.1\nBDS Clause Number 14\nITB Number 31.1\nDomestic Preference [applicable / not applicable]\nITB Number 31.2\nPage 28 of 92"
+   }
+  ],
+  "raw": {
+   "answer": "Monday, November 30, 2026 at 11:00 AM",
+   "citations": [
+    {
+     "page": 31,
+     "quote": "The deadline for Bids submission is: Monday, November 30, 2026 11:00 AM"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "72: Do I need an office in Islamabad or Rawalpindi?",
+  "tender": 72,
+  "question": "Do I need an office in Islamabad or Rawalpindi?",
+  "answerable": true,
+  "answer": "Yes, a local office in Islamabad/Rawalpindi is required.",
+  "citations": [
+   {
+    "page": 33,
+    "quote": "Local office in Islamabad/Rawalpindi"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 33,
+    "text": "Minimum 3 years relevant experience experience will be counted from oldest purchase order, performance/delivary\ncertificate, contract\nYes\nLocal office in Islamabad/Rawalpindi\nYes\nCompliance with all technical specifications provide affidavit to this affect\nYes\nBidders must be Authorized partner/reseller/distributor if not original manufacturer\nYes\nNIC/SECP/Registerar of Firms as the case may be\nYes\nPage 30 of 92"
+   }
+  ],
+  "raw": {
+   "answer": "Yes, a local office in Islamabad/Rawalpindi is required.",
+   "citations": [
+    {
+     "page": 33,
+     "quote": "Local office in Islamabad/Rawalpindi"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "67: For how long is the bid valid?",
+  "tender": 67,
+  "question": "For how long is the bid valid?",
+  "answerable": true,
+  "answer": "90 Days",
+  "citations": [
+   {
+    "page": 29,
+    "quote": "The Bids/Bid Validity period shall be: 90 Days"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 29,
+    "text": "BDS Clause Number 6\nITB Number 11.1\nDocuments required / not required with bid submission [enter list of\ndocuments] Samples required / not required with the bid [Enter the names and\nnumber of samples]\nItems/Lots and their related documents:\nSee section items and Lots\nBDS Clause Number 7\nITB Number 12.1\nItems / Lots Specifications:\nsee section of items specifications.\nBDS Clause Number 8\nITB Number 15.6\nThe price shall be Fixed.\nBDS Clause Number 9\nITB Number 16.1\n...\nCurrency of the Bids shall be : PKR\nBDS Clause Number 10\nITB Number 17.1\nThe Bids/Bid Validity period shall be: 90 Days\nBDS Clause Number 11\nITB Number 18.1\nThe amount of Bid Security shall be as defined in Bid Security Section for items\nand lots given in BDS 6\nInstrument of Bid Security shall be in the Name of : NUST H-12 Campus\nIslambad\nThe Bid Security shall be in the form of: Pay Order\nITB Number 18.2\nThe address for submission of original bid security is [ Insert the address for bid"
+   }
+  ],
+  "raw": {
+   "answer": "90 Days",
+   "citations": [
+    {
+     "page": 29,
+     "quote": "The Bids/Bid Validity period shall be: 90 Days"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "67: What is the fee for the bidding documents and how is it paid?",
+  "tender": 67,
+  "question": "What is the fee for the bidding documents and how is it paid?",
+  "answerable": true,
+  "answer": "The bidding documents processing fee is Rs. 5,000 (non-refundable), payable by Pay Order or Bank Draft in favor of SGI Account, NUST H-12, Islamabad; payment is made after deduction of Income Tax and part of Sales Tax by NUST, per government rules.",
+  "citations": [
+   {
+    "page": 32,
+    "quote": "Payment will be made after deduction of Income Tax and part of Sales Tax by NUST, as per Govt rules."
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 32,
+    "text": "Eligibility Criteria\nAll Active Taxpayers shall be eligible to participate in the procurement process, unless expressly excluded or otherwise restricted\nunder the Eligibility Criteria specified by the Procuring Agency.\nRequired Registration\nNADRA CITIZENSHIP (CNIC/NICOP)\nFBR (NTN)\nFBR (GSTN)\nEligibility Criteria\nDocument\nNever Black listed; Affidavit on stamp paper. (Orginal Stamp Paper must be provided at the time of bid opening)\nYes\n...\nNot under any litigation; Affidavit on stamp paper. (Orginal Stamp Paper must be provided at the time of bid\nopening)\nYes\nMAL letter is Mandatory\nYes\nBidding Documents processing fee must be provided physically in original at the time of technical bid opening in\nthe shape of Pay Order / Bank Draft of Rs. 5,000/-(non-refundable) in favor of “SGI Account, NUST H-12,\nIslamabad”.\nYes\nPayment will be made after deduction of Income Tax and part of Sales Tax by NUST, as per Govt rules. It is"
+   }
+  ],
+  "raw": {
+   "answer": "The bidding documents processing fee is Rs. 5,000 (non-refundable), payable by Pay Order or Bank Draft in favor of SGI Account, NUST H-12, Islamabad; payment is made after deduction of Income Tax and part of Sales Tax by NUST, per government rules.",
+   "citations": [
+    {
+     "page": 32,
+     "quote": "Bidding Documents processing fee must be provided physically in original at the time of technical bid opening in the shape of Pay Order / Bank Draft of Rs. 5,000/-(non-refundable) in favor of SGI Account, NUST H-12, Islamabad."
+    },
+    {
+     "page": 32,
+     "quote": "Payment will be made after deduction of Income Tax and part of Sales Tax by NUST, as per Govt rules."
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    },
+    {
+     "claim": "claim 2",
+     "supported": false
+    }
+   ],
+   "correct": false,
+   "labeller": "Claude, blind to model",
+   "note": "applies NUST's tax deduction on payments to the document fee"
+  }
+ },
+ {
+  "id": "67: How are past projects scored?",
+  "tender": 67,
+  "question": "How are past projects scored?",
+  "answerable": true,
+  "answer": "Past Experience is scored quantitatively by the number of projects: 5 Projects (20), 4 Projects (16), 3 Projects (12), 2 Projects (8), 1 Projects (4).",
+  "citations": [
+   {
+    "page": 34,
+    "quote": "Relevant Past Experience (Evidence be attached like PO, Delivery/Completion Certificate etc))\nRelevant Past Experience (Quantitative)(Doc Required)\n5 Projects   (20)\n4 Projects   (16)\n3 Projects   (12)\n2 Projects   (8)\n1 Projects   (4)\n20"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 34,
+    "text": "Relevant Past Experience (Evidence be attached like PO, Delivery/Completion Certificate etc))\nRelevant Past Experience (Quantitative)(Doc Required)\n5 Projects    (20)\n4 Projects    (16)\n3 Projects    (12)\n2 Projects    (8)\n1 Projects    (4)\n20\nBidder’s certified business relationship with OEM\nBidder’s certified business relationship with OEM (Quantitative)(Doc Required)\nOEM direct authorization / top-tier partner    (10)\nAuthorized reseller / certified partner    (5)\n10"
+   }
+  ],
+  "raw": {
+   "answer": "Past Experience is scored quantitatively by the number of projects: 5 Projects (20), 4 Projects (16), 3 Projects (12), 2 Projects (8), 1 Projects (4).",
+   "citations": [
+    {
+     "page": 34,
+     "quote": "Relevant Past Experience (Evidence be attached like PO, Delivery/Completion Certificate etc))\nRelevant Past Experience (Quantitative)(Doc Required)\n5 Projects   (20)\n4 Projects   (16)\n3 Projects   (12)\n2 Projects   (8)\n1 Projects   (4)\n20"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "90: What minimum average annual turnover is required?",
+  "tender": 90,
+  "question": "What minimum average annual turnover is required?",
+  "answerable": true,
+  "answer": "Rs. 50 million",
+  "citations": [
+   {
+    "page": 36,
+    "quote": "The bidder shall have an average annual turnover of not less than Rs. 50 million (Rupees Fifty Million) during the last three (03) financial years (FY 2023-24, 2024-25 and 2025-26)."
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 36,
+    "text": "See Form Under Additional Forms and Documents: Historical Contract Non-Performance, and Pending\nLitigation and Litigation History (page number: 42)\nCurrent Contracts and Their Progress\nSee Form Under Additional Forms and Documents: Current Contracts and Their Progress (page number:\n44)\nAverage Annual Turnover\nThe bidder shall have an average annual turnover of not less than Rs. 50 million (Rupees Fifty Million)\n...\nduring the last three (03) financial years (FY 2023-24, 2024-25 and 2025-26). Audited financial statements or\nincome tax returns for these years shall be attached as evidence. Bidders not meeting this requirement shall\nbe declared non-qualified.\nSee Form Under Additional Forms and Documents: Average Annual Turnover (page number: 45)\nPage 34 of 45"
+   }
+  ],
+  "raw": {
+   "answer": "Rs. 50 million",
+   "citations": [
+    {
+     "page": 36,
+     "quote": "The bidder shall have an average annual turnover of not less than Rs. 50 million (Rupees Fifty Million) during the last three (03) financial years (FY 2023-24, 2024-25 and 2025-26)."
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "90: Which licence and association membership must the bidder hold?",
+  "tender": 90,
+  "question": "Which licence and association membership must the bidder hold?",
+  "answerable": true,
+  "answer": "Valid Government licence as Travel Agent / Tour Operator issued by Department of Tourist Services (DTS) or relevant tourism authority; and valid and active membership of the Pakistan Association of Tour Operators (PATO).",
+  "citations": [
+   {
+    "page": 30,
+    "quote": "Valid Government licence as Travel Agent / Tour Operator issued by Department of Tourist Services (DTS) or relevant tourism authority."
+   },
+   {
+    "page": 30,
+    "quote": "The bidder must possess valid and active membership of the Pakistan Association of Tour Operators (PATO)."
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 30,
+    "text": "Firm/company active on Active Taxpayers List (ATL), and registered for sales tax on services with FBR or the\nrelevant provincial revenue authority.\nYes\nValid Government licence as Travel Agent / Tour Operator issued by Department of Tourist Services (DTS) or\nrelevant tourism authority.\nYes\nMinimum five (05) years experience in travel management, with at least three (03) contracts with Government /\nsemi-Government / international organisations in the last five years.\nYes\n...\norganisation. Undertaking to provide services on credit with monthly billing.\nYes\nUndertaking to keep travel details and personal information of PLPA officers and guests strictly confidential, and a\ndeclaration of no conflict of interest.\nYes\nThe bidder must possess valid and active membership of the Pakistan Association of Tour Operators (PATO).\nYes\nEvaluation Criteria\nQuality Based Selection (QBS)\nTechnical Marks\n100\nPassing Marks\n70\nPage 28 of 45"
+   }
+  ],
+  "raw": {
+   "answer": "Valid Government licence as Travel Agent / Tour Operator issued by Department of Tourist Services (DTS) or relevant tourism authority; and valid and active membership of the Pakistan Association of Tour Operators (PATO).",
+   "citations": [
+    {
+     "page": 30,
+     "quote": "Valid Government licence as Travel Agent / Tour Operator issued by Department of Tourist Services (DTS) or relevant tourism authority."
+    },
+    {
+     "page": 30,
+     "quote": "The bidder must possess valid and active membership of the Pakistan Association of Tour Operators (PATO)."
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    },
+    {
+     "claim": "claim 2",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "90: When do bids close?",
+  "tender": 90,
+  "question": "When do bids close?",
+  "answerable": true,
+  "answer": "02:00 PM on Sunday, November 29, 2026",
+  "citations": [
+   {
+    "page": 23,
+    "quote": "Deadline for Bid Submission:\nDay: Sunday\nDate: Sunday, November 29, 2026\nTime: 02:00 PM"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 23,
+    "text": "E. Submission of Applications / Bids\nFDS Clause Number 18\nITB Number 16.1\nDeadline for Bid Submission:\nDay: Sunday\nDate: Sunday, November 29, 2026\nTime: 02:00 PM\nFDS Clause Number 19\nITB Number 17.1\nOpening of Bids shall be conducted through: EPADS v2.0\nDay: Sunday\nDate: Sunday, November 29, 2026\nTime: 02:30 PM\nVirtual participation link: https://vendors.epads.gov.pk/\nF. Evaluation and Award\nFDS Clause Number 20\nITB Number 21.1\nMargin of Domestic Preference: Not Applicable\nPage 21 of 45"
+   }
+  ],
+  "raw": {
+   "answer": "02:00 PM on Sunday, November 29, 2026",
+   "citations": [
+    {
+     "page": 23,
+     "quote": "Deadline for Bid Submission:\nDay: Sunday\nDate: Sunday, November 29, 2026\nTime: 02:00 PM"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "46: When is the pre-application meeting?",
+  "tender": 46,
+  "question": "When is the pre-application meeting?",
+  "answerable": false,
+  "answer": "Not stated in the document.",
+  "citations": [],
+  "cited_passages": [],
+  "raw": {
+   "answer": "Not stated in the document.",
+   "citations": []
+  }
+ },
+ {
+  "id": "46: How much security money must pre-qualified firms deposit?",
+  "tender": 46,
+  "question": "How much security money must pre-qualified firms deposit?",
+  "answerable": true,
+  "answer": "Rs.50,000/- per category (for each category separately if applying in more than one category)",
+  "citations": [
+   {
+    "page": 25,
+    "quote": "The pre-qualified firms would be required to deposit security money in the shape of pay order/Bank Draft of Rs.50,000/- (for each category separately if applying in more than one category) in favor of PMDC Secuirty Depositand incase of failure the firm will be disqualified."
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 25,
+    "text": "Framework Items / Lots\nBrief Description\nPakistan Mineral Development Corporation (PMDC) is a state-owned enterprise under Ministry of Energy, Petroleum Division,\nGovernment of Pakistan. PMDC is responsible for the exploration, mining and marketing of various minerals.\nPMDC intends to pre qualify different suppliers from market against below mentioned requirements through Open Framework\nAgreement for PMDC Collieries Sor Range, Quetta.\n...\nThe suppliers/vendors may apply for more than one category/lot.\nDetail of Category are as under :\nLot No. 01 :Supply/Repair of miscellaneous Mine Machinery items,\nLot No. 02 :Supply/Repair of Haulage, Gear Box, Locomotive etc.\nThe pre-qualified firms would be required to deposit security money in the shape of pay order/Bank Draft of Rs.50,000/-\n(for each category separately if applying in more than one category) in favor of PMDC Secuirty Depositand incase of failure\nthe firm will be disqualified."
+   }
+  ],
+  "raw": {
+   "answer": "Rs.50,000/- per category (for each category separately if applying in more than one category)",
+   "citations": [
+    {
+     "page": 25,
+     "quote": "The pre-qualified firms would be required to deposit security money in the shape of pay order/Bank Draft of Rs.50,000/- (for each category separately if applying in more than one category) in favor of PMDC Secuirty Depositand incase of failure the firm will be disqualified."
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "40: What is the required bid security amount?",
+  "tender": 40,
+  "question": "What is the required bid security amount?",
+  "answerable": true,
+  "answer": "PKR 1,000,000/-",
+  "citations": [
+   {
+    "page": 93,
+    "quote": "Amount of Proposal Security shall be: PKR 1,000,000/- (in Pak Rupees)"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 93,
+    "text": "17.1\nAmount of Proposal Security shall be: PKR 1,000,000/- (in Pak\nRupees)\n10\n17.3\nProposal Security shall be in the form of: Pay order, Bank Draft\n11\n17.10\nThe Proposal Security shall be valid for: 120 days\n12\n18.1\nAlternative Proposals to the requirements of the RFP Documents\nwill not be permitted.\n13\n20.1\nNumber of copies of the Proposal to be completed and returned:\ntwo original pdf files (1-pdf file for technical proposal and 2nd-"
+   }
+  ],
+  "raw": {
+   "answer": "PKR 1,000,000/-",
+   "citations": [
+    {
+     "page": 93,
+     "quote": "Amount of Proposal Security shall be: PKR 1,000,000/- (in Pak Rupees)"
+    },
+    {
+     "page": 101,
+     "quote": "Total Bid Security Required: PKR 1,000,000/-"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "40: What is the last day to submit a proposal?",
+  "tender": 40,
+  "question": "What is the last day to submit a proposal?",
+  "answerable": true,
+  "answer": "Monday, December 7, 2026 11:00 AM",
+  "citations": [
+   {
+    "page": 19,
+    "quote": "The deadline for Bids submission is: Monday, December 7, 2026 11:00 AM"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 19,
+    "text": "Services and Their related documents:\nSee section Required Services and ToR\nC. Submission, Opening and Evaluation\nBDS Clause Number 11\nITB Number 8.1 & 8.2\nThe amount of Bid Security shall be as defined in Bid Security Section for items\nand lots given in BDS 6\nInstrument of Bid Security Shall be in the Name of : Project Director (Sehal),\nImplementation of OLBS, O/o CGA\nThe Bid Security shall be in the form of: Pay Order, Demand Draft\nBDS Clause Number 12\nITB Number 13.1\n...\nCurrency of the Bids shall be : PKR\nBDS Clause Number 13\nITB Number 14.1\nProposal shall be submitted online on EPADS v2.0 whereas hard copy of the bid\nsecurity should be submitted to the following;\nPROJECT SEHAL, DG MIS, CONTROLLER GENERAL OF ACCOUNTS\nCOMPLEX G-5/2 ISLAMABAD, Islamabad Capital Territory\nBids that are not submitted on EPADS v2.0 shall be disqualified.\nThe deadline for Bids submission is: Monday, December 7, 2026 11:00 AM\nBDS Clause Number 14\nITB Number 15.1"
+   }
+  ],
+  "raw": {
+   "answer": "Monday, December 7, 2026 11:00 AM",
+   "citations": [
+    {
+     "page": 19,
+     "quote": "The deadline for Bids submission is: Monday, December 7, 2026 11:00 AM"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "53: What is the application submission deadline?",
+  "tender": 53,
+  "question": "What is the application submission deadline?",
+  "answerable": true,
+  "answer": "Thursday, December 3, 2026 at 02:00 PM",
+  "citations": [
+   {
+    "page": 21,
+    "quote": "Deadline for Application Submission:\nDay: Thursday\nDate: Thursday, December 3, 2026\nTime: 02:00 PM"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 21,
+    "text": "PDS Clause No 5\nITA No 7.1\nFor clarification, the Applicant shall seek clarifications through: EPADS v2.0\nPDS Clause No 6\nITA No 7.1 & 8.2\nInformation related to Prequalification shall be published on: EPADS v2.0\nPDS Clause No 7\nITA No 7.2\nPre-Application Meeting: Clarification Date: Monday, November 30, 2026\nC. Preparation of Applications\nPDS Clause No 8\nITA No 10.1\nThis Prequalification Document has been issued in the language: English\nPDS Clause No 9\nITA No 11.1(d)\n...\nAdditional documents to be submitted through EPADS v2.0:\n1. All the documents mentioned in the prequalification notice\nPDS Clause No 10\nITA No 14.2\nSource for determining exchange rates: Not Applicable\nD. Submission of Applications\nPDS Clause No 11\nITA No 16.1\nDeadline for Application Submission:\nDay: Thursday\nDate: Thursday, December 3, 2026\nTime: 02:00 PM\nPDS Clause No 12\nITA No 17.1\nPage 19 of 43"
+   }
+  ],
+  "raw": {
+   "answer": "Thursday, December 3, 2026 at 02:00 PM",
+   "citations": [
+    {
+     "page": 21,
+     "quote": "Deadline for Application Submission:\nDay: Thursday\nDate: Thursday, December 3, 2026\nTime: 02:00 PM"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "220: Until what date can I ask for clarifications?",
+  "tender": 220,
+  "question": "Until what date can I ask for clarifications?",
+  "answerable": true,
+  "answer": "Friday, December 4, 2026",
+  "citations": [
+   {
+    "page": 28,
+    "quote": "The Bidders may seek clarifications through EPADS v2.0 : Clarification Date: Friday, December 4, 2026"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 28,
+    "text": "Eligible Bidder [Enter eligibility of bidder]\nJV/Consortium or Association Allowed: No\nNumber of JV/Consortium Members: Nil\nsee section of eligibility criteria.\nB. Bidding Documents\nBDS Clause Number 4\nITB Clause Number 4.1\nEligible goods and related services [Enter requirements for eligible goods and\nrelated services, if any]\nITB Number 8.1\nThe Bidders may seek clarifications through EPADS v2.0 : Clarification Date:\nFriday, December 4, 2026\nITB Number 8.2\n...\nThe Bidders may seek clarifications through EPADS v2.0 : Clarification Date:\nFriday, December 4, 2026\nITB Number 8.3\nThe Bidders may seek clarifications through EPADS v2.0 : Clarification Date:\nFriday, December 4, 2026\nITB Number 8.5\nPre-bid meeting will be/will not be held [Tick the appropriate] If yes write down\nthe time, and date of the pre-Bid meeting:\n[The meeting should take place not later than one weeks before the deadline for\nBid submission.]\nC. Preparation of Bids\nBDS Clause Number 5"
+   }
+  ],
+  "raw": {
+   "answer": "Friday, December 4, 2026",
+   "citations": [
+    {
+     "page": 28,
+     "quote": "The Bidders may seek clarifications through EPADS v2.0 : Clarification Date: Friday, December 4, 2026"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "220: How long should our offer stay valid?",
+  "tender": 220,
+  "question": "How long should our offer stay valid?",
+  "answerable": true,
+  "answer": "120 Days",
+  "citations": [
+   {
+    "page": 29,
+    "quote": "The Bids/Bid Validity period shall be: 120 Days"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 29,
+    "text": "List of documents required along with the bid: No\nBDS Clause Number 6\nITB Number 11.1\nDocuments required / not required with bid submission [enter list of\ndocuments] Samples required / not required with the bid [Enter the names and\nnumber of samples]\nItems/Lots and their related documents:\nSee section items and Lots\nBDS Clause Number 7\nITB Number 12.1\nItems / Lots Specifications:\nsee section of items specifications.\nBDS Clause Number 8\nITB Number 15.6\nThe price shall be Fixed.\nBDS Clause Number 9\n...\nITB Number 16.1\nCurrency of the Bids shall be : PKR\nBDS Clause Number 10\nITB Number 17.1\nThe Bids/Bid Validity period shall be: 120 Days\nBDS Clause Number 11\nITB Number 18.1\nThe amount of Bid Security shall be as defined in Bid Security Section for items\nand lots given in BDS 6\nInstrument of Bid Security shall be in the Name of : Sui Southern Gas\nCompany Limited\nThe Bid Security shall be in the form of: Pay Order, Call at Deposit, Bank\nGuarantee\nITB Number 18.2\nPage 27 of 107"
+   }
+  ],
+  "raw": {
+   "answer": "120 Days",
+   "citations": [
+    {
+     "page": 29,
+     "quote": "The Bids/Bid Validity period shall be: 120 Days"
+    },
+    {
+     "page": 28,
+     "quote": "All offers shall remain valid up to 120 days from the date of opening of bids and bid bond shall remain valid for 150 days."
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "220: In what form can the bid security be given?",
+  "tender": 220,
+  "question": "In what form can the bid security be given?",
+  "answerable": true,
+  "answer": "Pay Order, Call at Deposit, Bank Guarantee; or bank guarantee, bank draft, irrevocable letter of credit; or cashier’s or certified cheque; or another security if indicated in the BDS.",
+  "citations": [
+   {
+    "page": 29,
+    "quote": "The Bid Security shall be in the form of: Pay Order, Call at Deposit, Bank Guarantee"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 29,
+    "text": "List of documents required along with the bid: No\nBDS Clause Number 6\nITB Number 11.1\nDocuments required / not required with bid submission [enter list of\ndocuments] Samples required / not required with the bid [Enter the names and\nnumber of samples]\nItems/Lots and their related documents:\nSee section items and Lots\nBDS Clause Number 7\nITB Number 12.1\nItems / Lots Specifications:\nsee section of items specifications.\nBDS Clause Number 8\nITB Number 15.6\nThe price shall be Fixed.\nBDS Clause Number 9\n...\nITB Number 16.1\nCurrency of the Bids shall be : PKR\nBDS Clause Number 10\nITB Number 17.1\nThe Bids/Bid Validity period shall be: 120 Days\nBDS Clause Number 11\nITB Number 18.1\nThe amount of Bid Security shall be as defined in Bid Security Section for items\nand lots given in BDS 6\nInstrument of Bid Security shall be in the Name of : Sui Southern Gas\nCompany Limited\nThe Bid Security shall be in the form of: Pay Order, Call at Deposit, Bank\nGuarantee\nITB Number 18.2\nPage 27 of 107"
+   }
+  ],
+  "raw": {
+   "answer": "Pay Order, Call at Deposit, Bank Guarantee; or bank guarantee, bank draft, irrevocable letter of credit; or cashier’s or certified cheque; or another security if indicated in the BDS.",
+   "citations": [
+    {
+     "page": 29,
+     "quote": "The Bid Security shall be in the form of: Pay Order, Call at Deposit, Bank Guarantee"
+    },
+    {
+     "page": 14,
+     "quote": "18.7 The Bid Security shall be denominated in the local currency or in\nanother freely convertible currency, and it shall be in the form\n...\nspecified in the BDS which shall be in any of the following:\na) a bank guarantee, a bank draft, an irrevocable letter of credit issued by a\nScheduled bank in the form provided in the Bidding Documents or another form\nacceptable to the Procuring Agency;\nb) a cashier’s or certified cheque; or\nc) another security if indicated in the BDS.\nThe Bid Security shall be valid for twenty-eight (28) days beyond the end of the"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    },
+    {
+     "claim": "claim 2",
+     "supported": false
+    }
+   ],
+   "correct": false,
+   "labeller": "Claude, blind to model",
+   "note": "adds the generic instruction list; the data sheet overrides it"
+  }
+ },
+ {
+  "id": "220: When is the last date to submit bids?",
+  "tender": 220,
+  "question": "When is the last date to submit bids?",
+  "answerable": true,
+  "answer": "Monday, December 7, 2026",
+  "citations": [
+   {
+    "page": 30,
+    "quote": "The deadline for Bids submission is: Monday, December 7, 2026 11:30 AM"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 30,
+    "text": "The address for submission of original bid security is [ Insert the address for bid\nsecurity submission]\nD. Submission of Bids\nBDS Clause Number 12\nITB Number 20.1\nBid shall be submitted online on EPADS v2.0 whereas hard copy of the bid\nsecurity should be submitted to the following;\nST-4/B, Block 14, Sir Shah Suleman Road, Gulshan-e-Iqbal, Karachi,\nPakistan before bid submission deadline.\nBids that are not submitted on EPADS v2.0 shall be disqualified.\n...\nThe deadline for Bids submission is: Monday, December 7, 2026 11:30 AM\nDay : Monday\nDate: Monday, December 7, 2026\nTime : 12:00 PM\nE. Opening and Evaluation of Bids\nBDS Clause Number 13\nITB Number 23.1\nThe Bids opening shall take place on EPADS v2.0.\nDay : Monday\nDate: Monday, December 7, 2026\nTime : 12:00 PM\nITB Number 29.2\nThe procuring agency shall consider the following:\nlump sum bid basis; or\nitems wise; or\nLot wise (contracts),\nITB Number 30.1\nPage 28 of 107"
+   }
+  ],
+  "raw": {
+   "answer": "Monday, December 7, 2026",
+   "citations": [
+    {
+     "page": 30,
+     "quote": "The deadline for Bids submission is: Monday, December 7, 2026 11:30 AM"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "220: How much is the performance guarantee?",
+  "tender": 220,
+  "question": "How much is the performance guarantee?",
+  "answerable": true,
+  "answer": "10.00% of the contract price",
+  "citations": [
+   {
+    "page": 53,
+    "quote": "The amount of performance guarantee shall be 10.00% of the contract price in acceptable form of Pay"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 53,
+    "text": "pay to the Procuring Agency as Liquidated Damages at a rate of 0.01% to 10.00% of the Contract value, in\naccordance with the extent of performance failure & the cost of investigating such incidents as judged by the\nAuthority.\nNumber of GC Clause 23\nPerformance Guarantee:\nInstrument of Performance Guarantee shall be in the Name of : Sui Southern Gas Company Limited\nThe amount of performance guarantee shall be 10.00% of the contract price in acceptable form of Pay\n...\nOrder, Call at Deposit, Bank Guarantee\nNumber of GC Clause 32\nPayment terms:\nPayment will be made to the Bidder against the procured Goods and services according to the actual invoice\nor running bills submitted by the Bidder against the services provided within the time given in the conditions\nof the contract.\nNumber of GC Clause 33\nCurrency of Payment:\nAll the payment to be released to the contractor/Bidder shall be in Pakistani Rupees.\nNumber of GC Clause 34\nIdentifying Defects:"
+   }
+  ],
+  "raw": {
+   "answer": "10.00% of the contract price",
+   "citations": [
+    {
+     "page": 53,
+     "quote": "The amount of performance guarantee shall be 10.00% of the contract price in acceptable form of Pay"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "220: What warranty must the server come with?",
+  "tender": 220,
+  "question": "What warranty must the server come with?",
+  "answerable": true,
+  "answer": "5 Years On Site comprehensive Warranty & Service",
+  "citations": [
+   {
+    "page": 75,
+    "quote": "5 Years On Site comprehensive Warranty & Service"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 75,
+    "text": "Tender Specifications\nType of Equipment: Server-Rackmount\nDetailed Snecification:\nDGM (I.T)\nITEM\nDETAILS\nForm Factor\nRack mount\nMm. Intel Xeon 5 1h Gen, Mm. 2 GHz or\nrocessor ic\nabove\nache\nMm. 16 MB Cache\n•.rocess'r core\nMin.02 x 16-Core\nProcessor sui.kct.\nMin.02\nChipset\nIntel C741 Chipset or above\nMemory\nMm. 256 GB RAM\nMin. 8x2.5\" hot-swap\nlmernil drive hays\n(NVMe/SATAISAS)\nRAID Controllers\nOnboard RAID Controller\nStorage\nMm. .2 x 400 GB SSD\nMm. 6 x 900GB SAS Drives\nNtrk interface\n...\n04 x gigabit RJ45 Ethernet Ports\nMm. 02 x 16Gb Dual Port Fiber Channel\n• BA Interface\nAdapter\nSR ports\nMm 03x USB 3.0\nWindows Server 2025 Standard Edition or\n• . perating system\nabove\n220 V Dual Power Supplies (Hot-plug)\n5 Years On Site comprehensive Warranty\n& Service\nI'\nI\nPage 73 of 107"
+   }
+  ],
+  "raw": {
+   "answer": "5 Years On Site comprehensive Warranty & Service",
+   "citations": [
+    {
+     "page": 75,
+     "quote": "5 Years On Site comprehensive Warranty & Service"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "124: What percentage bid security is needed?",
+  "tender": 124,
+  "question": "What percentage bid security is needed?",
+  "answerable": true,
+  "answer": "2%",
+  "citations": [
+   {
+    "page": 28,
+    "quote": "Bid Security of 02% in the form of bank draft/pay order in the name of \"Karachi Tools, Dies & Moulds Centre\" (BDS 18.1, 18.3). A Bid Securing Declaration is NOT applicable and will not be accepted in its place (BDS 18.1)."
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 28,
+    "text": "The Bidders may seek clarifications through EPADS v2.0: Clarification Date:\nSunday, December 6, 2026\nBDS Clause Number 5\nITB Number 8.1\nAny addendum, in case issued, shall be published on Karachi Tools Dies &\nMoulds Centre (KTDMC) (Karachi Tools Dies & Moulds Centre (KTDMC))\nwebsite  and on EPADS v2.0.\nBDS Clause Number 6\nITB Number9.1\nList of documents required along with the bid:\n1. Form 1: Form of Bid, duly filled, signed and stamped by the authorized\n...\n4. Bid Security of 02% in the form of bank draft/pay order in the name of\n\"Karachi Tools, Dies & Moulds Centre\" (BDS 18.1, 18.3). A Bid Securing\nDeclaration is NOT applicable and will not be accepted in its place (BDS 18.1).\nUpload a scanned copy via EPADS; the original must be received by the\nKTDMC Purchase Department before the bid submission deadline (BDS 23.1).\n5. Power of Attorney: General Power of Attorney authorizing the signatory of\nthe Bidder to submit the bid (ITB 11.1(f), BDS 20.2)."
+   }
+  ],
+  "raw": {
+   "answer": "2%",
+   "citations": [
+    {
+     "page": 28,
+     "quote": "Bid Security of 02% in the form of bank draft/pay order in the name of \"Karachi Tools, Dies & Moulds Centre\" (BDS 18.1, 18.3). A Bid Securing Declaration is NOT applicable and will not be accepted in its place (BDS 18.1)."
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "124: What is the bid validity period?",
+  "tender": 124,
+  "question": "What is the bid validity period?",
+  "answerable": true,
+  "answer": "90 Days",
+  "citations": [
+   {
+    "page": 29,
+    "quote": "The Bids/Bid Validity period shall be: 90 Days"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 29,
+    "text": "Currency of the Bids shall be : PKR\nBDS Clause Number 13\nITB Number 16.1\nThe Bids/Bid Validity period shall be: 90 Days\nBDS Clause Number 14\nITB Number 17.1\nThe amount of Bid Security shall be as defined in Bid Security Section for items\nand lots given\nInstrument of Bid Security Shall be in the Name of : Karachi Tools, Dies &\nMoulds Centre\nThe Bid Security shall be in the form of: Pay Order, Demand Draft\nPage 26 of 94"
+   }
+  ],
+  "raw": {
+   "answer": "90 Days",
+   "citations": [
+    {
+     "page": 29,
+     "quote": "The Bids/Bid Validity period shall be: 90 Days"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "124: By when do bids have to be submitted?",
+  "tender": 124,
+  "question": "By when do bids have to be submitted?",
+  "answerable": true,
+  "answer": "Wednesday, December 9, 2026 10:30 AM",
+  "citations": [
+   {
+    "page": 30,
+    "quote": "The deadline for Bids submission is: Wednesday, December 9, 2026 10:30 AM"
+   },
+   {
+    "page": 4,
+    "quote": "must be submitted through EPADS v2.0 on or before Wednesday, December 9, 2026 10:30 AM."
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 30,
+    "text": "BDS Clause Number 15\nITB Number 17.3\nThe Bids security shall be valid for twenty-eight (28) days beyond the expiry of\nthe Bids validity period specified in the bidding documents,  for example the bid\nvalidity is 180 days so the bid security shall be valid for  180+28 = 208 days.\nBDS Clause Number 16\nITB Number 18.1\nAlternative Bids to the requirements of the bidding documents will not be\npermitted.\nD. Submission of Bids\nBDS Clause Number 17\nITB Number 21.1\n...\nBid shall be submitted online on EPADS v2.0 whereas hard copy of the bid\nsecurity should be submitted to the following;\nSector 38, NC No.24 Korangi Creek, Industrial Park, Adjacent to PRL,\nKorangi Sub-Division, Korangi (District), Karachi (Division), Sindh\n(Province).\nBids that are not submitted on EPADS v2.0 shall be disqualified.\nThe deadline for Bids submission is: Wednesday, December 9, 2026 10:30\nAM\nE. Opening and Evaluation of Bids\nBDS Clause Number 18\nITB Number 26.1"
+   },
+   {
+    "page": 4,
+    "text": "with the Public Procurement Rules, 2026  and any Regulations, and\nInstructions issued by the Authority (from time to time).\n4. All Bids must be accompanied by a Bid Security described in Bid Security\nSection in Bidding Document in the form of  Pay Order, Demand Draft or\nBid Securing Declaration on the prescribed format described.\n5. E-Bidding documents, containing detailed terms & conditions, specifications\nand requirements etc. are available on e-Pak Acquisition and Disposal\nSystem\n(EPADS)\nat\n...\nhttps://epads.gov.pk/opportunities/federal/procurements/204378.\n6. The e-bids, prepared in accordance with the instructions in the e-Bidding\ndocuments, must be submitted through EPADS v2.0 on or before\nWednesday, December 9, 2026 10:30 AM. E-bids will be opened on the\nsame day at Wednesday, December 9, 2026 11:00 AM. Manual\nsubmission of Bids shall not be entertained.  Those vendors who have not yet\nPage 1 of 94"
+   }
+  ],
+  "raw": {
+   "answer": "Wednesday, December 9, 2026 10:30 AM",
+   "citations": [
+    {
+     "page": 30,
+     "quote": "The deadline for Bids submission is: Wednesday, December 9, 2026 10:30 AM"
+    },
+    {
+     "page": 4,
+     "quote": "must be submitted through EPADS v2.0 on or before Wednesday, December 9, 2026 10:30 AM."
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "124: How many years of experience in similar services are needed?",
+  "tender": 124,
+  "question": "How many years of experience in similar services are needed?",
+  "answerable": true,
+  "answer": "5 years",
+  "citations": [
+   {
+    "page": 96,
+    "quote": "The Applicant must have the minimum (5) years of experience in providing similar services."
+   },
+   {
+    "page": 33,
+    "quote": "The Applicant must have the minimum (5) years of experience in providing similar services."
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 96,
+    "text": "Verification shall be done using FBR\nOnline Verification (Copy required).\n7\nThe Applicant must have the\nminimum (5) years of experience in\nproviding similar services.\nCertificate\nof\nincorporation\nand\nMinimum 5 Orders/Copies of Contracts\nor Service orders issued by clients (One\nof them should be 5 year earlier).\n8\nA signed and stamped undertaking is\nrequired by the applicants that their\nsupply/services\ncompletely\ncomplies with all the requirements\nmentioned in the Schedule of\nRequirement."
+   },
+   {
+    "page": 33,
+    "text": "The Applicant must be registered with Income Tax and Sales Tax Departments. Supporting Evidence: Certificate of\nregistration with Income Tax & Sales Tax required.\nYes\nThe Applicant must be on Active Tax Payer List maintained by FBR. Supporting Evidence: Verification shall be done\nusing FBR Online Verification (Copy required).\nYes\nThe Applicant must have the minimum (5) years of experience in providing similar services. Supporting Evidence:\n...\nCertificate of incorporation and Minimum 5 Orders/Copies of Contracts or Service orders issued by clients (One of\nthem should be 5 year earlier).\nYes\nA signed and stamped undertaking is required by the applicants that their supply/services completely complies with\nall the requirements mentioned in the Schedule of Requirement. Supporting Evidence: Signed and stamped on\nForm of Bid.\nYes\nThe Applicant must not be blacklisted by any government or bi-lateral/multi-lateral financial institution/any"
+   }
+  ],
+  "raw": {
+   "answer": "5 years",
+   "citations": [
+    {
+     "page": 96,
+     "quote": "The Applicant must have the minimum (5) years of experience in providing similar services."
+    },
+    {
+     "page": 33,
+     "quote": "The Applicant must have the minimum (5) years of experience in providing similar services."
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "124: Does the insurer need authorization from SECP?",
+  "tender": 124,
+  "question": "Does the insurer need authorization from SECP?",
+  "answerable": true,
+  "answer": "Yes. The insurer must be authorized by SECP to carry on Takaful business in Pakistan, evidenced by a Certificate of authorization to carry on Takaful business as Takaful Operator or as Window Takaful Operator.",
+  "citations": [
+   {
+    "page": 32,
+    "quote": "Authorized by SECP to carry on Takaful business in Pakistan. Supporting Evidence: Certificate of authorization to carry on Takaful business as Takaful Operator or as Window Takaful Operator."
+   },
+   {
+    "page": 96,
+    "quote": "Authorized by SECP to carry on\nTakaful business in Pakistan.\nCertificate of authorization to carry\non Takaful business as Takaful\nOperator or as Window Takaful\nOperator."
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 32,
+    "text": "Eligibility Criteria\nAll Active Taxpayers shall be eligible to participate in the procurement process, unless expressly excluded or otherwise restricted\nunder the Eligibility Criteria specified by the Procuring Agency.\nRequired Registration\nFBR (NTN)\nFBR (GSTN)\nSECP\nEligibility Criteria\nDocument\nAuthorized by SECP to carry on Takaful business in Pakistan. Supporting Evidence: Certificate of authorization to\ncarry on Takaful business as Takaful Operator or as Window Takaful Operator.\nYes\n...\nApplicant must be a Shariah Compliant company. Supporting Evidence: i) Valid Shariah Compliance Certificate\nissued by Independent Reasonable Assurance Report. ii) Latest Shariah Review Report is issued by Shariah Advisor.\nYes\nInsurer Financial Strength (IFS) Rating by PACRA/ VIS must be “AA+” or Better. Supporting Evidence:\nCertificate/proof to be attached.\nYes\nTotal Equity as per the latest Audited Financial Statements shall not be less than PKR One billion. Supporting"
+   },
+   {
+    "page": 96,
+    "text": "Tender No. 167/KTDMC/2026-27\nForm 3: Form of Qualification Information\nSr.\nNo.\nRequirements\nSupporting Evidence\nEvidence\nattached\n(Yes / No)\n1\nAuthorized by SECP to carry on\nTakaful business in Pakistan.\nCertificate of authorization to carry\non Takaful business as Takaful\nOperator or as Window Takaful\nOperator.\n2\nApplicant must be a Shariah\nCompliant company.\ni) Valid Shariah Compliance\nCertificate issued by Independent\nReasonable Assurance Report.\nii) Latest Shariah Review Report is\n...\nissued by Shariah Advisor.\n3\nInsurer Financial Strength (IFS)\nRating by PACRA/ VIS must be\n“AA+” or Better.\nCertificate/proof to be attached.\n4\nTotal Equity as per the latest\nAudited Financial Statements\nshall not be less than PKR One\nbillion.\nAttached latest Audited Financial\nStatements.\n5\nThe Applicant must be registered\nwith Income Tax and Sales Tax\nDepartments.\nCertificate of registration with Income\nTax & Sales Tax required.\n6\nThe Applicant must be on Active\nTax Payer List maintained by FBR."
+   }
+  ],
+  "raw": {
+   "answer": "Yes. The insurer must be authorized by SECP to carry on Takaful business in Pakistan, evidenced by a Certificate of authorization to carry on Takaful business as Takaful Operator or as Window Takaful Operator.",
+   "citations": [
+    {
+     "page": 32,
+     "quote": "Authorized by SECP to carry on Takaful business in Pakistan. Supporting Evidence: Certificate of authorization to carry on Takaful business as Takaful Operator or as Window Takaful Operator."
+    },
+    {
+     "page": 96,
+     "quote": "Authorized by SECP to carry on\nTakaful business in Pakistan.\nCertificate of authorization to carry\non Takaful business as Takaful\nOperator or as Window Takaful\nOperator."
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "124: What performance guarantee must the winner provide?",
+  "tender": 124,
+  "question": "What performance guarantee must the winner provide?",
+  "answerable": true,
+  "answer": "The winner must furnish a Performance Guarantee equal to 10.00% of the contract price, in an acceptable form of Pay Order or Bank Guarantee.",
+  "citations": [
+   {
+    "page": 31,
+    "quote": "The Performance guarantee shall: 10.00%. The Performance Guarantee shall be acceptable in the form of: Pay Order, Bank Guarantee"
+   },
+   {
+    "page": 56,
+    "quote": "Instrument of Performance Guarantee shall be in the Name of : Karachi Tools, Dies & Moulds Centre\nThe amount of performance guarantee shall be 10.00% of the contract price in acceptable form of Pay Order,\nBank Guarantee"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 31,
+    "text": "Selection technique adopted will be: Least Cost Based Selection (LCBS)\nsee Evaluation Criteria\nF. Award of Contract\nBDS Clause Number 20\nITB Number 49.1\nThe Performance guarantee shall: 10.00%.\nThe Performance Guarantee shall be acceptable in the form of: Pay Order,\nBank Guarantee\nBDS Clause Number 21\nITB Number 51.1\nArbitrator shall be appointed by mutual consent of the both parties.\nG. Review of Procurement Decisions\nBDS Clause Number 22\nITB Number 53.1"
+   },
+   {
+    "page": 56,
+    "text": "The Procuring Agency reserves the right to determine on a case-by-case basis whether the Bidder should be\ndisqualified from providing goods or services due to a conflict of a nature described in Clause GCC 16.\nNumber of GC Clause 20\nLiquidated Damages\nIf the Bidder fails to provide services as required under the contract or in case of any data loss/data breach or\nany incident compromising the data security or other such failures related to any services, the Bidder shall\n...\npay to the Procuring Agency as Liquidated Damages at a rate of 0.10% to 10.00% of the Contract value, in\naccordance with the extent of performance failure & the cost of investigating such incidents as judged by the\nAuthority.\nNumber of GC Clause 21\nPerformance Guarantee:\nInstrument of Performance Guarantee shall be in the Name of : Karachi Tools, Dies & Moulds Centre\nThe amount of performance guarantee shall be 10.00% of the contract price in acceptable form of Pay Order,\nBank Guarantee"
+   }
+  ],
+  "raw": {
+   "answer": "The winner must furnish a Performance Guarantee equal to 10.00% of the contract price, in an acceptable form of Pay Order or Bank Guarantee.",
+   "citations": [
+    {
+     "page": 31,
+     "quote": "The Performance guarantee shall: 10.00%. The Performance Guarantee shall be acceptable in the form of: Pay Order, Bank Guarantee"
+    },
+    {
+     "page": 56,
+     "quote": "Instrument of Performance Guarantee shall be in the Name of : Karachi Tools, Dies & Moulds Centre\nThe amount of performance guarantee shall be 10.00% of the contract price in acceptable form of Pay Order,\nBank Guarantee"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "22: For how many days must bids remain valid?",
+  "tender": 22,
+  "question": "For how many days must bids remain valid?",
+  "answerable": true,
+  "answer": "Not stated in the document.",
+  "citations": [],
+  "cited_passages": [],
+  "raw": {
+   "answer": "120 Days",
+   "citations": [
+    {
+     "page": 16,
+     "quote": "16.1 The Bids/Bid Validity period shall be: 120 Days"
+    }
+   ]
+  }
+ },
+ {
+  "id": "22: What form must the bid security take?",
+  "tender": 22,
+  "question": "What form must the bid security take?",
+  "answerable": true,
+  "answer": "Bank Guarantee",
+  "citations": [
+   {
+    "page": 36,
+    "quote": "The Bid Security shall be in the form of: Bank Guarantee"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 36,
+    "text": "11.\n11.5\n&\n13.5\nThe price shall be Fixed.\nThe bid price shall be adjusted in accordance\nwith Appendix provided – Formula for Price\nAdjustment.\n12.\n14.1\nCurrency of the Bids shall be : PKR\n13.\n16.1\nThe Bids/Bid Validity period shall be: 120 Days\n14.\n17.1\nThe amount of Bid Security shall be as defined\nin Bid Security Section for items and lots given\nin BDS 6\n15.\n17.2\nThe Bid Security shall be in the form of: Bank\nGuarantee\n16.\n15.1\nAlternative Bids to the requirements of the\n...\nbidding documents willnot be permitted.\nD. Submission of Bids\n17.\n18.1\n&\n21.1\nBid shall be submitted online on EPADS v2.0\nwhereas hard copy of the bid security should be\nsubmitted to the following;\nStreet # 57, Bazar # 8, Sector G-6/4.,\nIslamabad Capital Territory\nBids that are not submitted on EPADS v2.0 shall\nbe disqualified.\nThe deadline for Bids submission is: Friday,\nDecember 11, 2026 10:30 AM\nE. Opening and Evaluation of Bids\nPage 34 of 94"
+   }
+  ],
+  "raw": {
+   "answer": "Bank Guarantee",
+   "citations": [
+    {
+     "page": 36,
+     "quote": "The Bid Security shall be in the form of: Bank Guarantee"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "22: What is the closing date for bids?",
+  "tender": 22,
+  "question": "What is the closing date for bids?",
+  "answerable": true,
+  "answer": "Not stated in the document.",
+  "citations": [],
+  "cited_passages": [],
+  "raw": {
+   "answer": "Friday, December 11, 2026 10:30 AM",
+   "citations": [
+    {
+     "page": 16,
+     "quote": "The deadline for Bids submission is: Friday, December 11, 2026 10:30 AM"
+    }
+   ]
+  }
+ },
+ {
+  "id": "142: When is the bid submission deadline?",
+  "tender": 142,
+  "question": "When is the bid submission deadline?",
+  "answerable": true,
+  "answer": "Thursday, December 10, 2026 09:30 AM",
+  "citations": [
+   {
+    "page": 39,
+    "quote": "The deadline for Bids submission is: Thursday, December 10, 2026 09:30 AM"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 39,
+    "text": "D. Submission of Bids\n17.\n18.1\n&\n21.1\nBid shall be submitted online on EPADS v2.0\nwhereas hard copy of the bid security should be\nsubmitted to the following;\nNew IESCO Building adjacent to Rawal Grid\nStation, Kashmir Chowk, Islamabad, ICT.,\nIslamabad Capital Territory\nBids that are not submitted on EPADS v2.0 shall\nbe disqualified.\nThe deadline for Bids submission is: Thursday,\nDecember 10, 2026 09:30 AM\nE. Opening and Evaluation of Bids\n18.\n24.1\nThe Bids opening shall take place on EPADS v2.0\n."
+   }
+  ],
+  "raw": {
+   "answer": "Thursday, December 10, 2026 09:30 AM",
+   "citations": [
+    {
+     "page": 39,
+     "quote": "The deadline for Bids submission is: Thursday, December 10, 2026 09:30 AM"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "142: How long is the bid validity period?",
+  "tender": 142,
+  "question": "How long is the bid validity period?",
+  "answerable": true,
+  "answer": "Not stated in the document.",
+  "citations": [],
+  "cited_passages": [],
+  "raw": {
+   "answer": "179 Days",
+   "citations": [
+    {
+     "page": 38,
+     "quote": "13.16.1 The Bids/Bid Validity period shall be: 179 Days"
+    }
+   ]
+  }
+ },
+ {
+  "id": "142: Which instruments are accepted as bid security?",
+  "tender": 142,
+  "question": "Which instruments are accepted as bid security?",
+  "answerable": true,
+  "answer": "Bid Security or Bid Securing Declaration (in accordance with the Form of the Bid Security or Bid Securing Declaration included in Schedule to Bid or another form approved by the Procuring agency/Employer).",
+  "citations": [
+   {
+    "page": 18,
+    "quote": "16.3. The Bid Security or Bid Securing Declaration shall be in accordance with the Form of the Bid Security or Bid Securing Declaration included in Schedule to Bid or another form approved by the Procuring agency/Employer prior to the bid submission."
+   },
+   {
+    "page": 17,
+    "quote": "Until the development of functionality of auto verification of financial instrument in EPADS, the scanned copy of bid security or bid securing declaration, as the case may be, shall be uploaded on E-PADS whereas the original instrument to be submitted to the procuring agency before closing of bid submission deadline, failing which shall result in rejection of Bid as non-responsive."
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 17,
+    "text": "demonstrate the adequacy of the bidder’s proposal to meet the work\nrequirements and the completion time.\n15. Bid Validity Period\n15.1. Bids shall remain valid for the period specified in the BDS after the bid\nsubmission deadline prescribed by the Procuring agency/Employer. A bid\nvalid\nfor\na\nshorter\nperiod\nshall\nbe\nrejected\nby\nthe\nProcuring\nagency/Employer as non-responsive. The period of bid validity will be\ndetermined from the complementary bid securing instrument i.e. the expiry\n...\npackage for which he is submitting his bid.\nUntil the development of functionality of auto verification of financial\ninstrument in EPADS, the scanned copy of bid security or bid securing\ndeclaration, as the case may be, shall be uploaded on E-PADS whereas the\noriginal instrument to be submitted to the procuring agency before closing\nof bid submission deadline, failing which shall result in rejection of Bid as\nnon-responsive.\n16.2. The Bid Security shall be denominated in the local currency or in"
+   },
+   {
+    "page": 18,
+    "text": "16.2.3. Another security as indicated in the BDS.\n16.3. The Bid Security or Bid Securing Declaration shall be in accordance\nwith the Form of the Bid Security or Bid Securing Declaration included in\nSchedule\nto\nBid\nor\nanother\nform\napproved\nby\nthe\nProcuring\nagency/Employer prior to the bid submission.\n16.4. The Bid Security shall be payable promptly upon written demand by\nthe Procuring agency/Employer in case any of the conditions listed in ITB\n16.9 are invoked.\n...\nagency/Employer pursuant to ITB 15. The Procuring agency/Employer shall\nmake no claim to the amount of the Bid Security, and shall promptly return\nthe Bid Security document, after whichever of the following that occurs\nearliest:\n16.6.1. The expiry of the Bid Security;\nPage 15 of 88"
+   }
+  ],
+  "raw": {
+   "answer": "Bid Security or Bid Securing Declaration (in accordance with the Form of the Bid Security or Bid Securing Declaration included in Schedule to Bid or another form approved by the Procuring agency/Employer).",
+   "citations": [
+    {
+     "page": 18,
+     "quote": "16.3. The Bid Security or Bid Securing Declaration shall be in accordance with the Form of the Bid Security or Bid Securing Declaration included in Schedule to Bid or another form approved by the Procuring agency/Employer prior to the bid submission."
+    },
+    {
+     "page": 17,
+     "quote": "Until the development of functionality of auto verification of financial instrument in EPADS, the scanned copy of bid security or bid securing declaration, as the case may be, shall be uploaded on E-PADS whereas the original instrument to be submitted to the procuring agency before closing of bid submission deadline, failing which shall result in rejection of Bid as non-responsive."
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": false,
+   "labeller": "Claude, blind to model",
+   "note": "misses the instruments named in the data sheet"
+  }
+ },
+ {
+  "id": "142: What annual turnover evidence do we have to provide?",
+  "tender": 142,
+  "question": "What annual turnover evidence do we have to provide?",
+  "answerable": true,
+  "answer": "Annual Turnover Report (Audit Report) last 03 financial years (upto 30th June 2026) duly",
+  "citations": [
+   {
+    "page": 37,
+    "quote": "Annual Turnover Report (Audit Report) last 03 financial years (upto 30th June 2026) duly"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 37,
+    "text": "4. 4. Engg. Firm/Company registered with FBR\nhave General Sales Tax (GST) with “Active”\nstatus (Fresh status after publication of this\nNIT).\n5. 5. Engg. Firm/Company registered with\nPunjab Revenue Authority (PRA) with “Active”\nstatus (Fresh status after publication of this\nNIT).\n6. 6. Engg. Firm/Company will provide the fresh\nbank statement with balance upto 25% of the\nBOQ cost issued by the respective commercial\nbanks after publication of this NIT.\n7. 7. Engg. Firm/Company shall furnish income\n...\ntax returns filed at the FBR for FY 2025-26.\n8. 8. Engg. Firm/Company successfully\ncompleted similar nature of work in any DISCO\n(OR) Successfully completed similar nature of\nwork in any Govt./Semi Govt.\norganization/Autonomous body/Private Housing\nsector and successfully handed over to\nconcerned DISCO (Performance / Work Order).\n9. 9. Annual Turnover Report (Audit Report) last\n03 financial years (upto 30th June 2026) duly\nPage 34 of 88"
+   }
+  ],
+  "raw": {
+   "answer": "Annual Turnover Report (Audit Report) last 03 financial years (upto 30th June 2026) duly",
+   "citations": [
+    {
+     "page": 37,
+     "quote": "Annual Turnover Report (Audit Report) last 03 financial years (upto 30th June 2026) duly"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "59: What is the final date for submitting our bid?",
+  "tender": 59,
+  "question": "What is the final date for submitting our bid?",
+  "answerable": true,
+  "answer": "December 2, 2026",
+  "citations": [
+   {
+    "page": 31,
+    "quote": "The deadline for Bids submission is: Wednesday, December 2, 2026 03:00 PM"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 31,
+    "text": "D. Submission of Bids\nBDS Clause Number 12\nITB Number 20.1\nBid shall be submitted online on EPADS v2.0 whereas hard copy of the bid\nsecurity should be submitted to the following;\nCapital Spread Camp (PHQ), Near Tajo Bibi Girls College Railway Street,\nNowshehra Road, Charsadda, Charsadda (District), Peshawar Division\n(Division), Khyber Pakhtunkhwa (KP) (Province). before bid submission\ndeadline.\nBids that are not submitted on EPADS v2.0 shall be disqualified.\n...\nThe deadline for Bids submission is: Wednesday, December 2, 2026 03:00\nPM\nDay : Wednesday\nDate: Wednesday, December 2, 2026\nTime : 03:30 PM\nE. Opening and Evaluation of Bids\nBDS Clause Number 13\nITB Number 23.1\nThe Bids opening shall take place on EPADS v2.0.\nDay : Wednesday\nDate: Wednesday, December 2, 2026\nTime : 03:30 PM\nITB Number 29.2\nThe procuring agency shall consider the following:\nlump sum bid basis; or\nitems wise; or\nLot wise (contracts),\nITB Number 30.1\nPage 28 of 79"
+   }
+  ],
+  "raw": {
+   "answer": "December 2, 2026",
+   "citations": [
+    {
+     "page": 31,
+     "quote": "The deadline for Bids submission is: Wednesday, December 2, 2026 03:00 PM"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "59: What is the validity period of the bid?",
+  "tender": 59,
+  "question": "What is the validity period of the bid?",
+  "answerable": true,
+  "answer": "60 Days",
+  "citations": [
+   {
+    "page": 30,
+    "quote": "The Bids/Bid Validity period shall be: 60 Days"
+   },
+   {
+    "page": 14,
+    "quote": "17.2 Bids shall remain valid for the period specified in the BDS after the Bid submission deadline prescribed by the Procuring Agency. A Bid valid for a shorter period shall be rejected by the Procuring Agency as non-responsive."
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 30,
+    "text": "Currency of the Bids shall be : PKR\nBDS Clause Number 10\nITB Number 17.1\nThe Bids/Bid Validity period shall be: 60 Days\nBDS Clause Number 11\nITB Number 18.1\nThe amount of Bid Security shall be as defined in Bid Security Section for items\nand lots given in BDS 6\nInstrument of Bid Security shall be in the Name of : Sui Northern Gas\nPipelines Limited (SNGPL)\nThe Bid Security shall be in the form of: Pay Order, Banker's Cheque, Call at\nDeposit, Demand Draft\nITB Number 18.2\n...\nThe address for submission of original bid security is [ Insert the address for bid\nsecurity submission]\nPage 27 of 79"
+   },
+   {
+    "page": 14,
+    "text": "an adjustable price will be treated as non-responsive and shall be rejected.\n16. Bids Currencies\n16.1 Prices shall be quoted in Pakistani Rupees unless otherwise specified in the\nBDS in accordance with Rule 42 (2) of the Public Procurement Rules, 2026.\n17. Bids Validity Period\n17.1 Such extensions may be more than one time but the total period of such\nextension shall not exceed the original bid validity period.\n17.2 Bids shall remain valid for the period specified in the BDS after the Bid\n...\nsubmission deadline prescribed by the Procuring Agency. A Bid valid for a\nshorter period shall be rejected by the Procuring Agency as non-responsive. The\nperiod of Bid validity will be determined from the complementary Bid securing\ninstrument, i.e. the expiry period of Bid Security or Bids Securing Declaration as\nthe case may be.\nThe procuring agency shall ordinarily be under an obligation to process and\nevaluate the bid and to issue letter of award within the stipulated bid validity\nperiod."
+   }
+  ],
+  "raw": {
+   "answer": "60 Days",
+   "citations": [
+    {
+     "page": 30,
+     "quote": "The Bids/Bid Validity period shall be: 60 Days"
+    },
+    {
+     "page": 14,
+     "quote": "17.2 Bids shall remain valid for the period specified in the BDS after the Bid submission deadline prescribed by the Procuring Agency. A Bid valid for a shorter period shall be rejected by the Procuring Agency as non-responsive."
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "59: How much performance guarantee is required?",
+  "tender": 59,
+  "question": "How much performance guarantee is required?",
+  "answerable": true,
+  "answer": "The amount of performance guarantee shall be 10.00% of the contract price.",
+  "citations": [
+   {
+    "page": 60,
+    "quote": "The amount of performance guarantee shall be 10.00% of the contract price in acceptable form of Pay Order, Banker's Cheque, Call at Deposit, Demand Draft"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 60,
+    "text": "Liquidated Damages\nIf the Bidder fails to provide services as required under the contract or in case of any data loss/data breach or\nany incident compromising the data security or other such failures related to any services, the Bidder shall\npay to the Procuring Agency as Liquidated Damages at a rate of 0.14% to 10.00% of the Contract value, in\naccordance with the extent of performance failure & the cost of investigating such incidents as judged by the\nAuthority.\nNumber of GC Clause 23\n...\nPerformance Guarantee:\nInstrument of Performance Guarantee shall be in the Name of : Sui Northern Gas Pipelines Limited\n(SNGPL)\nThe amount of performance guarantee shall be 10.00% of the contract price in acceptable form of Pay\nOrder, Banker's Cheque, Call at Deposit, Demand Draft\nNumber of GC Clause 32\nPayment terms:\nPayment will be made to the Bidder against the procured Goods and services according to the actual invoice"
+   }
+  ],
+  "raw": {
+   "answer": "The amount of performance guarantee shall be 10.00% of the contract price.",
+   "citations": [
+    {
+     "page": 60,
+     "quote": "The amount of performance guarantee shall be 10.00% of the contract price in acceptable form of Pay Order, Banker's Cheque, Call at Deposit, Demand Draft"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "59: What is the last date for seeking clarifications?",
+  "tender": 59,
+  "question": "What is the last date for seeking clarifications?",
+  "answerable": true,
+  "answer": "Sunday, November 29, 2026",
+  "citations": [
+   {
+    "page": 29,
+    "quote": "The Bidders may seek clarifications through EPADS v2.0 : Clarification Date: Sunday, November 29, 2026"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 29,
+    "text": "JV/Consortium or Association Allowed: No\nNumber of JV/Consortium Members: Nil\nsee section of eligibility criteria.\nB. Bidding Documents\nBDS Clause Number 4\nITB Clause Number 4.1\nEligible goods and related services [Enter requirements for eligible goods and\nrelated services, if any]\nITB Number 8.1\nThe Bidders may seek clarifications through EPADS v2.0 : Clarification Date:\nSunday, November 29, 2026\nITB Number 8.2\nThe Bidders may seek clarifications through EPADS v2.0 : Clarification Date:\n...\nSunday, November 29, 2026\nITB Number 8.3\nThe Bidders may seek clarifications through EPADS v2.0 : Clarification Date:\nSunday, November 29, 2026\nITB Number 8.5\nPre-bid meeting will be/will not be held [Tick the appropriate] If yes write down\nthe time, and date of the pre-Bid meeting:\n[The meeting should take place not later than one weeks before the deadline for\nBid submission.]\nC. Preparation of Bids\nBDS Clause Number 5\nITB Number 10.1"
+   }
+  ],
+  "raw": {
+   "answer": "Sunday, November 29, 2026",
+   "citations": [
+    {
+     "page": 29,
+     "quote": "The Bidders may seek clarifications through EPADS v2.0 : Clarification Date: Sunday, November 29, 2026"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "7: How much earnest money do registered firms pay?",
+  "tender": 7,
+  "question": "How much earnest money do registered firms pay?",
+  "answerable": true,
+  "answer": "2% of the quoted value, subject to maximum ceiling of Rs. 0.500 Million.",
+  "citations": [
+   {
+    "page": 27,
+    "quote": "Rates FOR Contract. The rate of earnest money and its maximum ceiling for different categories of firms would be as under:-\n(i)\nRegistered/Indexed/Pre-Qualified Firms. 2% of the quoted value\nsubject to maximum ceiling of Rs. 0.500 Million."
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 27,
+    "text": "Commercial Offer: Only those firms how are cleared technically will be\nconsidered for commercial offer. Accordingly commercial offer of only selected\nfirms for accepted brands will be considered for award of contract based on the\nprinciple of “Lowest technically evaluated bid”.\n12.\nEarnest Money/Tender Bond:- Your tender must be accompanied by a Call\nDeposit Receipt (CDR) in favor of CMA (DP), Rawalpindi for the following amounts.\na.\n...\nRates FOR Contract. The rate of earnest money and its maximum ceiling\nfor different categories of firms would be as under:-\n(i)\nRegistered/Indexed/Pre-Qualified Firms. 2% of the quoted value\nsubject to maximum ceiling of Rs. 0.500 Million.\n(ii)\nRegistered/Pre-Qualified but Un-indexed Firms. 3% of the\nquoted value subject to maximum ceiling of Rs. 0.750 Million.\n(iii)\nUnregistered/not Pre-Qualified/Un-indexed Firms. 5% of the\nquoted value subject to maximum ceiling of Rs. 1.000 Million."
+   }
+  ],
+  "raw": {
+   "answer": "2% of the quoted value, subject to maximum ceiling of Rs. 0.500 Million.",
+   "citations": [
+    {
+     "page": 27,
+     "quote": "Rates FOR Contract. The rate of earnest money and its maximum ceiling for different categories of firms would be as under:-\n(i)\nRegistered/Indexed/Pre-Qualified Firms. 2% of the quoted value\nsubject to maximum ceiling of Rs. 0.500 Million."
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "7: What are the payment terms?",
+  "tender": 7,
+  "question": "What are the payment terms?",
+  "answerable": true,
+  "answer": "80% on inspection note (after successful acceptance/ inspection of stores) & 20%  after issuance of CRV.",
+  "citations": [
+   {
+    "page": 27,
+    "quote": "80% on inspection note (after successful acceptance/ inspection of stores) & 20%  after issuance of CRV."
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 27,
+    "text": "27\nTerms & Conditions\n1.\nGeneral Instructions.\nAs per Annex-B and Annex-C of DP-2.\n2.\nTerms of Payment.\n80% on inspection note (after successful\nacceptance/ inspection of stores) & 20%  after issuance of CRV.\n3.\nOrigin of Stores.\nTo be indicated by firm\n4.\nName of Manufacturer/ Brands. To be indicated by firm\n5.\nTechnical Scrutiny Report.\nRequired.\n6.\nDelivery Period.\n1st July 2027 to 30 June 2028 (As per Annex-B of\nDP-2).\n7\nTrade Link. Trade link between firm and OEM\n8.\nCurrency.\nPak Rupees.\n9."
+   }
+  ],
+  "raw": {
+   "answer": "80% on inspection note (after successful acceptance/ inspection of stores) & 20%  after issuance of CRV.",
+   "citations": [
+    {
+     "page": 27,
+     "quote": "80% on inspection note (after successful acceptance/ inspection of stores) & 20%  after issuance of CRV."
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "7: During what period must the stores be delivered?",
+  "tender": 7,
+  "question": "During what period must the stores be delivered?",
+  "answerable": true,
+  "answer": "Not stated in the document.",
+  "citations": [],
+  "cited_passages": [],
+  "raw": {
+   "answer": "FY 2027-28 (1st July 2027 to 30 June 2028)",
+   "citations": [
+    {
+     "page": 31,
+     "quote": "Medicines will be demanded and delivered as per supply order on quarterly basis or as and when required during: FY 2027-28 (1st July 2027 to 30 June 2028. Mode of delivery shall be Supply Order Based (SOB)."
+    }
+   ]
+  }
+ },
+ {
+  "id": "7: What are the liquidated damages for late supply?",
+  "tender": 7,
+  "question": "What are the liquidated damages for late supply?",
+  "answerable": true,
+  "answer": "Liquidated damages are 1% to 2% per month of the value of stores delivered late, with a maximum penalty of 10% of the total value; a grace period of 21 days against 1st supply order and 15 days against subsequent scheduled/supply order is admissible.",
+  "citations": [
+   {
+    "page": 14,
+    "quote": "Liquidated Damages upto 2% per month\nare liable to be imposed on the suppliers by the purchaser in accordance with\nDPP&I-35 (revised 2024), if the stores supplied after the expiry of the delivery\ndate without any valid reasons. Total value of LD shall not exceed 10% of the\ncontract value.  Grace period of 21 x days against 1st supply order and 15 x days\nagainst subsequent scheduled/ supply order is admissible."
+   },
+   {
+    "page": 32,
+    "quote": "In case of late delivery of stores, LD charges will be imposed as per DPP&I-35 (Revised 2024) @ 1% to 2% per month of the value of stores delivered late. However, maximum penalty shall not exceed 10% of the total value of such stores."
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 14,
+    "text": "Decision of Secy (Ministry of Defence shall be final and binding on\nboth the parties.\nd.\nIn course of arbitration, the contract shall be continuously be\nexecuted except that part which is under arbitration.\ne.\nAll proceedings under this clause shall be conducted in English\nlanguage and in writing.\n29.\nCourt of Jurisdiction.\nIn case of any dispute only court of jurisdiction\nat Rawalpindi, Pakistan shall have jurisdiction to decide the matter.\n30.\nLiquidated Damages(LD).\n...\nLiquidated Damages upto 2% per month\nare liable to be imposed on the suppliers by the purchaser in accordance with\nDPP&I-35 (revised 2024), if the stores supplied after the expiry of the delivery\ndate without any valid reasons. Total value of LD shall not exceed 10% of the\ncontract value.  Grace period of 21 x days against 1st supply order and 15 x days\nagainst subsequent scheduled/ supply order is admissible.\n31.\nRisk Purchase.\nIn the event of failure on the part of supplier to comply"
+   },
+   {
+    "page": 32,
+    "text": "bottles/ containers i.e primary and secondary packing of good quality with\nproper labeling (as per Drugs Act 1976)  clearly specifying all the pre-requisite\ninformation.\n3.\nDELIVERY:\na.\nMedicines will be demanded and delivered as per supply order on\nquarterly basis or as and when required during: FY 2027-28 (1st July 2027 to\n30 June 2028. Mode of delivery shall be Supply Order Based (SOB).\nb.\nThe consignee is bound to take 75% of the contracted quantity of this\n...\nFacility” (where applicable) is mandatory for supplier.  Failing which the items\nwill be returned.\ne.\nContractor/ Supplier is bound to supply required medicine within 20\ndays or stipulated in the supply order. In case of late delivery of stores, LD\ncharges will be imposed as per DPP&I-35 (Revised 2024) @ 1% to 2% per\nmonth of the value of stores delivered late. However, maximum penalty shall\nnot exceed 10% of the total value of such stores.\n4.\nINSPECTON:"
+   }
+  ],
+  "raw": {
+   "answer": "Liquidated damages are 1% to 2% per month of the value of stores delivered late, with a maximum penalty of 10% of the total value; a grace period of 21 days against 1st supply order and 15 days against subsequent scheduled/supply order is admissible.",
+   "citations": [
+    {
+     "page": 14,
+     "quote": "Liquidated Damages upto 2% per month\nare liable to be imposed on the suppliers by the purchaser in accordance with\nDPP&I-35 (revised 2024), if the stores supplied after the expiry of the delivery\ndate without any valid reasons. Total value of LD shall not exceed 10% of the\ncontract value.  Grace period of 21 x days against 1st supply order and 15 x days\nagainst subsequent scheduled/ supply order is admissible."
+    },
+    {
+     "page": 32,
+     "quote": "In case of late delivery of stores, LD charges will be imposed as per DPP&I-35 (Revised 2024) @ 1% to 2% per month of the value of stores delivered late. However, maximum penalty shall not exceed 10% of the total value of such stores."
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    },
+    {
+     "claim": "claim 2",
+     "supported": true
+    },
+    {
+     "claim": "claim 3",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "7: At what time does the tender close?",
+  "tender": 7,
+  "question": "At what time does the tender close?",
+  "answerable": true,
+  "answer": "Not stated in the document.",
+  "citations": [],
+  "cited_passages": [],
+  "raw": {
+   "answer": "Not stated in the document.",
+   "citations": []
+  }
+ },
+ {
+  "id": "104: How much earnest money is required?",
+  "tender": 104,
+  "question": "How much earnest money is required?",
+  "answerable": true,
+  "answer": "Rs. 15,609,600",
+  "citations": [
+   {
+    "page": 2,
+    "quote": "Earnest Money Rs. 15,609,600"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 2,
+    "text": "Bid Validity\n120 days from the bid submission deadline.\nEarnest Money\nRs. 15,609,600\nPerformance Guarantee\nRs. 100,000,000 in the form prescribed in the Data Sheet.\nInitial FDA\nRs. 100,000,000; minimum balance Rs. 50,000,000.\nInitial Wagon Pool\n60 wagons plus 20% operational allowance (72 wagons), subject to\navailability and approvals.\nMinimum Commitment\nFour (04) trips per month and minimum monthly quantity of 6,000 tons,\nsubject to the placement/payment provisions in this document."
+   }
+  ],
+  "raw": {
+   "answer": "Rs. 15,609,600",
+   "citations": [
+    {
+     "page": 2,
+     "quote": "Earnest Money Rs. 15,609,600"
+    },
+    {
+     "page": 20,
+     "quote": "Amount Rs. 15,609,600 (subject to approved reserve-price-linked ceiling)"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "104: How long is the contract period?",
+  "tender": 104,
+  "question": "How long is the contract period?",
+  "answerable": true,
+  "answer": "10 years, extendable up to 5 years subject to satisfactory performance, mutual agreement and approvals.",
+  "citations": [
+   {
+    "page": 2,
+    "quote": "10 years, extendable up to 5 years subject to satisfactory performance, mutual agreement and approvals."
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 2,
+    "text": "Contract Period\n10 years, extendable up to 5 years subject to satisfactory performance,\nmutual agreement and approvals.\nBid Submission\nThrough EPADS only, by the deadline displayed in the EPADS notice.\nPre-bid Clarifications\nQueries through EPADS within the period specified in the notice/Data\nSheet.\nSECTION 1 — INVITATION TO BID AND PROJECT INFORMATION\n1.1 Invitation. Pakistan Railways invites eligible firms, companies, importers, LPG operators, logistics"
+   }
+  ],
+  "raw": {
+   "answer": "10 years, extendable up to 5 years subject to satisfactory performance, mutual agreement and approvals.",
+   "citations": [
+    {
+     "page": 2,
+     "quote": "10 years, extendable up to 5 years subject to satisfactory performance, mutual agreement and approvals."
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "104: What is the minimum number of trips per month?",
+  "tender": 104,
+  "question": "What is the minimum number of trips per month?",
+  "answerable": true,
+  "answer": "4 trips per month",
+  "citations": [
+   {
+    "page": 2,
+    "quote": "Minimum Commitment Four (04) trips per month and minimum monthly quantity of 6,000 tons, subject to the placement/payment provisions in this document."
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 2,
+    "text": "Outsourcing of freight services, conversion/retrofitting and operation of\nZBTK/BTK or other approved wagons for transportation of imported\nLPG.\nBidding Method\nElectronic bidding through EPADS — Single Stage–Two Envelope.\nFinancial Evaluation\nHighest evaluated offered Rate per Tonne-Kilometre (Rs./TKM), among\ntechnically qualified and substantially responsive bidders.\nBenchmark\n/\nReserve\nRate\nRs. 10.00 per Tonne-Km, subject to confirmation/approval and inclusion\nin the final EPADS notice.\n...\nBid Validity\n120 days from the bid submission deadline.\nEarnest Money\nRs. 15,609,600\nPerformance Guarantee\nRs. 100,000,000 in the form prescribed in the Data Sheet.\nInitial FDA\nRs. 100,000,000; minimum balance Rs. 50,000,000.\nInitial Wagon Pool\n60 wagons plus 20% operational allowance (72 wagons), subject to\navailability and approvals.\nMinimum Commitment\nFour (04) trips per month and minimum monthly quantity of 6,000 tons,\nsubject to the placement/payment provisions in this document."
+   }
+  ],
+  "raw": {
+   "answer": "4 trips per month",
+   "citations": [
+    {
+     "page": 2,
+     "quote": "Minimum Commitment Four (04) trips per month and minimum monthly quantity of 6,000 tons, subject to the placement/payment provisions in this document."
+    },
+    {
+     "page": 3,
+     "quote": "Minimum Monthly Trips\nZBTK / BTK /\nZBFC or other\napproved wagon\nApprox. 60 tons\nper wagon\nImported LPG\nPort Qasim\n/Any other\n...\n4"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "104: How are the marks for financial soundness divided?",
+  "tender": 104,
+  "question": "How are the marks for financial soundness divided?",
+  "answerable": true,
+  "answer": "Net Worth – 25 marks and Average Annual Turnover – 25 marks (Total: 50 marks).",
+  "citations": [
+   {
+    "page": 13,
+    "quote": "B-1. Net Worth – 25 Marks\nNet Worth\nMarks\nAbove 2 Billion\n25\nAbove 1 Billion\n20\nAbove 800 Million\n15\nAbove 500 Million\n10\nUp to 500 Million\n0"
+   },
+   {
+    "page": 13,
+    "quote": "B-2. Average Annual Turnover – 25 Marks\nAverage Annual Turnover\nMarks\nAbove 1000 Million\n25\nAbove 800 Million\n20"
+   }
+  ],
+  "cited_passages": [
+   {
+    "page": 13,
+    "text": "Relevant Projects (Contracts / Self-Execution)\nMarks\n3 or more Projects\n10\n2 Projects\n7\n1 Projects\n4\nNo verifiable relevant Project\n0\nA.6 Relevant HR Capacity — 5 Marks\nStaff Strength\nMarks\n40 or more\n5\nMore than 32 and less than 40\n4\nMore than 24 and less than 32\n3\nMore than 16 and less than 24\n2\nMore than 8 and less than 16\n1\n8 or fewer\n0\nB. Financial Soundness – 50 Marks\nSr. Criterion\nBasis of Evaluation\nEvidence\nMarks\n1\nNet Worth\nNet worth as per latest audited\nfinancial statements.\n...\nLatest audited financial\nstatements\n25\n2\nAverage Annual\nTurnover\nAverage annual turnover during the\nlast 3 audited financial years.\nAudited financial\nstatements\n25\nTotal Financial Marks\n50\nB-1. Net Worth – 25 Marks\nNet Worth\nMarks\nAbove 2 Billion\n25\nAbove 1 Billion\n20\nAbove 800 Million\n15\nAbove 500 Million\n10\nUp to 500 Million\n0\nB-2. Average Annual Turnover – 25 Marks\nAverage Annual Turnover\nMarks\nAbove 1000 Million\n25\nAbove 800 Million\n20"
+   }
+  ],
+  "raw": {
+   "answer": "Net Worth – 25 marks and Average Annual Turnover – 25 marks (Total: 50 marks).",
+   "citations": [
+    {
+     "page": 13,
+     "quote": "B. Financial Soundness – 50 Marks\nSr. Criterion\nBasis of Evaluation\nEvidence\nMarks\n1\nNet Worth\nNet worth as per latest audited\nfinancial statements.\n...\nLatest audited financial\nstatements\n25\n2\nAverage Annual\nTurnover\nAverage annual turnover during the\nlast 3 audited financial years.\nAudited financial\nstatements\n25\nTotal Financial Marks\n50"
+    },
+    {
+     "page": 13,
+     "quote": "B-1. Net Worth – 25 Marks\nNet Worth\nMarks\nAbove 2 Billion\n25\nAbove 1 Billion\n20\nAbove 800 Million\n15\nAbove 500 Million\n10\nUp to 500 Million\n0"
+    },
+    {
+     "page": 13,
+     "quote": "B-2. Average Annual Turnover – 25 Marks\nAverage Annual Turnover\nMarks\nAbove 1000 Million\n25\nAbove 800 Million\n20"
+    }
+   ]
+  },
+  "label": {
+   "claims": [
+    {
+     "claim": "claim 1",
+     "supported": true
+    },
+    {
+     "claim": "claim 2",
+     "supported": true
+    }
+   ],
+   "correct": true,
+   "labeller": "Claude, blind to model"
+  }
+ },
+ {
+  "id": "220: What minimum annual turnover must a bidder have?",
+  "tender": 220,
+  "question": "What minimum annual turnover must a bidder have?",
+  "answerable": false,
+  "answer": "Not stated in the document.",
+  "citations": [],
+  "cited_passages": [],
+  "raw": {
+   "answer": "Not stated in the document.",
+   "citations": []
+  }
+ },
+ {
+  "id": "22: What average annual turnover is required?",
+  "tender": 22,
+  "question": "What average annual turnover is required?",
+  "answerable": false,
+  "answer": "Not stated in the document.",
+  "citations": [],
+  "cited_passages": [],
+  "raw": {
+   "answer": "Not stated in the document.",
+   "citations": []
+  }
+ },
+ {
+  "id": "59: How much yearly turnover do we need to qualify?",
+  "tender": 59,
+  "question": "How much yearly turnover do we need to qualify?",
+  "answerable": false,
+  "answer": "Not stated in the document.",
+  "citations": [],
+  "cited_passages": [],
+  "raw": {
+   "answer": "Not stated in the document.",
+   "citations": []
+  }
+ },
+ {
+  "id": "26: What is the minimum turnover requirement?",
+  "tender": 26,
+  "question": "What is the minimum turnover requirement?",
+  "answerable": false,
+  "answer": "Not stated in the document.",
+  "citations": [],
+  "cited_passages": [],
+  "raw": {
+   "answer": "Not stated in the document.",
+   "citations": []
+  }
+ },
+ {
+  "id": "59: Which ISO certification must the supplier hold?",
+  "tender": 59,
+  "question": "Which ISO certification must the supplier hold?",
+  "answerable": false,
+  "answer": "Not stated in the document.",
+  "citations": [],
+  "cited_passages": [],
+  "raw": {
+   "answer": "Not stated in the document.",
+   "citations": []
+  }
+ },
+ {
+  "id": "26: Is ISO certification required, and which one?",
+  "tender": 26,
+  "question": "Is ISO certification required, and which one?",
+  "answerable": false,
+  "answer": "Not stated in the document.",
+  "citations": [],
+  "cited_passages": [],
+  "raw": {
+   "answer": "Not stated in the document.",
+   "citations": []
+  }
+ },
+ {
+  "id": "67: What price preference do women-owned firms get?",
+  "tender": 67,
+  "question": "What price preference do women-owned firms get?",
+  "answerable": false,
+  "answer": "Not stated in the document.",
+  "citations": [],
+  "cited_passages": [],
+  "raw": {
+   "answer": "Not stated in the document.",
+   "citations": []
+  }
+ },
+ {
+  "id": "90: Is any share of the contract reserved for women-owned businesses?",
+  "tender": 90,
+  "question": "Is any share of the contract reserved for women-owned businesses?",
+  "answerable": false,
+  "answer": "Not stated in the document.",
+  "citations": [],
+  "cited_passages": [],
+  "raw": {
+   "answer": "Not stated in the document.",
+   "citations": []
+  }
+ },
+ {
+  "id": "22: What is the estimated cost of the work?",
+  "tender": 22,
+  "question": "What is the estimated cost of the work?",
+  "answerable": false,
+  "answer": "Not stated in the document.",
+  "citations": [],
+  "cited_passages": [],
+  "raw": {
+   "answer": "Not stated in the document.",
+   "citations": []
+  }
+ },
+ {
+  "id": "142: What budget has been allocated for this work?",
+  "tender": 142,
+  "question": "What budget has been allocated for this work?",
+  "answerable": false,
+  "answer": "Not stated in the document.",
+  "citations": [],
+  "cited_passages": [],
+  "raw": {
+   "answer": "Not stated in the document.",
+   "citations": []
+  }
+ },
+ {
+  "id": "72: What price did the agency pay for this licence last time?",
+  "tender": 72,
+  "question": "What price did the agency pay for this licence last time?",
+  "answerable": false,
+  "answer": "Not stated in the document.",
+  "citations": [],
+  "cited_passages": [],
+  "raw": {
+   "answer": "Not stated in the document.",
+   "citations": []
+  }
+ },
+ {
+  "id": "40: Which ISO certification must the consultancy firm hold?",
+  "tender": 40,
+  "question": "Which ISO certification must the consultancy firm hold?",
+  "answerable": false,
+  "answer": "Not stated in the document.",
+  "citations": [],
+  "cited_passages": [],
+  "raw": {
+   "answer": "Not stated in the document.",
+   "citations": []
+  }
+ },
+ {
+  "id": "90: How many samples must be submitted with the bid?",
+  "tender": 90,
+  "question": "How many samples must be submitted with the bid?",
+  "answerable": false,
+  "answer": "Not stated in the document.",
+  "citations": [],
+  "cited_passages": [],
+  "raw": {
+   "answer": "Not stated in the document.",
+   "citations": []
+  }
+ },
+ {
+  "id": "104: What is the email address for sending clarification questions?",
+  "tender": 104,
+  "question": "What is the email address for sending clarification questions?",
+  "answerable": false,
+  "answer": "Not stated in the document.",
+  "citations": [],
+  "cited_passages": [],
+  "raw": {
+   "answer": "Not stated in the document.",
+   "citations": []
+  }
+ }
+]

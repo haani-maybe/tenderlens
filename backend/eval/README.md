@@ -54,6 +54,15 @@ saves the result; it costs API calls, so use it after a prompt change and then r
 Add `--rerun` to call the model again (use it to compare prompts or models; it costs API calls) and count invalid outputs.
 Criteria are matched on (type, amount_pkr, years, count). Also reports how many citations are found on their page.
 
+## Q&A groundedness
+
+`python -m eval.cli eval-answers --qa eval/qa_pairs.json eval/qa_pairs_heldout.json eval/qa_unanswerable.json --out answers.json`
+runs the app's own Q&A on each question (paid; resumable; stops at `--max-usd`). `qa_unanswerable.json` holds questions the
+document cannot answer. Read each answered item against its `cited_passages`, add the label described in
+`groundedness.py`, then run `python -m eval.cli score-groundedness answers.json`. To compare models, set `OPENAI_QA_MODEL`
+for the run. On 64 questions (2026-12-03) `gpt-5-nano` and `gpt-5-mini` were within a few questions of each other, so Q&A
+uses nano.
+
 ## 3. Q&A retrieval
 
 `qa_pairs.json`: `[{"tender": 12, "question": "What form of bid security is accepted?", "page": 2}]`
