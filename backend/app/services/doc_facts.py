@@ -136,10 +136,10 @@ def _check_contracts(verdict: dict, firm: Firm, docs: list[FirmDocument]) -> Non
 
 
 def attach_facts(verdicts: list[dict], firm: Firm, docs: list[FirmDocument]) -> None:
-    """Revise turnover and contract verdicts with confirmed document figures. A requirement whose quote was not found
-    is left alone, and a similar-contracts requirement never becomes "met" here: similarity is for a person to decide."""
+    """Revise turnover and contract verdicts with confirmed document figures. A requirement whose quote was not found,
+    or which only earns marks, is left alone, and a similar-contracts requirement never becomes "met" here: similarity is for a person to decide."""
     for v in verdicts:
-        if not v["criterion"].get("verified", True):
+        if not v["criterion"].get("verified", True) or v["criterion"].get("scoring"):
             continue
         if v["criterion"]["type"] == "min_turnover":
             _check_turnover(v, firm, docs)

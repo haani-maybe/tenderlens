@@ -6,7 +6,7 @@ import httpx
 
 from ..config import settings
 from ..services.embeddings import normalize
-from .prompts import DOCUMENT_EXPERIENCE_V1, DOCUMENT_FINANCIAL_V1, EXTRACT_V4, QA_V1, SIMILAR_V1
+from .prompts import DOCUMENT_EXPERIENCE_V1, DOCUMENT_FINANCIAL_V1, EXTRACT_V5, QA_V1, SIMILAR_V1
 from .usage import BudgetExceeded, check_budget, track
 
 
@@ -91,7 +91,7 @@ class GeminiGateway(AIGateway):
         return self._call(settings.gemini_reason_model, _similar_prompt(requirement, contracts), "similar", private=True)
 
     def extract_requirements(self, pages: list[str]) -> dict:
-        prompt = EXTRACT_V4.replace("{document}", _document(pages))
+        prompt = EXTRACT_V5.replace("{document}", _document(pages))
         try:
             return self._call(settings.gemini_extract_model, prompt, "extract")
         except BudgetExceeded:
@@ -174,7 +174,7 @@ class OpenAIGateway(AIGateway):
         return self._call(settings.openai_reason_model, _similar_prompt(requirement, contracts), "similar", private=True)
 
     def extract_requirements(self, pages: list[str]) -> dict:
-        prompt = EXTRACT_V4.replace("{document}", _document(pages))
+        prompt = EXTRACT_V5.replace("{document}", _document(pages))
         try:
             return self._call(settings.openai_extract_model, prompt, "extract")
         except BudgetExceeded:
@@ -275,7 +275,8 @@ class MockGateway(AIGateway):
                 elif "years" in low and "experience" in low:
                     y = re.search(r"(\d+)\s*years", low)
                     out["criteria"].append({"type": "min_experience_years", "text": line, "quote": line,
-                                            "page": i, "years": int(y.group(1)) if y else None})
+                                            "page": i, "years": int(y.group(1)) if y else None,
+                                            "general_experience": "experience in " not in low})
                 elif "epads" in low and "regist" in low:
                     out["criteria"].append({"type": "epads_registration", "text": line, "quote": line, "page": i})
                 elif "active taxpayer" in low:

@@ -11,6 +11,8 @@ def check_criterion(c: Criterion, firm: Firm) -> dict:
     verdict, reason = "needs_review", "Cannot be decided automatically."
     if not c.verified:
         reason = "Quote could not be found on the cited page."
+    elif c.scoring:
+        reason = "Earns marks in evaluation; it is not a pass/fail requirement."
     elif c.type == CriterionType.epads_registration:
         verdict = "met" if firm.epads_registered else "not_met"
         reason = f"Firm EPADS registration: {firm.epads_registered}."
@@ -18,8 +20,14 @@ def check_criterion(c: Criterion, firm: Firm) -> dict:
         verdict = "met" if firm.atl_active else "not_met"
         reason = f"Firm on Active Taxpayers List: {firm.atl_active}."
     elif c.type == CriterionType.min_experience_years and c.years is not None:
-        verdict = "met" if firm.years_experience >= c.years else "not_met"
+        # Too few years in business rules out any kind of experience; enough years only proves the general kind.
         reason = f"Firm has {firm.years_experience} years; {c.years} required."
+        if firm.years_experience < c.years:
+            verdict = "not_met"
+        elif c.general_experience:
+            verdict = "met"
+        else:
+            reason += " Confirm the experience is of the kind the tender asks for."
     elif c.type == CriterionType.min_turnover and c.amount_pkr is not None:
         need = c.years or 1
         years = sorted(firm.turnover, reverse=True)[:need]

@@ -11,6 +11,9 @@ import fitz  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app.main import app  # noqa: E402
+from app.models import Firm  # noqa: E402
+from app.schemas import Criterion  # noqa: E402
+from app.services.eligibility import check_criterion  # noqa: E402
 from app.services.extraction import quote_on_page  # noqa: E402
 
 client = TestClient(app)
@@ -74,7 +77,7 @@ def test_extraction_has_cited_quotes():
 def test_eligible_firm():
     v, r = verdicts(upload(), firm())
     assert v["min_turnover"] == "met"
-    assert v["min_experience_years"] == "met"
+    assert v["min_experience_years"] == "needs_review"  # enough years, but of a particular kind of work
     assert v["epads_registration"] == "met"
     assert v["similar_contracts"] == "needs_review"  # similarity needs a person
     assert any("pay order" in i["text"] for i in r["checklist"]["items"])
@@ -87,6 +90,16 @@ def test_ineligible_firm_gets_not_met():
     assert v["min_experience_years"] == "not_met"
     assert v["epads_registration"] == "not_met"
     assert v["similar_contracts"] == "not_met"
+
+
+def test_only_general_experience_can_be_met_and_marks_are_never_judged():
+    acme = Firm(years_experience=8, epads_registered=False)
+    base = {"type": "min_experience_years", "text": "t", "quote": "q", "page": 1, "years": 5}
+    assert check_criterion(Criterion(**base), acme)["verdict"] == "needs_review"
+    assert check_criterion(Criterion(**base, general_experience=True), acme)["verdict"] == "met"
+    for kind in ("min_experience_years", "epads_registration"):
+        scored = Criterion(**{**base, "type": kind}, scoring=True, general_experience=True)
+        assert check_criterion(scored, acme)["verdict"] == "needs_review"
 
 
 def test_missing_turnover_years_needs_review():

@@ -1,24 +1,55 @@
 # TenderLens — session handoff
 
-Last updated 2026-12-03. Give this file to a new session first, then say what you want next.
+Last updated 2026-12-21. Give this file to a new session first, then say what you want next.
 **Next job: see "Where we stopped", then the testing plan below.** Other open work is in `Polish.md`. The product spec is
 `TenderLens — Project Proposal.md` in this folder: **gitignored, local only** (read sections 3-6 and 8 if you need detail).
 `README.md` is written as the finished product's README: no status notes or progress text there, and it must not point to this
 file. Keep it that way.
 
-## Where we stopped (2026-11-28)
-The user asked what was left in the core features; two code gaps were found and fixed (see Status at a glance), then the
-session was paused. On 2026-12-03 these fixes and the retrieval improvement (see Measured results) were committed and
-pushed (`fea354b`); CI passed on it (backend on SQLite and PostgreSQL, frontend, parser test).
+## Where we stopped (2026-12-21)
+Pushed up to `52cb619`. The 12-21 work (eligibility fixes, wrong-"Met" labels, `METRICS.md`, this file) is committed
+locally and **not pushed** (ask first). 166 backend tests pass; CI has not run on these changes.
+The only paid calls on 12-21 were embeddings (about $0.008; logged spend now $0.31, about $0.81 with the pre-logging estimate).
+Keyword / vector / hybrid on the held-out questions: R@5 0.84 / 0.78 / 0.88, R@1 0.53 / 0.31 / 0.38, answer in passages
+@8 0.91 / 0.91 / 1.00. Hybrid is not clearly better (1-3 questions); the app still uses keyword search. Also agreed
+advice: record first-reply schema validity during the re-extraction, and do the QLoRA classifier after it.
 
-In order:
-1. **Check `EXTRACT_V4` on the gold set** (offered, about $0.06, **not yet approved: ask first**). Rebuild the backend so it has
-   the new prompt (`docker compose up -d --build db backend`), then
-   `MSYS_NO_PATHCONV=1 docker compose exec -T backend python -m eval.cli eval-extraction --gold eval/gold_fields.json --rerun`
-   (calls the model and scores; stored extractions are not overwritten). Compare with the V3 rows under Measured results. The
-   scorer does not cover the percentage field and the gold set barely covers bid security, so also read one tender that states
-   a percentage (the sample tender in Stage 0 can).
-2. **Run the testing plan.**
+**Done on 12-21**
+- Measured wrong "Met" verdicts for the first time: stored extractions, 10 synthetic firms, 971 "Met" verdicts from 114
+  requirements, 294 wrong (30%). Claude labelled them from the cited page text; **not spot-checked**.
+- Fix 1: years of experience is "Met" only if the criterion has `general_experience`; too few years is still "Not met";
+  otherwise "Needs review".
+- Fix 2: criteria flagged `scoring` (marks only) are always "Needs review", and document figures do not change them.
+- New prompt `EXTRACT_V5` sets both flags. **Never run against a real model.**
+- Same data after the fixes: 128 wrong of 795 (16%). All of the gain is Fix 1; stored extractions have neither flag, so
+  Fix 2 has no effect on them, and 10 justified experience verdicts are now "Needs review".
+
+**Waiting for the user's answer: a paid re-extraction to test `EXTRACT_V5`** (not approved). Claude suggested 30 first.
+
+| Run | Cost (estimate) | Time (estimate) | What it tells |
+|---|---|---|---|
+| 9 gold tenders | $0.06 | 8 min | Whether extraction got worse on the usual test |
+| Up to 30 (gold plus the 21 with a wrong "Met") | $0.20 | 25 min | Also whether the known errors are fixed |
+| All 76 with criteria | $0.50 | 65 min | A new overall rate comparable with 30% and 16% |
+
+- The 30 were picked for their errors, so they give no new overall rate. A better rate is **not guaranteed**: the model
+  may set the flags wrongly, and runs differ.
+- Save results separately from the stored extractions (the labels refer to those). No command does this yet:
+  `reextract` overwrites, and `eval-extraction --rerun` covers only the gold set and keeps nothing.
+- New extractions need new labels before a rate can be computed. There is no scoring command: run `check_tender` for each
+  firm, label each requirement that has a "Met", and count the verdicts that are not `justified`.
+
+**Other open work**
+1. Misread clauses are not fixed (DGDP, GST or PRA/PEC read as EPADS; warranty or project counts read as experience).
+2. Turnover: "aggregated over 3 years" is checked year by year, and "average" uses only the latest year when `years` is
+   missing. Seen while labelling; not measured.
+3. Run the testing plan (about $0.15-0.20, ask before ingestion).
+4. **User:** spot-check some of Claude's wrong-"Met" and Q&A labels in `backend/eval/results/`.
+5. Free Gemini comparison on the 64 Q&A questions, once the user has put `GEMINI_API_KEY` in `.env` themselves.
+
+The user's wanted figures (2026-12-03): field accuracy 90%, Recall@5 0.86, groundedness 94%, wrong "eligible" verdicts
+3.67%, QLoRA classifier macro-F1 0.85. `METRICS.md` compares them with what is measured. They are not results: report only
+measured numbers.
 
 ## What this is
 AI tender-intelligence tool for small Pakistani suppliers: ingest PPRA tenders daily, extract eligibility requirements with
@@ -32,9 +63,8 @@ the LLM**; weak evidence becomes "Needs review".
   six old commits with such lines; they are not on GitHub. Do not push them; delete only if the user asks.
 - **Ask before pushing**, and never bundle a `git push` into a longer command chain (an automatic permission check once
   blocked such a chain). The user has confirmed each push explicitly.
-- **OpenAI budget about $1.50 total.** Logged $0.19 plus roughly $0.50 estimated from before logging = about $0.69 used
-  (2026-11-27). Check `python -m eval.cli usage` and the OpenAI usage page. No bulk paid calls (re-extracting many tenders,
-  2026-12-03: groundedness runs added $0.117 (logged total $0.30, about $0.80 with the estimate).
+- **OpenAI budget about $1.50 total.** Logged $0.30 plus roughly $0.50 estimated from before logging = about $0.80 used
+  (2026-12-03). Check `python -m eval.cli usage` and the OpenAI usage page. No bulk paid calls (re-extracting many tenders,
   `silver-label`, large ingests) without asking first.
 - **Never ask for or enter the user's passwords** (n8n owner account, Gmail app password, Langfuse account). The user types
   those; Claude can attach already-created credentials by id through n8n's export/import (see Gotchas).
@@ -42,19 +72,19 @@ the LLM**; weak evidence becomes "Needs review".
   n8n schedule themselves. Deployment and uptime are low priority; finishing, measuring and understanding features is the goal.
 - The user asked (2026-11-27) to build first and **leave manual testing to the very end**. Building is now done.
 - **Cheapest model that does the job** (user requirement, 2026-12-03): where model choice does not change results, use the
-  cheapest possible model. Show "does not change" by measuring on the task's eval set; where nothing has been compared yet
-  (Q&A, document reading, similar work all use `gpt-5-mini`), it is an open item, not an assumption.
+  cheapest possible model. Show "does not change" by measuring on the task's eval set. Q&A is compared and uses
+  `gpt-5-nano`; **document reading and similar work still use `gpt-5-mini`, never compared** (open).
+- The user wants metrics tracked in a Markdown file in the repo (`METRICS.md`), **not in Claude Docs**.
 - Scrape only public PPRA pages, politely.
 
 ## Status at a glance
 - **All seven core features of the proposal (C1-C7) are built**, committed and pushed (`f0d0af6`); CI passed on it (backend on
   SQLite and PostgreSQL, frontend, parser test). `node frontend/test_calendar.mjs` passes; migrations at `0009`.
-- **Checklist fixes (2026-11-28, uncommitted when written):** the bid security is listed when only
-  its form or a percentage was read (before, a missing rupee amount hid it: 60 of 109 stored extractions have forms but no
-  amount), the screen says so when none was read, and checklist entries whose quote is not on the page are flagged (66 of
-  568 stored entries). **160 backend tests** pass on SQLite (PostgreSQL not re-run; no database changes); frontend builds.
-  The new prompt `EXTRACT_V4` has **not been run against a real model**.
-- **Not yet proven by use:** no screen added or changed on 2026-11-27 or 11-28 has been tried in a real browser (the Chrome extension
+- **Since then** (pushed, CI passed on `52cb619`): bid security is listed when only its form or a percentage was read and
+  unverified checklist quotes are flagged; Q&A retrieval ranks data sheet pages higher and returns one passage per page;
+  Q&A corrects a miscounted citation page. With the 12-21 eligibility fixes: **166 backend tests**. The extraction
+  prompts `EXTRACT_V4` and `EXTRACT_V5` have **not been run against a real model**.
+- **Not yet proven by use:** no screen added or changed since 2026-11-27 has been tried in a real browser (the Chrome extension
   was not connected; the main screens were server-rendered once with real API responses, so clicks and effects are untested).
   No real reminder email has ever been sent. Only one manual n8n ingestion run exists.
 - Known differences from the proposal: calendar entries are links and .ics files, not created through the Google API; the
@@ -79,8 +109,8 @@ Record each result as pass / fail / note in the table at the end.
    - `sample_financials.pdf`: three years of turnover in thousands of rupees.
    - `sample_experience.pdf`: two completed IT supply contracts above Rs. 10 million.
    - `sample_atl.pdf`, `sample_epads.pdf`, one PNG, an image-only PDF, and a `.txt` renamed to `.pdf`.
-5. Stored data as of 2026-11-27: 223 open tenders, 63 closing within 7 days. All close by early January 2027; if the shortlist
-   is nearly empty, do Stage 6 first.
+5. Stored data was last ingested before 2026-11-27 and every tender closes by early January 2027; if the shortlist is
+   nearly empty, do Stage 6 first.
 
 ### Stage 1 — account and profile (free)
 | # | Do | Expect |
@@ -168,10 +198,11 @@ the user whether to keep or delete test accounts and files.
   PPRA tenders are shared; uploaded PDFs are private (`Tender.uploaded_by`). Failed logins are rate limited per email
   (5 per 15 min, in memory, `app/ratelimit.py`).
 - **AI gateway** `app/ai/gateway.py`. `AI_BACKEND=auto`: OpenAI if `OPENAI_API_KEY`, else Gemini if `GEMINI_API_KEY`, else the
-  offline MockGateway. Defaults: `gpt-5-nano` (extraction, relevance), `gpt-5-mini` (Q&A, extraction fallback, document
-  reading, similar work), `text-embedding-3-small` at 768 dims. `temperature` is sent only to non-reasoning models (gpt-5
+  offline MockGateway. Defaults: `gpt-5-nano` (extraction, relevance, Q&A via `OPENAI_QA_MODEL`), `gpt-5-mini`
+  (`OPENAI_REASON_MODEL`: extraction fallback, document reading, similar work), `text-embedding-3-small` at 768 dims.
+  `temperature` is sent only to non-reasoning models (gpt-5
   rejects it). Gemini and Ollama gateways exist but have never been called with a real key. Prompts in `app/ai/prompts.py`:
-  extraction is `EXTRACT_V4` = `EXTRACT_V2` (mandatory pass/fail requirements only; scoring tiers are not criteria) plus
+  extraction is `EXTRACT_V5` (V4 plus the `scoring` and `general_experience` flags); `EXTRACT_V4` = `EXTRACT_V2` (mandatory pass/fail requirements only; scoring tiers are not criteria) plus
   evaluation criteria and field citations (V3) plus a percentage bid security and citations for it and the forms (V4). The
   measured results below are V2/V3.
 - **Usage log and Langfuse** (`app/ai/usage.py`, `app/ai/tracing.py`): every paid call runs inside `track(...)`, writes a row to
@@ -193,8 +224,11 @@ the user whether to keep or delete test accounts and files.
   view. `EXTRACT_ON_INGEST=relevant|all|none`. Uploaded PDFs are always read immediately. Ingest runs at most 3 at a time
   (`_ingest_slots`).
 - **Q&A** (`app/services/qa.py`, `retrieval.py`): BM25 by default (`QA_RETRIEVAL=bm25|hybrid`): repeated page footers stripped,
-  500-character chunks, light stemmer and small synonym map, top 8 passages go to the answer model, citations must quote text
-  on the cited page, else "Not stated in the document." Hybrid (BM25 weighted 2x + embeddings, RRF) is kept but was not better.
+  500-character chunks, light stemmer and small synonym map, chunks on data sheet pages ("ITB Number", "BDS Clause No")
+  score 2x. The answer model gets 8 passages, one per page, each holding that page's two best chunks ("..." only between
+  chunks that are not neighbours). Citations must quote text in the document (a wrong page number is corrected when exactly
+  one page has the quote), else "Not stated in the document." Hybrid (BM25 weighted 2x + embeddings, RRF) is kept; it was
+  not better before the 12-03 ranking change and has not been re-measured.
 - **Relevance shortlist** (`app/services/relevance.py`): keyword rules. Title hit = 3, PPRA category/sector label hit = 2 (noisy
   labels), agency name and PDF text = 1; generic words (hardware, furniture, paper) are weak unless the firm lists them;
   "computer stationery" counts as stationery. Embedding similarity only matters above 0.90 (`SIM_RELEVANT`=`SIM_BORDERLINE`=0.90),
@@ -234,7 +268,9 @@ the user whether to keep or delete test accounts and files.
   documents). `calendar.js` builds Google links and .ics files. Last reviewed in a real browser on 2026-11-25, before the
   2026-11-27 screens. Only automated frontend test: `test_calendar.mjs`.
 - **Eval tooling** `backend/eval/` (see its README): seed synthetic firms, relevance eval, extraction eval (`gold_fields.json`,
-  9 tenders), `reextract`, retrieval eval (`qa_pairs.json`, 18 questions), `usage`, Cohen's kappa, fine-tune pipeline.
+  9 tenders), `reextract`, retrieval eval (`qa_pairs.json` 17 questions, `qa_pairs_heldout.json` 32), Q&A answers
+  (`eval-answers`, paid and resumable, with `qa_unanswerable.json` 15; label by reading; `score-groundedness`), `usage`,
+  Cohen's kappa, fine-tune pipeline.
   `training/` has a QLoRA notebook that has never been run on a GPU.
 - **CI** `.github/workflows/ci.yml`: backend tests on SQLite, the same tests on PostgreSQL + pgvector, calendar test and
   frontend build, parser test. GitHub warns that the used actions target an old Node version (harmless so far).
@@ -265,37 +301,48 @@ the user whether to keep or delete test accounts and files.
 - **Document reading and similar work** (made-up sample files, one or two runs, about $0.008): turnover 3/3 correct including
   figures in thousands, injected instruction ignored; contract values 2/2, one year missing in one of two runs; similar work
   6/6. Real documents are untested and there is no eval set.
-- **Retrieval** (2026-12-03, BM25; `qa_pairs.json` = 18 questions used to choose settings, `qa_pairs_heldout.json` = 32 on
-  7 other tenders). Before: page R@5 0.72 / 0.56. After (data sheet chunks boosted 2x, one passage per page holding its two
-  best chunks): **page R@5 1.00 / 0.84**, MRR 0.73 / 0.66; answer text inside the passages @5 0.94 / 0.78, @8 (what the app
-  sends) 0.94 / 0.91. Passages are longer (about 6.0k characters for 8, was 3.4k); the old ranking given the same amount of
-  text (14 chunks) found 0.89 / 0.84. Quote the held-out numbers: 0.84 is just under the 0.86 the user asked about. Caveats:
-  Claude wrote both sets from the PDFs, the held-out ones after seeing the data-sheet pattern; dense and hybrid were not
-  re-measured (older results, before this change: BM25 beat both). Rejected: page-level scores, other chunk sizes, down-weighting
-  text shared between tenders. A faulty dev question (tender 46 pre-application meeting: the date is blank) moved to the
-  unanswerable set; on the remaining 17, page R@5 and answer-in-passage are 1.00. Confident-wrong "Met" verdicts are unmeasured.
-- **Q&A answers** (2026-12-03; 64 questions: 49 answerable, 15 not; labelled by Claude, blind to model, **not yet spot-checked
-  by the user**; files in `backend/eval/results/`):
+- **Retrieval** (2026-12-03, BM25). Settings were chosen on `qa_pairs.json`; `qa_pairs_heldout.json` (32 questions, 7 other
+  tenders) only checks them. Page R@5: original set 0.72 -> 1.00, held-out **0.56 -> 0.84** (quote this one). Held-out after:
+  R@1 0.53, MRR 0.66, answer text in passages @5 0.78, @8 (what the app sends) 0.91. Passages are longer (about 6.0k
+  characters for 8, was 3.4k); the old ranking given the same amount of text found the answer in 0.84 against 0.91. Claude
+  wrote both sets, the held-out one after seeing the data-sheet pattern; both have now been seen, so check further tuning on
+  fresh questions. One original question was faulty (tender 46: the meeting date is blank) and moved to the unanswerable
+  set, leaving 17. Rejected: page-level scores, other chunk sizes, down-weighting text shared between tenders. Older
+  results: BM25 R@5 0.67, dense 0.50, hybrid 0.61.
+- **Q&A answers** (2026-12-03; 64 questions: 49 answerable, 15 not; labelled by Claude, blind to model, **not yet
+  spot-checked by the user**; files in `backend/eval/results/`):
 
   | Model | Groundedness (claims) | Correct, of answerable | Refused answerable | Refused unanswerable | Hallucination | Cost, 64 q | Avg time |
   |---|---|---|---|---|---|---|---|
   | gpt-5-mini | 0.91 (of 56) | 0.86 | 5/49 | 15/15 | 4/64 | $0.086 | 8.3 s |
   | gpt-5-nano | 0.96 (of 50) | 0.84 | 5/49 | 15/15 | 2/64 | $0.031 | 5.3 s |
 
-  Differences are a few questions: treat as equal. **Q&A now uses nano** (`OPENAI_QA_MODEL`). 7 of the 10 refusals of
-  answerable questions were answers thrown away by the quote check: 2 (mini) came from the `...` mark the new passages put
-  between neighbouring chunks (fixed afterwards, not re-run); 3 (nano) quoted correctly but gave the wrong page number (Q&A
-  now corrects it like extraction; free replay of stored replies: nano correct 44/49, refused 2/49). Support is judged against cited pages only.
-  confident-wrong "Met" verdicts are unmeasured.
+  Differences are a few questions: treat as equal. 7 of the 10 refusals of answerable questions were answers thrown away by
+  the quote check. 2 (mini) came from a "..." mark between neighbouring chunks and 3 (nano) from a wrong page number; both
+  causes are fixed. Replaying the stored nano replies through the page fix (no model calls): correct 44/49 (0.90), refused
+  2/49, groundedness 51/53. Still seen: both models mixed the generic list of bid security forms into the data sheet's own
+  list (tender 220). Groundedness is judged against cited pages only.
+- **Wrong "Met" verdicts** (2026-12-21; see above and `METRICS.md`; proposal target 3% or less):
 
-## Data and environment state (2026-11-27)
+  | Requirement type | "Met" before | Wrong before | "Met" after | Wrong after |
+  |---|---|---|---|---|
+  | ATL status | 234 | 9 | 234 | 9 |
+  | EPADS registration | 459 | 81 | 459 | 81 |
+  | Minimum turnover | 102 | 38 | 102 | 38 |
+  | Years of experience | 176 | 166 | 0 | 0 |
+  | All | 971 | 294 (30%) | 795 | 128 (16%) |
+
+  Causes before the fix: marking lines 125, specialised experience or turnover 90, misread clauses 79. Missed requirements
+  and wrong "Not met" verdicts are not measured.
+
+## Data and environment state (2026-12-03)
 - Docker Postgres at migration 0009: 225 PPRA tenders (100 ingested 2026-11-19, 125 by the first full n8n run), 109 extracted
-  (the original 100 with the old prompt except the 9 gold tenders, plus 9 read at ingest; none with V3, so none show evaluation
-  criteria) and 116 unread. 223 open. All have embeddings; 110 chunk-vector rows; 10 synthetic eval firms (no owner,
-  invisible to the API). **No users, no documents.**
-- Running (2026-11-28): no TenderLens containers (Docker Desktop was started for tests; the db was started for a read-only
-  check and stopped again). Langfuse stack not running. (`ai-hub-mongo` belongs to another project.) Data
-  lives in Docker volumes (never `docker compose down -v`).
+  (the original 100 with the old prompt except the 9 gold tenders, plus 9 read at ingest; none with V3 or V4, so none show
+  evaluation criteria) and 116 unread. All have embeddings. 10 synthetic eval firms (no owner, invisible to the API). No
+  users or documents as of 11-27. Open tenders close by early January 2027, most already.
+- Running (12-21): no TenderLens containers (the backend image includes the latest code). Docker Desktop was left open.
+  Langfuse stack not running (eval runs set `LANGFUSE_PUBLIC_KEY=` empty to avoid export errors). (`ai-hub-mongo` belongs to
+  another project.) Data lives in Docker volumes (never `docker compose down -v`).
 - `.env` (set by the user, never print it): `OPENAI_API_KEY`, `SECRET_KEY`, `INGEST_TOKEN`, alert email addresses, Langfuse keys.
 - n8n :5678 (state as last seen 2026-11-25): the user created the owner account and an SMTP credential (id `CgcjnnMDbamLFia9`,
   name "SMTP account"). Two workflows imported, both **inactive**: ingestion (id `SmGWZGL7BsWYpT7e`, ingest batching patched
@@ -306,21 +353,29 @@ the user whether to keep or delete test accounts and files.
   with public pages only. Stop the schedule if PPRA objects.
 
 ## Open items outside the testing plan
-- Optional, costs API calls (ask first, and only after the V4 check): re-extract stored tenders with the current prompt (`python -m eval.cli reextract --ids ...`; about 0.6
-  cents per tender on the gold set, so up to roughly $0.70 for all 109, most of the remaining budget).
+- Optional, costs API calls (ask first, and only after the V5 check): re-extract stored tenders with the current prompt (`python -m eval.cli reextract --ids ...`; about 0.6
+  cents per tender on the gold set, so up to roughly $0.70 for all 109, which is all of the remaining budget).
 - Check `PRICES` against OpenAI's pricing page.
+- Compare `gpt-5-nano` with `gpt-5-mini` for document reading and similar work (no eval set yet), per the cheapest-model rule.
+- **Free hosted models** (checked 2026-12-03, re-check before use): Hugging Face gives free accounts no inference credits.
+  Google Gemini has a free tier including `gemini-3.5-flash-lite`; free-tier content is used to improve Google products;
+  limits not confirmed. Run with `GEMINI_REASON_MODEL=gemini-3.5-flash-lite` and `AI_BACKEND=gemini`; that gateway has never
+  run with a real key and `eval-answers` does not pace requests. Groq has an OpenAI-compatible endpoint
+  (`https://api.groq.com/openai/v1`); whether the listed limits (gpt-oss: 30/min, 1K/day, 200K tokens/day) are the free
+  plan's was unclear. Send only public tender text to a free tier, never firm documents.
 - Known data/UX issues: tender `TS0000018488E` failed to download earlier; keyword noise in the shortlist (e.g. "Modbus
   Boosters" for an IT firm via "software"); the first open of an unread tender is slow.
 - Deliberately skipped: password reset, email verification, token in localStorage, deployment.
 - Everything else is in `Polish.md`.
 
 ## How to run (Windows 11, Git Bash / PowerShell)
-- **No Python on the host.** Everything Python runs in Docker. Start Docker Desktop if needed:
+- **The host Python has no project packages** (no pytest). Run project code in Docker. Start Docker Desktop if needed:
   `C:\Users\hp\AppData\Local\Programs\DockerDesktop\Docker Desktop.exe`; wait until `docker info` works.
 - Stack: `docker compose up -d --build db backend` (API :8000; add `frontend` :5173 and `n8n` :5678). Langfuse separately:
   `docker compose -f langfuse/docker-compose.yml --env-file langfuse/.env up -d`.
 - Backend tests (from `backend/`, using the built image; rebuild it after changing `requirements.txt`):
   `MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W):/srv" -w /srv tenderlens-backend python -m pytest -q`
+  (no `.env` is passed, so no paid calls.)
   On PostgreSQL: create an empty database in the `db` container, then add
   `--network tenderlens_default -e TEST_DATABASE_URL=postgresql+psycopg://tenderlens:tenderlens@db:5432/<name>`; drop it after.
 - Eval CLI: `MSYS_NO_PATHCONV=1 docker compose exec -T backend python -m eval.cli <command>` (`usage`, `reextract`,
@@ -339,9 +394,9 @@ the user whether to keep or delete test accounts and files.
 - **Never run `docker compose down -v`** on the main stack; it wipes the database.
 - Rebuilding the backend container kills any running `exec` and clears its `/tmp`. Background jobs have a 10-minute limit;
   relaunch and skip finished items. Re-extracting 100 tenders with gpt-5-nano took about 45 minutes.
-- **Shell quoting:** apostrophes inside `node -e '...'` or Bash heredocs break the shell (it happened twice more on 11-27), and
-  `\n` inside a JS template literal becomes a real newline. For anything non-trivial, write the script with the Write tool and
-  run it. Check generated code.
+- **Shell quoting:** apostrophes inside `node -e '...'` or Bash heredocs break the shell, heredocs have also collapsed double
+  backslashes (11-27, 12-03), and `\n` inside a JS template literal becomes a real newline. For anything non-trivial, write
+  the script or JSON with the Write tool. Check generated code.
 - Git Bash rewrites `/tmp/...` arguments passed to `docker`; set `MSYS_NO_PATHCONV=1`. Node on Windows cannot read Git Bash `/tmp`.
   Use the session scratchpad for temp files.
 - Tests that depend on "today" must patch `reminders.today_pkt` or use far-future dates, or they start failing later.
@@ -364,7 +419,7 @@ the user whether to keep or delete test accounts and files.
 `backend/app/main.py` (all routes) · `app/auth.py` · `app/ratelimit.py` · `app/ai/{gateway,prompts,usage,tracing}.py` ·
 `app/services/{extraction,eligibility,documents,doc_facts,screening,qa,retrieval,chunk_vectors,vectors,relevance,
 relevance_llm,embeddings,reminders,ingest,parsing}.py` · `app/models.py` · `app/vector_type.py` ·
-`alembic/versions/0001..0009_*.py` · `backend/eval/` (cli, README, gold_fields.json, qa_pairs.json, labelling_pairs.csv) ·
+`alembic/versions/0001..0009_*.py` · `backend/eval/` (cli, groundedness.py, README, gold_fields.json, qa_pairs*.json, qa_unanswerable.json, labelling_pairs.csv, results/) ·
 `backend/tests/` · `training/` · `n8n/{parsers,build_workflow,build_reminders,ingest_batch}.js`, `n8n/README.md` · `langfuse/` ·
 `METRICS.md` (all measured numbers; update it when one changes) · `frontend/src/{App,Login,FirmPanel,Documents,Figures,DocLink,Shortlist,TenderView,SimilarWork,CalendarLinks,Tracked}.jsx`,
 `api.js`, `calendar.js` · `.github/workflows/ci.yml` · `docker-compose.yml` · `.env.example` · `Polish.md`.

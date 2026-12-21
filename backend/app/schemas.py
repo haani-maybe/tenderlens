@@ -22,6 +22,8 @@ class Criterion(BaseModel):
     years: int | None = None  # min_turnover: look-back years; min_experience_years: required years
     count: int | None = None  # similar_contracts: number required
     verified: bool = True  # quote found on the cited page
+    scoring: bool = False  # only earns marks; missing it does not reject a bid
+    general_experience: bool = False  # min_experience_years: any business counts, not a particular kind of work
 
 
 class CitedItem(BaseModel):
