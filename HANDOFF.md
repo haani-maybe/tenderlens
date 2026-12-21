@@ -7,71 +7,42 @@ Last updated 2026-12-21. Give this file to a new session first, then say what yo
 file. Keep it that way.
 
 ## Where we stopped (2026-12-21)
-Pushed up to `52cb619`. The 12-21 work (eligibility fixes, wrong-"Met" labels, `METRICS.md`, this file) is committed and pushed (`751686c`).
-Ask before any further push. 166 backend tests pass; CI has not run on these changes.
-The only paid calls on 12-21 were embeddings (about $0.008; logged spend now $0.31, about $0.81 with the pre-logging estimate).
-Keyword / vector / hybrid on the held-out questions: R@5 0.84 / 0.78 / 0.88, R@1 0.53 / 0.31 / 0.38, answer in passages
-@8 0.91 / 0.91 / 1.00. Hybrid is not clearly better (1-3 questions); the app still uses keyword search. Also agreed
-advice: record first-reply schema validity during the re-extraction, and do the QLoRA classifier after it.
+Everything is committed; pushed up to `d54c4dd` with CI passing. **Ask before any further push.** 168 backend tests.
 
 **Done on 12-21**
-- Measured wrong "Met" verdicts for the first time: stored extractions, 10 synthetic firms, 971 "Met" verdicts from 114
-  requirements, 294 wrong (30%). Claude labelled them from the cited page text; **not spot-checked**.
-- Fix 1: years of experience is "Met" only if the criterion has `general_experience`; too few years is still "Not met";
-  otherwise "Needs review".
-- Fix 2: criteria flagged `scoring` (marks only) are always "Needs review", and document figures do not change them.
-- New prompt `EXTRACT_V5` sets both flags. **Never run against a real model.**
-- Same data after the fixes: 128 wrong of 795 (16%). All of the gain is Fix 1; stored extractions have neither flag, so
-  Fix 2 has no effect on them, and 10 justified experience verdicts are now "Needs review".
+- OpenAI retired `gpt-5-nano` and `gpt-5-mini`; all chat tasks now use `gpt-6-luna` (`config.py`, `.env`, `usage.py`).
+- Eligibility: experience is "Met" only if marked general; marking lines are never judged; EPADS and ATL need the quoted
+  words to name them; turnover is combined as the tender says (each year, average, total, any year).
+- All 76 tenders with criteria re-read with `EXTRACT_V5` into `eval/results/` (stored extractions in the database are
+  still from the retired model).
 
-**Then (same day, not committed): registration guard.** EPADS and ATL verdicts need the quote to name them, and documents
-no longer change a "Needs review" one. 167 tests pass. Same data: 74 wrong of 741 (10%); left are marking lines 55,
-turnover 10, one clarification notice 9. Designed from these errors, so unconfirmed on new tenders.
+**Current figures** (details and caveats in `METRICS.md`; mostly labelled by Claude, not spot-checked)
 
-**Resolved (same day):** defaults and `.env` model lines now use `gpt-6-luna`; priced in `usage.py`; 168 tests pass.
-28 tenders re-read with `EXTRACT_V5` ($0.15): 0 wrong of 412 "Met" (stored extractions on the same tenders: 74 of 328),
-28/28 schema-valid, gold criteria P/R 0.75/0.90. The `scoring` and `general_experience` flags were never set. Results in
-`backend/eval/results/*v5*`; stored extractions unchanged. Then all 76 tenders with criteria: 0 wrong of 1,206 "Met" (93% ATL/EPADS), 76/76 schema-valid,
-median 22 s. Two tenders lost a registration requirement (64 EPADS, 192 ATL). Logged spend now about $0.68 (about $1.18
-with the pre-logging estimate, of $1.50). Stored extractions still come from the retired model. **Next:** measure recall
-of requirements (missed ones are the open risk). Q&A re-run on `gpt-6-luna` ($0.013): groundedness 57/58, correct 46/49,
-hallucination 1/64; labelled by Claude, not blind, not spot-checked. Field accuracy 106/107 on 71 tenders
-(`eval/gold_fields_76.json`; no command scores saved extractions). **User:** fill
-`eval/results/field_spotcheck_2026-12-21.csv`.
-Harder values (`eval/gold_fields_hard.json`): 100/107; keep both figures. Committed locally, not pushed (ask first). Committed locally, not pushed (ask first).
+| Metric | Value |
+|---|---|
+| Field accuracy, clear / harder values | 106 of 107 / 100 of 107 |
+| Wrong "Met" verdicts | 0 of 1,206 (93% ATL or EPADS); was 30% |
+| Q&A groundedness / hallucination / correct | 57 of 58 / 1 of 64 / 46 of 49 |
+| Schema-valid on first reply | 76 of 76 |
+| Gold criteria precision / recall (9 tenders) | 0.75 / 0.90 |
+| Retrieval Recall@5, keyword / hybrid / vector | 0.84 / 0.88 / 0.78 |
+| Extraction time, median / max | 22 s / 40 s (target p95 8 s) |
 
-**Blocker found 12-21 (history): `gpt-5-nano` and `gpt-5-mini` are deprecated (API 404).** The app's extraction, Q&A, document
-reading and similar work fail with the current defaults. The account lists `gpt-6-luna` (official list price $0.10 in,
-$0.50 out per 1M tokens). Not switched yet: needs `config.py`, `.env` / `.env.example` and `PRICES` in `usage.py` (an
-unpriced model is not counted by the spend cap). A 28-tender `EXTRACT_V5` run failed on this and cost nothing.
-Also uncommitted: turnover basis and specific-income rules, more `EXTRACT_V5` guidance, 168 tests pass.
+**Open work**
+1. **Missed requirements are not measured** (the main open risk): read a few tenders in full and compare. Tender 64 lost
+   an EPADS requirement and 192 an ATL one; tender 67's bid security was missed.
+2. Extraction speed. In 76 calls latency follows output tokens (r = 0.92): about 31k in, 3.6k out of which 1.4k
+   reasoning. Untested ideas: `OPENAI_EFFORT_EXTRACT=low` (hurt badly on the old model), two parallel calls, shorter output.
+3. **User:** fill `eval/results/field_spotcheck_2026-12-21.csv`.
+4. `scoring` was never set and `general_experience` twice, so those two flags are unproven.
+5. QLoRA classifier: not started; keyword rules already score 0.92 macro-F1 on the test pairs.
+6. Testing plan below (ask before ingestion). Its sample-cost figures assume the old model.
+7. No command scores saved extractions or wrong "Met" verdicts; `reextract` overwrites stored ones.
 
-**Waiting for the user's answer: a paid re-extraction to test `EXTRACT_V5`** (not approved). Claude suggested 30 first.
-
-| Run | Cost (estimate) | Time (estimate) | What it tells |
-|---|---|---|---|
-| 9 gold tenders | $0.06 | 8 min | Whether extraction got worse on the usual test |
-| Up to 30 (gold plus the 21 with a wrong "Met") | $0.20 | 25 min | Also whether the known errors are fixed |
-| All 76 with criteria | $0.50 | 65 min | A new overall rate comparable with 30% and 16% |
-
-- The 30 were picked for their errors, so they give no new overall rate. A better rate is **not guaranteed**: the model
-  may set the flags wrongly, and runs differ.
-- Save results separately from the stored extractions (the labels refer to those). No command does this yet:
-  `reextract` overwrites, and `eval-extraction --rerun` covers only the gold set and keeps nothing.
-- New extractions need new labels before a rate can be computed. There is no scoring command: run `check_tender` for each
-  firm, label each requirement that has a "Met", and count the verdicts that are not `justified`.
-
-**Other open work**
-1. Misreads are only guarded against, not fixed in extraction (DGDP, GST or PRA/PEC still extracted as EPADS).
-2. Turnover: "aggregated over 3 years" is checked year by year, and "average" uses only the latest year when `years` is
-   missing. Seen while labelling; not measured.
-3. Run the testing plan (about $0.15-0.20, ask before ingestion).
-4. **User:** spot-check some of Claude's wrong-"Met" and Q&A labels in `backend/eval/results/`.
-5. Free Gemini comparison on the 64 Q&A questions, once the user has put `GEMINI_API_KEY` in `.env` themselves.
+Logged OpenAI spend $0.70, about $1.20 with the pre-logging estimate, of $1.50.
 
 The user's wanted figures (2026-12-03): field accuracy 90%, Recall@5 0.86, groundedness 94%, wrong "eligible" verdicts
-3.67%, QLoRA classifier macro-F1 0.85. `METRICS.md` compares them with what is measured. They are not results: report only
-measured numbers.
+3.67%, QLoRA classifier macro-F1 0.85. They are targets, not results: report only measured numbers.
 
 ## What this is
 AI tender-intelligence tool for small Pakistani suppliers: ingest PPRA tenders daily, extract eligibility requirements with
@@ -85,17 +56,16 @@ the LLM**; weak evidence becomes "Needs review".
   six old commits with such lines; they are not on GitHub. Do not push them; delete only if the user asks.
 - **Ask before pushing**, and never bundle a `git push` into a longer command chain (an automatic permission check once
   blocked such a chain). The user has confirmed each push explicitly.
-- **OpenAI budget about $1.50 total.** Logged $0.30 plus roughly $0.50 estimated from before logging = about $0.80 used
-  (2026-12-03). Check `python -m eval.cli usage` and the OpenAI usage page. No bulk paid calls (re-extracting many tenders,
-  `silver-label`, large ingests) without asking first.
+- **OpenAI budget about $1.50 total.** See "Where we stopped" for the spend. Check `python -m eval.cli usage` and the
+  OpenAI usage page. No bulk paid calls (re-extracting many tenders, `silver-label`, large ingests) without asking first.
 - **Never ask for or enter the user's passwords** (n8n owner account, Gmail app password, Langfuse account). The user types
   those; Claude can attach already-created credentials by id through n8n's export/import (see Gotchas).
 - **This is a learning project** (user, 2026-11-25): it does not need to keep running once it works, and the user will stop the
   n8n schedule themselves. Deployment and uptime are low priority; finishing, measuring and understanding features is the goal.
 - The user asked (2026-11-27) to build first and **leave manual testing to the very end**. Building is now done.
 - **Cheapest model that does the job** (user requirement, 2026-12-03): where model choice does not change results, use the
-  cheapest possible model. Show "does not change" by measuring on the task's eval set. Q&A is compared and uses
-  `gpt-5-nano`; **document reading and similar work still use `gpt-5-mini`, never compared** (open).
+  cheapest possible model, and show it by measuring on the task's eval set. All chat tasks use `gpt-6-luna`; document
+  reading and similar work have no eval set.
 - The user wants metrics tracked in a Markdown file in the repo (`METRICS.md`), **not in Claude Docs**.
 - Scrape only public PPRA pages, politely.
 
@@ -104,8 +74,7 @@ the LLM**; weak evidence becomes "Needs review".
   SQLite and PostgreSQL, frontend, parser test). `node frontend/test_calendar.mjs` passes; migrations at `0009`.
 - **Since then** (pushed, CI passed on `52cb619`): bid security is listed when only its form or a percentage was read and
   unverified checklist quotes are flagged; Q&A retrieval ranks data sheet pages higher and returns one passage per page;
-  Q&A corrects a miscounted citation page. With the 12-21 eligibility fixes: **166 backend tests**. The extraction
-  prompts `EXTRACT_V4` and `EXTRACT_V5` have **not been run against a real model**.
+  Q&A corrects a miscounted citation page.
 - **Not yet proven by use:** no screen added or changed since 2026-11-27 has been tried in a real browser (the Chrome extension
   was not connected; the main screens were server-rendered once with real API responses, so clicks and effects are untested).
   No real reminder email has ever been sent. Only one manual n8n ingestion run exists.
@@ -220,8 +189,8 @@ the user whether to keep or delete test accounts and files.
   PPRA tenders are shared; uploaded PDFs are private (`Tender.uploaded_by`). Failed logins are rate limited per email
   (5 per 15 min, in memory, `app/ratelimit.py`).
 - **AI gateway** `app/ai/gateway.py`. `AI_BACKEND=auto`: OpenAI if `OPENAI_API_KEY`, else Gemini if `GEMINI_API_KEY`, else the
-  offline MockGateway. Defaults: `gpt-5-nano` (extraction, relevance, Q&A via `OPENAI_QA_MODEL`), `gpt-5-mini`
-  (`OPENAI_REASON_MODEL`: extraction fallback, document reading, similar work), `text-embedding-3-small` at 768 dims.
+  offline MockGateway. Defaults: `gpt-6-luna` for all chat tasks
+  (extract, Q&A and reason settings), `text-embedding-3-small` at 768 dims.
   `temperature` is sent only to non-reasoning models (gpt-5
   rejects it). Gemini and Ollama gateways exist but have never been called with a real key. Prompts in `app/ai/prompts.py`:
   extraction is `EXTRACT_V5` (V4 plus the `scoring` and `general_experience` flags); `EXTRACT_V4` = `EXTRACT_V2` (mandatory pass/fail requirements only; scoring tiers are not criteria) plus
