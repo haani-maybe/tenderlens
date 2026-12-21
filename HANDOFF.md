@@ -31,7 +31,7 @@ Everything is committed; pushed up to `d54c4dd` with CI passing. **Ask before an
 **Open work**
 1. **Missed requirements are not measured** (the main open risk): read a few tenders in full and compare. Tender 64 lost
    an EPADS requirement and 192 an ATL one; tender 67's bid security was missed.
-2. Extraction speed. In 76 calls latency follows output tokens (r = 0.92): about 31k in, 3.6k out of which 1.4k
+2. Extraction speed: **dropped** (user, 12-21: keep accuracy, ignore the 8 s target; do not trade accuracy for speed). In 76 calls latency follows output tokens (r = 0.92): about 31k in, 3.6k out of which 1.4k
    reasoning. Untested ideas: `OPENAI_EFFORT_EXTRACT=low` (hurt badly on the old model), two parallel calls, shorter output.
 3. **User:** fill `eval/results/field_spotcheck_2026-12-21.csv`.
 4. `scoring` was never set and `general_experience` twice, so those two flags are unproven.
