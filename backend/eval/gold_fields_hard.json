@@ -1,0 +1,644 @@
+[
+ {
+  "ppra_number": "TS0000018592E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 116342
+ },
+ {
+  "ppra_number": "TS0000018591E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 256801
+ },
+ {
+  "ppra_number": "TS0000018586E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 274422
+ },
+ {
+  "ppra_number": "TS0000018587E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 138234
+ },
+ {
+  "ppra_number": "TS0000018584E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 86385
+ },
+ {
+  "ppra_number": "TS0000018583E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 136991
+ },
+ {
+  "ppra_number": "TS0000018588E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 224738
+ },
+ {
+  "ppra_number": "TS0000018580E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 29087
+ },
+ {
+  "ppra_number": "TS0000018581E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 29047
+ },
+ {
+  "ppra_number": "TS0000018579E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 164791
+ },
+ {
+  "ppra_number": "TS0000018570E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 84671
+ },
+ {
+  "ppra_number": "TS0000018572E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 116492
+ },
+ {
+  "ppra_number": "TS0000018533E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 1423915
+ },
+ {
+  "ppra_number": "TS0000018566E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 87359
+ },
+ {
+  "ppra_number": "TS0000018568E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 68050
+ },
+ {
+  "ppra_number": "TS0000018483E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 49415
+ },
+ {
+  "ppra_number": "TS0000018554E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 133148
+ },
+ {
+  "ppra_number": "TS0000018481E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 200000
+ },
+ {
+  "ppra_number": "TS0000018535E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 16000
+ },
+ {
+  "ppra_number": "TS0000018555E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 1157000
+ },
+ {
+  "ppra_number": "TS0000018577E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 204309
+ },
+ {
+  "ppra_number": "TS0000018534E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 461843
+ },
+ {
+  "ppra_number": "TS0000080967E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 18514
+ },
+ {
+  "ppra_number": "TS0000080903E",
+  "group": "amount in item table",
+  "field": "bid_security_amount_pkr",
+  "label": 500000
+ },
+ {
+  "ppra_number": "TS0000018573E",
+  "group": "several lots",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018575E",
+  "group": "several lots",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018576E",
+  "group": "several lots",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018578E",
+  "group": "several lots",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018527E",
+  "group": "several lots",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018541E",
+  "group": "several lots",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018560E",
+  "group": "several lots",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018548E",
+  "group": "several lots",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018498E",
+  "group": "several lots",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018546E",
+  "group": "several lots",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018484E",
+  "group": "several lots",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018495E",
+  "group": "several lots",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018497E",
+  "group": "several lots",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018486E",
+  "group": "several lots",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018539E",
+  "group": "several lots",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018556E",
+  "group": "several lots",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018596E",
+  "group": "several lots",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018597E",
+  "group": "several lots",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018489E",
+  "group": "no single amount",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018552E",
+  "group": "no single amount",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018487E",
+  "group": "no single amount",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018482E",
+  "group": "no single amount",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "FW0000018529E",
+  "group": "no single amount",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018512E",
+  "group": "no single amount",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "FW0000018563E",
+  "group": "no single amount",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018499E",
+  "group": "no single amount",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "FW0000018590E",
+  "group": "no single amount",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018553E",
+  "group": "no single amount",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018557E",
+  "group": "no single amount",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000080889E",
+  "group": "no single amount",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018508E",
+  "group": "no single amount",
+  "field": "bid_security_amount_pkr",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018508E",
+  "group": "percentage",
+  "field": "bid_security_percent",
+  "label": 5.0
+ },
+ {
+  "ppra_number": "TS0000018504E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018489E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018552E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018487E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018474E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018508E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018533E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018516E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "FW0000018505E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018500E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018527E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018530E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018541E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018560E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018548E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018554E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018481E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018498E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018501E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018535E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018546E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018555E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018577E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018484E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018495E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018497E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018512E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018532E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018534E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018544E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018558E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018559E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018562E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "FW0000018563E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000017124E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018485E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018499E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018539E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018556E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018589E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "FW0000018590E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018596E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018597E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018553E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000018557E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000080967E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000080895E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000080872E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000080903E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000080873E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ },
+ {
+  "ppra_number": "TS0000080889E",
+  "group": "no pre-bid meeting",
+  "field": "pre_bid_meeting_date",
+  "label": null
+ }
+]

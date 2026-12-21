@@ -6,7 +6,8 @@ Last updated 2026-12-21. All test sets are small and mostly written and labelled
 
 | Metric | Current | My number | Proposal target | Status |
 |---|---|---|---|---|
-| Field-level extraction accuracy | 99% (106 of 107 values, `gpt-6-luna`) | 90% | ≥ 85% | Meets; three clearly stated fields only |
+| Field-level extraction accuracy | 99% (106 of 107 values, `gpt-6-luna`) | 90% | ≥ 85% | Meets; clearly stated values only |
+| Field accuracy, harder values | 93% (100 of 107) | - | - | 51 of these are absent pre-bid dates |
 | Retrieval Recall@5 | 0.84 (32 held-out questions) | 0.86 | ≥ 0.85 | Just short |
 | Groundedness (`gpt-6-luna`) | 98% (57 of 58 claims) | 94% | ≥ 90% | Meets; labels not blind |
 | Hallucination rate (`gpt-6-luna`) | 2% (1 of 64) | - | ≤ 5% | Meets, small sample |
@@ -218,6 +219,27 @@ Criteria are labelled for only 4 of the 9 tenders (10 criteria).
 - The one miss took a second, earlier date from a later page of the same document (tender 26).
 - Spot-check sheet for a person: `backend/eval/results/field_spotcheck_2026-12-21.csv` (20 values).
 - Scored from the saved extractions, so no model calls.
+
+### Harder field values (2026-12-21)
+
+Kept separate from the clear-value figure above. Rules fixed before reading the model's answers: not stated means empty;
+percentage or declaration only means no amount; several lots with different amounts means no amount.
+
+| Group | Correct |
+|---|---|
+| Single amount stated only in the item table | 23 of 24 |
+| Several lots with different amounts, left empty | 18 of 18 |
+| No single amount (percentage, zero in the table, prequalification) | 7 of 13 |
+| Percentage | 1 of 1 |
+| No pre-bid meeting, left empty | 51 of 51 |
+| All | 100 of 107 (93%) |
+
+- 6 of the 7 misses report `0` where the table says "0 PKR". The app hides a zero amount, so a user sees no difference.
+  Counting 0 as empty would give 106 of 107; the stricter figure is the one reported.
+- Empty-value cases are easy to pass. Without them the harder set has few values: 24 table amounts and 1 percentage.
+- Unsettled cases are left out: amounts identical across lots, unreadable scans, documents where absence could not be
+  confirmed, and missing closing dates.
+- Labels (`backend/eval/gold_fields_hard.json`) by Claude from keyword-matched passages, not spot-checked.
 
 ## Relevance shortlist (100 labelled pairs, 20 relevant)
 

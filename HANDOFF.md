@@ -37,7 +37,8 @@ with the pre-logging estimate, of $1.50). Stored extractions still come from the
 of requirements (missed ones are the open risk). Q&A re-run on `gpt-6-luna` ($0.013): groundedness 57/58, correct 46/49,
 hallucination 1/64; labelled by Claude, not blind, not spot-checked. Field accuracy 106/107 on 71 tenders
 (`eval/gold_fields_76.json`; no command scores saved extractions). **User:** fill
-`eval/results/field_spotcheck_2026-12-21.csv`. Committed locally, not pushed (ask first).
+`eval/results/field_spotcheck_2026-12-21.csv`.
+Harder values (`eval/gold_fields_hard.json`): 100/107; keep both figures. Committed locally, not pushed (ask first). Committed locally, not pushed (ask first).
 
 **Blocker found 12-21 (history): `gpt-5-nano` and `gpt-5-mini` are deprecated (API 404).** The app's extraction, Q&A, document
 reading and similar work fail with the current defaults. The account lists `gpt-6-luna` (official list price $0.10 in,
