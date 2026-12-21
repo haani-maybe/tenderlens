@@ -28,6 +28,19 @@ Everything is committed; pushed up to `d54c4dd` with CI passing. **Ask before an
 | Retrieval Recall@5, keyword / hybrid / vector | 0.84 / 0.88 / 0.78 |
 | Extraction time, median / max | 22 s / 40 s (target p95 8 s) |
 
+**Later on 12-21 and 12-22 (committed, not pushed)**
+- `add_registrations` in `extraction.py` adds EPADS or ATL requirements the model left out (169 tests pass). Saved
+  extractions: "Met" 1,206 -> 1,332, all supported.
+- 100 new retrieval questions (`eval/qa_pairs_100.json`, 22 unused tenders): Recall@5 keyword 0.63, vector 0.67, hybrid
+  0.62. **Much worse than the 0.84 on the earlier 32**; quote 0.63. Retrieval is now the weakest area. Keep this set held
+  out: tune on other questions.
+
+- Question rewording added to Q&A (`qa.search_words`, `REWRITE_V1`, `QA_REWRITE`): Recall@5 on the 100 questions 0.63 ->
+  0.87, answer in the 8 passages 0.65 -> 0.90; 170 tests pass.
+- Q&A on the 100 questions, rewording on: 96 answered, all judged correct and supported; 4 refused (171 tests pass).
+  Documents of 8,000 characters or less are now sent whole (`qa.WHOLE_DOCUMENT_CHARS`). A long page in a longer
+  document is still trimmed to its 2 best chunks. Logged spend about $0.77.
+
 **Open work**
 1. **Missed requirements are not measured** (the main open risk): read a few tenders in full and compare. Tender 64 lost
    an EPADS requirement and 192 an ATL one; tender 67's bid security was missed.

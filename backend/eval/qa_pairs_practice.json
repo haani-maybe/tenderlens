@@ -1,0 +1,439 @@
+[
+ {
+  "tender": 15,
+  "question": "By what hour do sealed offers for the dressings have to arrive?",
+  "page": [
+   4,
+   26
+  ],
+  "answer": "at 1030 hours"
+ },
+ {
+  "tender": 15,
+  "question": "What fraction is withheld until the store receipt is issued?",
+  "page": [
+   27
+  ],
+  "answer": "20% after issuance of CRV"
+ },
+ {
+  "tender": 15,
+  "question": "What happens money-wise if we are late delivering medical supplies?",
+  "page": [
+   14
+  ],
+  "answer": "upto 2% per month"
+ },
+ {
+  "tender": 15,
+  "question": "What is the lowest technical result that lets our price be looked at?",
+  "page": [
+   37
+  ],
+  "answer": "technically qualifying score is 70%"
+ },
+ {
+  "tender": 15,
+  "question": "Do we pack price and specs separately?",
+  "page": [
+   27
+  ],
+  "answer": "Single Stage - Two Envelope"
+ },
+ {
+  "tender": 37,
+  "question": "What is the latest we can send our price for the G-6/4 flat repairs?",
+  "page": [
+   3,
+   36
+  ],
+  "answer": "December 8, 2026 10:30 AM"
+ },
+ {
+  "tender": 37,
+  "question": "Until when will they answer doubts about the flat repairs?",
+  "page": [
+   35
+  ],
+  "answer": "Saturday, December 5, 2026"
+ },
+ {
+  "tender": 37,
+  "question": "Where do contractors gather to discuss the job beforehand?",
+  "page": [
+   35
+  ],
+  "answer": "Venue: Street # 57"
+ },
+ {
+  "tender": 37,
+  "question": "Which office wants this house fixed?",
+  "page": [
+   1,
+   3,
+   4,
+   34,
+   35,
+   79,
+   80,
+   84,
+   86,
+   91
+  ],
+  "answer": "Maintenance Division-II"
+ },
+ {
+  "tender": 51,
+  "question": "How high must we score to pass the lab equipment technical round?",
+  "page": [
+   34
+  ],
+  "answer": "Passing Marks 80"
+ },
+ {
+  "tender": 51,
+  "question": "How is quality weighed against price for the genetics lab purchase?",
+  "page": [
+   34
+  ],
+  "answer": "70 30"
+ },
+ {
+  "tender": 51,
+  "question": "By when do we need to have our lab machines offer uploaded?",
+  "page": [
+   4,
+   31
+  ],
+  "answer": "December 3, 2026 08:00 AM"
+ },
+ {
+  "tender": 51,
+  "question": "For how long must our quoted price hold for the lab purchase?",
+  "page": [
+   30,
+   34,
+   35
+  ],
+  "answer": "180 days"
+ },
+ {
+  "tender": 51,
+  "question": "What proof of yearly sales do the lab buyers want?",
+  "page": [
+   35
+  ],
+  "answer": "bank statement of turnover"
+ },
+ {
+  "tender": 51,
+  "question": "Up to what date can we get doubts cleared on the biogenetics purchase?",
+  "page": [
+   29
+  ],
+  "answer": "Clarification Date: Monday, November 30, 2026"
+ },
+ {
+  "tender": 54,
+  "question": "How big must our average yearly business be to supply the shackles?",
+  "page": [
+   91
+  ],
+  "answer": "equal to or more than 20-Million"
+ },
+ {
+  "tender": 54,
+  "question": "What safety standard paperwork must the shackle factory show?",
+  "page": [
+   29
+  ],
+  "answer": "ISO-18001/ISO-45001"
+ },
+ {
+  "tender": 54,
+  "question": "When are the shackle offers unsealed?",
+  "page": [
+   3
+  ],
+  "answer": "December 3, 2026 11:00 AM"
+ },
+ {
+  "tender": 54,
+  "question": "Whose records will be used to verify our sales for the shackle job?",
+  "page": [
+   30,
+   91
+  ],
+  "answer": "data from the FBR returns"
+ },
+ {
+  "tender": 68,
+  "question": "What slice of the order value must the battery winner lock up as a guarantee?",
+  "page": [
+   60
+  ],
+  "answer": "7\\.00% of the contract price"
+ },
+ {
+  "tender": 68,
+  "question": "Do we have to hand over a specimen battery in advance?",
+  "page": [
+   32
+  ],
+  "answer": "Sample must be submitted"
+ },
+ {
+  "tender": 68,
+  "question": "How much money should have moved through our bank last year?",
+  "page": [
+   32,
+   33
+  ],
+  "answer": "turnover of 01 \\(one\\) million"
+ },
+ {
+  "tender": 68,
+  "question": "What is the last day to get questions answered about the batteries?",
+  "page": [
+   28
+  ],
+  "answer": "Saturday, November 28, 2026"
+ },
+ {
+  "tender": 68,
+  "question": "How many past orders do we need to show for the batteries?",
+  "page": [
+   32,
+   33
+  ],
+  "answer": "3 x purchase orders"
+ },
+ {
+  "tender": 77,
+  "question": "What is the worst penalty range if the security consultant underperforms?",
+  "page": [
+   48
+  ],
+  "answer": "0\\.25% to 10\\.00%"
+ },
+ {
+  "tender": 77,
+  "question": "What result must our security study team reach on the technical side?",
+  "page": [
+   22
+  ],
+  "answer": "Passing Marks 70"
+ },
+ {
+  "tender": 77,
+  "question": "When is the latest to send the risk assessment offer?",
+  "page": [
+   4,
+   18
+  ],
+  "answer": "November 30, 2026 11:00 AM"
+ },
+ {
+  "tender": 77,
+  "question": "Must the security consultant post any guarantee for doing the work properly?",
+  "page": [
+   19
+  ],
+  "answer": "Performance guarantee shall: 0%"
+ },
+ {
+  "tender": 77,
+  "question": "Till which day can we raise doubts on the security study?",
+  "page": [
+   16
+  ],
+  "answer": "Friday, November 27, 2026"
+ },
+ {
+  "tender": 82,
+  "question": "What technical result does a tailor need to get through?",
+  "page": [
+   33
+  ],
+  "answer": "Passing Marks 60"
+ },
+ {
+  "tender": 82,
+  "question": "At what hour will the stitching offers be unsealed?",
+  "page": [
+   4
+  ],
+  "answer": "November 30, 2026 12:00 PM"
+ },
+ {
+  "tender": 82,
+  "question": "What is our final chance to send a price for sewing the uniforms?",
+  "page": [
+   4,
+   30
+  ],
+  "answer": "November 30, 2026 11:30 AM"
+ },
+ {
+  "tender": 82,
+  "question": "Who is paying for the police uniforms to be stitched?",
+  "page": [
+   1,
+   4,
+   5,
+   27,
+   28,
+   53,
+   54,
+   58,
+   60,
+   65
+  ],
+  "answer": "Motorway Police"
+ },
+ {
+  "tender": 91,
+  "question": "When do offers for the lab testing supplies get unsealed?",
+  "page": [
+   4
+  ],
+  "answer": "November 29, 2026 03:30 PM"
+ },
+ {
+  "tender": 91,
+  "question": "Till when could we query the testing material purchase?",
+  "page": [
+   29
+  ],
+  "answer": "Thursday, November 26, 2026"
+ },
+ {
+  "tender": 91,
+  "question": "Which gas utility wants the testing supplies?",
+  "page": [
+   1,
+   3,
+   4,
+   5,
+   28,
+   30,
+   31,
+   33,
+   35,
+   36,
+   37,
+   38,
+   39,
+   62,
+   63,
+   64,
+   65,
+   68,
+   70,
+   75,
+   78,
+   85,
+   86,
+   88,
+   89,
+   90,
+   91,
+   92,
+   93,
+   94
+  ],
+  "answer": "SNGPL"
+ },
+ {
+  "tender": 91,
+  "question": "Do price and specifications go in together for the testing supplies?",
+  "page": [
+   1,
+   4
+  ],
+  "answer": "Single Stage-One Envelope"
+ },
+ {
+  "tender": 93,
+  "question": "How good must our technical rating be to sell janitor clothing?",
+  "page": [
+   33
+  ],
+  "answer": "Passing Marks 70"
+ },
+ {
+  "tender": 93,
+  "question": "What was the closing moment for the cleaning staff clothing offers?",
+  "page": [
+   3,
+   30
+  ],
+  "answer": "November 26, 2026 11:00 AM"
+ },
+ {
+  "tender": 93,
+  "question": "Until what day did they take doubts about the janitor clothing?",
+  "page": [
+   28
+  ],
+  "answer": "Monday, November 23, 2026"
+ },
+ {
+  "tender": 93,
+  "question": "Which organisation is buying clothes for its cleaners?",
+  "page": [
+   1,
+   3,
+   4,
+   27,
+   52,
+   53,
+   58,
+   60,
+   65
+  ],
+  "answer": "National Database and Registration Authority"
+ },
+ {
+  "tender": 126,
+  "question": "How much is cut for each week the camera system is overdue?",
+  "page": [
+   33,
+   77
+  ],
+  "answer": "1% of the total value"
+ },
+ {
+  "tender": 126,
+  "question": "What is the last hour to upload our surveillance camera price?",
+  "page": [
+   3,
+   30
+  ],
+  "answer": "December 8, 2026 03:00 PM"
+ },
+ {
+  "tender": 126,
+  "question": "Up to what day can we check doubts on the camera purchase?",
+  "page": [
+   28
+  ],
+  "answer": "Saturday, December 5, 2026"
+ },
+ {
+  "tender": 126,
+  "question": "Which office of the gas company is buying the cameras?",
+  "page": [
+   1,
+   3,
+   4,
+   27,
+   54,
+   55,
+   60,
+   62,
+   67
+  ],
+  "answer": "Procurement Faisalabad|Procuremnet Faisalabad"
+ }
+]

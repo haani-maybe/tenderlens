@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     openai_qa_model: str = "gpt-6-luna"  # gpt-5-nano was retired; this one is not yet measured on the Q&A set
     openai_reason_model: str = "gpt-6-luna"  # extraction fallback, document reading, similar work
     openai_embed_model: str = "text-embedding-3-small"
+    qa_rewrite: bool = True  # also search with the question reworded in tender terms (one small extra model call)
     # reasoning_effort per task, sent only to reasoning models. Empty = not sent (the model's default). Accepted values
     # depend on the model; a rejected value is an HTTP 400.
     openai_effort_extract: str = ""

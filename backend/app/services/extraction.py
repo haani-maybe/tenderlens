@@ -1,7 +1,7 @@
 import re
 
 from ..ai.gateway import AIGateway
-from ..schemas import CITED_FIELDS, CriterionType, TenderExtraction
+from ..schemas import CITED_FIELDS, Criterion, CriterionType, TenderExtraction
 
 
 def _norm(s: str) -> str:
@@ -53,6 +53,33 @@ def _percent(value) -> float | None:
     return percent if 0 < percent <= 100 else None
 
 
+# The two registrations nearly every tender asks for, in wording that makes them a condition. A bare mention (a portal
+# to download from or to ask questions on) does not match.
+_EPADS = r"E-?PADS"
+_REGISTRATIONS = {
+    CriterionType.epads_registration: ("Registration on EPADS", [
+        rf"register(?:ed)?\s+(?:themselves\s+)?(?:on|with)\s+(?:the\s+)?{_EPADS}",
+        rf"(?:bids?|applications?|proposals?)\b[^.]{{0,100}}?(?:must|shall)\s+be\s+submitted\b[^.]{{0,60}}?"
+        rf"(?:through|on|via|using)\s+(?:the\s+)?{_EPADS}",
+    ]),
+    CriterionType.atl_status: ("On the FBR Active Taxpayers List", [
+        r"all\s+active\s+tax\s*-?\s*payers\s+shall\s+be\s+eligible",
+        r"(?:must|shall|should)\s+be\s+(?:an?\s+)?(?:on\s+)?(?:the\s+)?active\s+tax\s*-?\s*payers?(?:['’]?s?\s+list)?",
+    ]),
+}
+
+
+def add_registrations(ext: TenderExtraction, pages: list[str]) -> None:
+    """Add an EPADS or ATL requirement that the document states and the model left out, quoting the document."""
+    for kind, (text, patterns) in _REGISTRATIONS.items():
+        if any(c.type == kind and c.verified for c in ext.criteria):
+            continue
+        found = next(((m.group(0), n) for pattern in patterns for n, page in enumerate(pages, 1)
+                      if (m := re.search(pattern, page, re.I))), None)
+        if found:
+            ext.criteria.append(Criterion(type=kind, text=text, quote=found[0], page=found[1]))
+
+
 def extract_tender(pages: list[str], gateway: AIGateway) -> TenderExtraction:
     raw = _drop_nulls(gateway.extract_requirements(pages))
     known = {c.value for c in CriterionType}
@@ -72,4 +99,5 @@ def extract_tender(pages: list[str], gateway: AIGateway) -> TenderExtraction:
     # Every extracted item must cite a verbatim quote; unverified ones are flagged, not trusted.
     for item in [*ext.criteria, *ext.required_documents, *ext.evaluation_criteria, *ext.citations.values()]:
         verify_citation(item, pages)
+    add_registrations(ext, pages)
     return ext

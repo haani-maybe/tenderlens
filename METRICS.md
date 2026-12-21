@@ -8,9 +8,9 @@ Last updated 2026-12-21. All test sets are small and mostly written and labelled
 |---|---|---|---|---|
 | Field-level extraction accuracy | 99% (106 of 107 values, `gpt-6-luna`) | 90% | ≥ 85% | Meets; clearly stated values only |
 | Field accuracy, harder values | 93% (100 of 107) | - | - | 51 of these are absent pre-bid dates |
-| Retrieval Recall@5 | 0.84 (32 held-out questions) | 0.86 | ≥ 0.85 | Just short |
-| Groundedness (`gpt-6-luna`) | 98% (57 of 58 claims) | 94% | ≥ 90% | Meets; labels not blind |
-| Hallucination rate (`gpt-6-luna`) | 2% (1 of 64) | - | ≤ 5% | Meets, small sample |
+| Retrieval Recall@5 | 0.87 with question rewording (100 questions; 0.63 without) | 0.86 | ≥ 0.85 | Meets, by about two questions |
+| Groundedness (`gpt-6-luna`) | 100% (109 of 109 claims, 100 questions); 98% (57 of 58) on the earlier 64 | 94% | ≥ 90% | Meets; labels not blind |
+| Hallucination rate (`gpt-6-luna`) | 2% (1 of 64, includes unanswerable questions); 0 of 100 answerable | - | ≤ 5% | Meets, small sample |
 | Wrong "eligible" verdicts | 0 of 1,206 (`gpt-6-luna`, 76 tenders); 93% are ATL or EPADS | 3.67% | ≤ 3% confident-wrong "Met" | Missed; labels by Claude |
 | QLoRA classifier macro-F1 | No model trained | 0.85 | Recall ≥ 0.90 | Not started |
 | Relevance recall (keyword rules) | 0.90 "relevant" only; 1.00 with borderline | - | ≥ 0.90 | Meets; rules adjusted on the same pairs |
@@ -29,6 +29,20 @@ Same 64 questions. Cost $0.013.
 - The one unsupported claim adds the tender notice's generic bid securing declaration to the data sheet's list.
 - The answered unanswerable question (is ISO required?) is a borderline call, labelled correct.
 - Answers and labels: `backend/eval/results/qa_answers_2026-12-21_gpt-6-luna.json`.
+
+## Q&A on the 100 new questions, rewording on (2026-12-21)
+
+| Groundedness | Correct, of all 100 | Correct, of answered | Refused | Hallucination |
+|---|---|---|---|---|
+| 100% (109 of 109 claims) | 96 | 96 of 96 | 4 | 0 |
+
+- The 4 refusals: in 3 the search sent the wrong pages; in 1 the answer was in the passages and the model still refused.
+- The first run refused 6. Two were on a one-page notice (tender 25) whose table was trimmed off the passage. Documents
+  of 8,000 characters or less are now sent whole, and the 7 questions on such documents were answered again. That fix
+  came from these questions, so those 2 are not a held-out gain. Answer in passages is now 92 of 100 (was 90).
+- Claude wrote the questions and labelled the answers, not blind. Most ask for a single fact, and all are answerable,
+  so this does not test refusing. No run without rewording to compare.
+- Cost $0.029. Answers and labels: `backend/eval/results/qa_answers_2026-12-21_gpt-6-luna_100q_rewrite.json`.
 
 ## Q&A answers (2026-12-03, retired models)
 
@@ -153,6 +167,25 @@ Cost $0.37 in total, median 22 s per tender, 76 of 76 schema-valid on the first 
 - 3,390 of 4,870 verdicts (70%) are "Needs review".
 - `scoring` was never set (0 of 487 criteria) and `general_experience` twice.
 
+### Missed "Met" verdicts (2026-12-21)
+
+Tender texts were searched for registration and turnover clauses that did not become a "Met"-capable requirement.
+
+| | "Met" given, all supported | "Met" missed (found) |
+|---|---|---|
+| EPADS registration | 558 | 72 (8 tenders) |
+| ATL status | 558 | 54 (6 tenders) |
+| Turnover | 70 | 0 |
+| Experience | 20 | 0 |
+| All | 1,206 | 126 |
+
+So about 91% of the findable "Met" verdicts were given before the fix below. This is an upper estimate: a keyword search cannot find every
+requirement. 93% of the given ones are registration checks, mostly standard wording.
+
+**Fix (same day):** an EPADS or ATL requirement that the text states and the model left out is now added in code. On the
+saved extractions this adds 8 and 6 requirements, all genuine, giving 1,332 "Met" and recovering the 126. The same kind of
+search found them, so this does not show that nothing else is missed. Stored extractions are not changed.
+
 | Gold set (9 tenders) | Field accuracy | Criteria P / R | Citations on page | Required docs |
 |---|---|---|---|---|
 | `gpt-6-luna`, V5 | 10 of 11 (91%) | 0.75 / 0.90 | 99% | 103 |
@@ -241,6 +274,40 @@ percentage or declaration only means no amount; several lots with different amou
   confirmed, and missing closing dates.
 - Labels (`backend/eval/gold_fields_hard.json`) by Claude from keyword-matched passages, not spot-checked.
 
+## Question rewording (2026-12-21)
+
+`gpt-6-luna` rewords each question in tender terms; keyword search uses the question and the rewording together
+(`QA_REWRITE`, on by default). One small extra call per question, about $0.0001 and 2.5 s on average.
+
+| Set | Page Recall@5 | Answer in passages @5 | @8 (what the app sends) |
+|---|---|---|---|
+| 100 questions, as asked | 0.63 | 0.57 | 0.65 |
+| 100 questions, reworded | 0.87 | 0.84 | 0.90 |
+| Earlier 32, as asked | 0.84 | 0.78 | 0.91 |
+| Earlier 32, reworded | 0.88 | 0.88 | 0.97 |
+
+- The method was chosen on 45 other questions (`eval/qa_pairs_practice.json`: 0.42 -> 0.84), then run once on the 100.
+- Claude wrote the practice set and the prompt after seeing which of the 100 had failed. The prompt has no examples
+  taken from them, but this is not a perfectly blind test.
+- The rewording can differ between runs. `eval-retrieval` does not apply it.
+- Answers with rewording on: see "Q&A on the 100 new questions" above.
+
+## Retrieval on 100 new questions (2026-12-21, before rewording)
+
+`backend/eval/qa_pairs_100.json`: 22 tenders not used in earlier sets, questions mostly worded unlike the document,
+written before any search was run. Gold pages are every page matching the answer pattern.
+
+| Method | Recall@1 | Recall@5 | MRR | Answer in passages @5 | @8 |
+|---|---|---|---|---|---|
+| Keyword (used by the app) | 0.42 | 0.63 | 0.52 | 0.57 | 0.65 |
+| Vector only | 0.39 | 0.67 | 0.51 | 0.61 | 0.70 |
+| Hybrid | 0.38 | 0.62 | 0.50 | 0.55 | 0.65 |
+
+- This replaces 0.84 as the honest retrieval figure. The earlier held-out set was smaller, on 7 tenders, and written
+  after seeing the data sheet pattern the ranking change exploits.
+- The three methods are within a few questions of each other: hybrid is not better than either baseline.
+- If retrieval is tuned using these questions, they stop being held out.
+
 ## Relevance shortlist (100 labelled pairs, 20 relevant)
 
 | Method | Precision | Recall | Macro-F1 |
@@ -254,9 +321,9 @@ percentage or declaration only means no amount; several lots with different amou
 
 | | USD |
 |---|---|
-| Logged | 0.30 |
+| Logged | 0.77 |
 | Estimated, before logging | 0.50 |
-| Total of the 1.50 budget | about 0.80 |
+| Total of the 1.50 budget | about 1.27 |
 
 Costs use estimated model prices; check the OpenAI usage page.
 

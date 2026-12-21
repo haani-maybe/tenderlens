@@ -1,0 +1,904 @@
+[
+ {
+  "tender": 2,
+  "question": "How soon after we send the bill do we get paid?",
+  "page": [
+   40
+  ],
+  "answer": "within thirty \\(30\\) days of presentation of invoice"
+ },
+ {
+  "tender": 2,
+  "question": "How much prior supply work must we have done to qualify?",
+  "page": [
+   22
+  ],
+  "answer": "minimum one \\(01\\) years of experience in similar nature"
+ },
+ {
+  "tender": 2,
+  "question": "Is the technical and price offer submitted in one envelope or two?",
+  "page": [
+   26
+  ],
+  "answer": "Single Stage One Envelope Procedure"
+ },
+ {
+  "tender": 2,
+  "question": "Which exchange rate date is used to compare foreign currency offers?",
+  "page": [
+   22
+  ],
+  "answer": "prevailing on the date of opening of bids"
+ },
+ {
+  "tender": 3,
+  "question": "When will the online offers be opened?",
+  "page": [
+   4
+  ],
+  "answer": "December 18, 2026 11:00 AM"
+ },
+ {
+  "tender": 3,
+  "question": "Where is the meeting for contractors before bidding held?",
+  "page": [
+   35
+  ],
+  "answer": "Pre-Bid Meeting:[^.]{0,80}Venue: Street # 57"
+ },
+ {
+  "tender": 3,
+  "question": "What is the final day to raise queries about this house repair job?",
+  "page": [
+   35
+  ],
+  "answer": "Clarification Date: Tuesday, December 15, 2026"
+ },
+ {
+  "tender": 3,
+  "question": "By what time must the offer for the house repair be uploaded?",
+  "page": [
+   4,
+   36
+  ],
+  "answer": "December 18, 2026 10:30 AM"
+ },
+ {
+  "tender": 3,
+  "question": "Which government office is inviting this maintenance work?",
+  "page": [
+   1,
+   3,
+   4,
+   34,
+   35,
+   71,
+   72,
+   76,
+   78,
+   83
+  ],
+  "answer": "Maintenance Division-II, Maintenance Directorate"
+ },
+ {
+  "tender": 12,
+  "question": "What share of the money is paid when the goods are shipped?",
+  "page": [
+   23
+  ],
+  "answer": "80% on shipment of stores"
+ },
+ {
+  "tender": 12,
+  "question": "What is the monthly penalty rate if we supply late?",
+  "page": [
+   10
+  ],
+  "answer": "upto 2% per month"
+ },
+ {
+  "tender": 12,
+  "question": "Should the technical and financial offers be sealed separately?",
+  "page": [
+   23
+  ],
+  "answer": "Single Stage-? ?Two Envelopes? bidding"
+ },
+ {
+  "tender": 12,
+  "question": "For how long after the warranty ends must the guarantee stay alive?",
+  "page": [
+   8
+  ],
+  "answer": "upto 60 days after completion of warranty period"
+ },
+ {
+  "tender": 12,
+  "question": "Which quality certificate should be attached with the company papers?",
+  "page": [
+   14
+  ],
+  "answer": "ISO Certificate"
+ },
+ {
+  "tender": 25,
+  "question": "How much money must be deposited to bid for the perimeter fence work?",
+  "page": [
+   1
+  ],
+  "answer": "60,000/-"
+ },
+ {
+  "tender": 25,
+  "question": "What is the work being tendered at the Mangla power station?",
+  "page": [
+   1
+  ],
+  "answer": "Perimeter Electric Fencing"
+ },
+ {
+  "tender": 25,
+  "question": "Which procedure will be used to evaluate the Mangla bids?",
+  "page": [
+   1
+  ],
+  "answer": "Single Stage One Envelope"
+ },
+ {
+  "tender": 25,
+  "question": "Do suppliers need to be on the tax list to get the Mangla documents?",
+  "page": [
+   1
+  ],
+  "answer": "active Tax ?payer list"
+ },
+ {
+  "tender": 29,
+  "question": "How long must the laser machine be covered for repairs and spares?",
+  "page": [
+   55,
+   60,
+   62,
+   65,
+   69,
+   72,
+   74,
+   76,
+   78,
+   81,
+   82,
+   84,
+   86,
+   88,
+   90,
+   92,
+   94,
+   96,
+   99
+  ],
+  "answer": "Three years with all spare parts"
+ },
+ {
+  "tender": 29,
+  "question": "What track record with hospitals must an equipment vendor show?",
+  "page": [
+   35
+  ],
+  "answer": "minimum 03 years.{0,3} experience for supply of Bio"
+ },
+ {
+  "tender": 29,
+  "question": "Which drug regulator permit must the importer hold?",
+  "page": [
+   35
+  ],
+  "answer": "DRAP establishment license"
+ },
+ {
+  "tender": 29,
+  "question": "What minimum technical score is needed to stay in the competition for the eye equipment?",
+  "page": [
+   38
+  ],
+  "answer": "Passing Marks 70"
+ },
+ {
+  "tender": 29,
+  "question": "When is the meeting for bidders on the ophthalmology equipment?",
+  "page": [
+   29
+  ],
+  "answer": "Saturday, November 21, 2026 10:00 AM"
+ },
+ {
+  "tender": 29,
+  "question": "What time will the medical equipment offers be opened?",
+  "page": [
+   5
+  ],
+  "answer": "December 9, 2026 10:00 AM"
+ },
+ {
+  "tender": 36,
+  "question": "What yearly sales figure earns marks for this civil works firm?",
+  "page": [
+   40
+  ],
+  "answer": "Average Annual Turnover equivalent 150\\(M\\)"
+ },
+ {
+  "tender": 36,
+  "question": "Which engineering council registration must the contractor hold?",
+  "page": [
+   39
+  ],
+  "answer": "Pakistan Engineering Council \\(PEC\\) in the appropriate category"
+ },
+ {
+  "tender": 36,
+  "question": "What was the last moment to hand in offers for the land security works?",
+  "page": [
+   5,
+   37
+  ],
+  "answer": "October 22, 2026 11:00 AM"
+ },
+ {
+  "tender": 36,
+  "question": "Until what date could questions be asked about the land works?",
+  "page": [
+   36
+  ],
+  "answer": "Tuesday, September 29, 2026"
+ },
+ {
+  "tender": 36,
+  "question": "How experienced should the quantity surveyor be?",
+  "page": [
+   42
+  ],
+  "answer": "Quantity Surveyor having 10 years"
+ },
+ {
+  "tender": 36,
+  "question": "Is this works tender single stage with two envelopes?",
+  "page": [
+   1,
+   4
+  ],
+  "answer": "Single Stage-Two Envelope"
+ },
+ {
+  "tender": 50,
+  "question": "What average yearly sales must the insulator pin maker have?",
+  "page": [
+   90
+  ],
+  "answer": "equal to or more than 50-Million"
+ },
+ {
+  "tender": 50,
+  "question": "Which workplace safety certificate is required from the manufacturer?",
+  "page": [
+   29
+  ],
+  "answer": "ISO-18001/ISO-45001"
+ },
+ {
+  "tender": 50,
+  "question": "What is the cut-off date for asking about the insulator pin tender?",
+  "page": [
+   28
+  ],
+  "answer": "Clarification Date: Monday, November 30, 2026"
+ },
+ {
+  "tender": 50,
+  "question": "When do the pin supply offers get opened?",
+  "page": [
+   3
+  ],
+  "answer": "December 3, 2026 11:00 AM"
+ },
+ {
+  "tender": 50,
+  "question": "Which tax documents are used to check the sales figure?",
+  "page": [
+   30,
+   90
+  ],
+  "answer": "data from the FBR returns"
+ },
+ {
+  "tender": 50,
+  "question": "Where do the insulator pins have to be delivered?",
+  "page": [
+   37,
+   38,
+   81,
+   93
+  ],
+  "answer": "LESCO Regional Store"
+ },
+ {
+  "tender": 55,
+  "question": "What percentage must the winner lock in as a performance guarantee for the stationery?",
+  "page": [
+   66
+  ],
+  "answer": "performance guarantee shall be 0%"
+ },
+ {
+  "tender": 55,
+  "question": "What is the upload deadline for the computer stationery offers?",
+  "page": [
+   3,
+   30
+  ],
+  "answer": "December 3, 2026 11:30 AM"
+ },
+ {
+  "tender": 55,
+  "question": "What score do stationery bidders need on the technical side to pass?",
+  "page": [
+   33
+  ],
+  "answer": "Passing Marks 70"
+ },
+ {
+  "tender": 55,
+  "question": "Till when can stationery vendors ask questions?",
+  "page": [
+   28
+  ],
+  "answer": "Clarification Date: Monday, November 30, 2026"
+ },
+ {
+  "tender": 55,
+  "question": "Which tax office in which city is buying these supplies?",
+  "page": [
+   1,
+   3,
+   4,
+   27,
+   29,
+   64,
+   65,
+   70,
+   72,
+   77
+  ],
+  "answer": "Regional Tax Office Mult"
+ },
+ {
+  "tender": 73,
+  "question": "How recent must the firm's work history be for the flood study?",
+  "page": [
+   36,
+   41,
+   88,
+   92,
+   97,
+   103
+  ],
+  "answer": "within the last three \\(03\\) years"
+ },
+ {
+  "tender": 73,
+  "question": "Which provincial tax authority registration is needed for the Gujrat study?",
+  "page": [
+   36,
+   40,
+   41,
+   96
+  ],
+  "answer": "Provincial Revenue Authority|Punjab \\(PRA\\)"
+ },
+ {
+  "tender": 73,
+  "question": "What is the final day for queries on the flood study?",
+  "page": [
+   35
+  ],
+  "answer": "Clarification Date: Friday, November 27, 2026"
+ },
+ {
+  "tender": 73,
+  "question": "When must the geotechnical proposal be in?",
+  "page": [
+   4,
+   38
+  ],
+  "answer": "November 30, 2026 11:00 AM"
+ },
+ {
+  "tender": 73,
+  "question": "How many marks out of the technical total are needed to qualify for the flood study?",
+  "page": [
+   41
+  ],
+  "answer": "Passing Marks 70"
+ },
+ {
+  "tender": 73,
+  "question": "Who is the consultant organisation procuring the district investigation?",
+  "page": [
+   1,
+   4,
+   5,
+   35,
+   36,
+   38,
+   42,
+   55,
+   56,
+   70,
+   71,
+   72,
+   75,
+   77,
+   82,
+   92
+  ],
+  "answer": "NESPAK"
+ },
+ {
+  "tender": 76,
+  "question": "How many years in business get full marks for the guard services contract?",
+  "page": [
+   34
+  ],
+  "answer": "Experience 9 years and above"
+ },
+ {
+  "tender": 76,
+  "question": "Are points given for security related quality certification?",
+  "page": [
+   36
+  ],
+  "answer": "ISO Certification relevant to security"
+ },
+ {
+  "tender": 76,
+  "question": "Where will the guard contract briefing be held?",
+  "page": [
+   28
+  ],
+  "answer": "OGRA Head Office, Plot"
+ },
+ {
+  "tender": 76,
+  "question": "What is the latest time to submit a security services offer to the regulator?",
+  "page": [
+   4,
+   30
+  ],
+  "answer": "November 30, 2026 10:30 AM"
+ },
+ {
+  "tender": 76,
+  "question": "What is the pass mark for the security guard bidders?",
+  "page": [
+   34
+  ],
+  "answer": "Passing Marks 60"
+ },
+ {
+  "tender": 78,
+  "question": "How much bid bond is needed for the silicone coating job?",
+  "page": [
+   22
+  ],
+  "answer": "PKR 1\\.5 Million"
+ },
+ {
+  "tender": 78,
+  "question": "What level of average yearly revenue must the coating contractor show?",
+  "page": [
+   18
+  ],
+  "answer": "not less than PKR 24 million"
+ },
+ {
+  "tender": 78,
+  "question": "Which engineering licence category does the coating work demand?",
+  "page": [
+   7
+  ],
+  "answer": "category C-5"
+ },
+ {
+  "tender": 78,
+  "question": "When is the last moment to upload the RTV coating bid?",
+  "page": [
+   4
+  ],
+  "answer": "30\\.11\\.2026 at 10:30"
+ },
+ {
+  "tender": 78,
+  "question": "How many days past the offer's validity must the bond stay good?",
+  "page": [
+   22
+  ],
+  "answer": "28 days beyond the Bid Validity"
+ },
+ {
+  "tender": 78,
+  "question": "How long is the no flashover guarantee for the coating?",
+  "page": [
+   70
+  ],
+  "answer": "No Flashover Warranty, Years 10"
+ },
+ {
+  "tender": 79,
+  "question": "How quickly must the gas cylinders be supplied?",
+  "page": [
+   49
+  ],
+  "answer": "Delivery Period: 90 days"
+ },
+ {
+  "tender": 79,
+  "question": "How many days after the award does the delivery clock start?",
+  "page": [
+   49
+  ],
+  "answer": "14 days from issuance of Notification of Award"
+ },
+ {
+  "tender": 79,
+  "question": "For how many months is the SF6 gas guaranteed after filling?",
+  "page": [
+   173
+  ],
+  "answer": "twelve \\(12\\) months after commissioning"
+ },
+ {
+  "tender": 79,
+  "question": "What is the largest number of partners allowed in a consortium for the gas supply?",
+  "page": [
+   50
+  ],
+  "answer": "Not more than 03 \\(Three\\)"
+ },
+ {
+  "tender": 79,
+  "question": "When will the gas tender offers be opened?",
+  "page": [
+   6
+  ],
+  "answer": "at 13:30 hrs"
+ },
+ {
+  "tender": 79,
+  "question": "How many similar supply contracts must the gas bidder have completed?",
+  "page": [
+   57
+  ],
+  "answer": "at least two \\(02\\) supply contract"
+ },
+ {
+  "tender": 81,
+  "question": "What minimum mark must a recruitment firm score to be shortlisted?",
+  "page": [
+   37
+  ],
+  "answer": "Passing Marks 80"
+ },
+ {
+  "tender": 81,
+  "question": "When must headhunting firms submit their applications?",
+  "page": [
+   25
+  ],
+  "answer": "November 30, 2026 Time: 11:30 AM"
+ },
+ {
+  "tender": 81,
+  "question": "How much yearly revenue gets the recruitment firm the top financial marks?",
+  "page": [
+   39,
+   51
+  ],
+  "answer": "PKR 201 million to 300 million|201 to 300 million"
+ },
+ {
+  "tender": 81,
+  "question": "Through which system are the recruitment applications opened?",
+  "page": [
+   25
+  ],
+  "answer": "Opening of Bids shall be conducted through: EPADS"
+ },
+ {
+  "tender": 85,
+  "question": "How many years must a light transport vehicle licence holder have operated?",
+  "page": [
+   48
+  ],
+  "answer": "minimum 05 years of experience"
+ },
+ {
+  "tender": 85,
+  "question": "What deposit is asked for the within-city car rental lot?",
+  "page": [
+   35
+  ],
+  "answer": "Bid Security : 220000"
+ },
+ {
+  "tender": 85,
+  "question": "Where is the pre-offer conference for vehicle rental firms?",
+  "page": [
+   1,
+   5,
+   28,
+   30,
+   35,
+   36,
+   37,
+   69,
+   70,
+   75,
+   77,
+   82
+  ],
+  "answer": "Telecom Foundation"
+ },
+ {
+  "tender": 85,
+  "question": "What score must a car rental company reach technically?",
+  "page": [
+   33
+  ],
+  "answer": "Passing Marks 42"
+ },
+ {
+  "tender": 85,
+  "question": "What is the cut-off for sending rental vehicle offers?",
+  "page": [
+   4,
+   30
+  ],
+  "answer": "November 30, 2026 11:00 AM"
+ },
+ {
+  "tender": 85,
+  "question": "Who pays for insuring and tracking the hired cars?",
+  "page": [
+   48
+  ],
+  "answer": "Insurance & GPS tracker of the vehicles shall be the responsibility"
+ },
+ {
+  "tender": 86,
+  "question": "How long after the invoice will the uniform supplier be paid?",
+  "page": [
+   37,
+   38
+  ],
+  "answer": "within 30 days of receipt of delivery challan"
+ },
+ {
+  "tender": 86,
+  "question": "How old must the uniform vendor's business be?",
+  "page": [
+   32
+  ],
+  "answer": "experience of at least 5 years"
+ },
+ {
+  "tender": 86,
+  "question": "In which city must the fabric test laboratory be?",
+  "page": [
+   32
+  ],
+  "answer": "lab in Karachi"
+ },
+ {
+  "tender": 86,
+  "question": "What is the final date for questions on the staff uniform tender?",
+  "page": [
+   28
+  ],
+  "answer": "Clarification Date: Friday, November 27, 2026"
+ },
+ {
+  "tender": 86,
+  "question": "Is any performance security asked from the shoe and uniform supplier?",
+  "page": [
+   56
+  ],
+  "answer": "performance guarantee shall be 0%"
+ },
+ {
+  "tender": 94,
+  "question": "How many ground investigation jobs must the firm have done recently?",
+  "page": [
+   41,
+   92,
+   100
+  ],
+  "answer": "at least five \\(5\\) projects"
+ },
+ {
+  "tender": 94,
+  "question": "What technical score is needed for the GEPCO housing consultancy?",
+  "page": [
+   41
+  ],
+  "answer": "Passing Marks 100"
+ },
+ {
+  "tender": 94,
+  "question": "When did the window for queries on the GEPCO design work close?",
+  "page": [
+   36
+  ],
+  "answer": "Saturday, November 21, 2026"
+ },
+ {
+  "tender": 94,
+  "question": "At what time were the GEPCO proposals opened?",
+  "page": [
+   5
+  ],
+  "answer": "November 24, 2026 02:30 PM"
+ },
+ {
+  "tender": 133,
+  "question": "What guarantee amount is needed to quote for computers at Tarbela?",
+  "page": [
+   1
+  ],
+  "answer": "150,000"
+ },
+ {
+  "tender": 133,
+  "question": "What is the opening date for the Tarbela computer purchase?",
+  "page": [
+   1
+  ],
+  "answer": "10-12-2026"
+ },
+ {
+  "tender": 133,
+  "question": "What items is the Tarbela office buying?",
+  "page": [
+   1
+  ],
+  "answer": "Desktop Computers, Laptops"
+ },
+ {
+  "tender": 169,
+  "question": "What share of the contract must be kept as security by the router spares winner?",
+  "page": [
+   80
+  ],
+  "answer": "10% of the contract value"
+ },
+ {
+  "tender": 169,
+  "question": "How long are the router parts guaranteed after the final delivery?",
+  "page": [
+   81
+  ],
+  "answer": "01 \\(One\\) Year starting from the date of last delivery"
+ },
+ {
+  "tender": 169,
+  "question": "How many points does being an authorised partner of the maker carry?",
+  "page": [
+   34
+  ],
+  "answer": "authorized partner of OEM"
+ },
+ {
+  "tender": 169,
+  "question": "What is the last day to query the router spares tender?",
+  "page": [
+   29
+  ],
+  "answer": "Clarification Date: Saturday, December 5, 2026"
+ },
+ {
+  "tender": 178,
+  "question": "Which information security certifications must the cloud company have?",
+  "page": [
+   11,
+   13,
+   17,
+   26,
+   27,
+   30,
+   35
+  ],
+  "answer": "ISO 27001"
+ },
+ {
+  "tender": 178,
+  "question": "How long must a cloud email offer remain open?",
+  "page": [
+   5
+  ],
+  "answer": "Bid Validity Period 90 days"
+ },
+ {
+  "tender": 178,
+  "question": "What earnest deposit is needed for the medical council's hosting tender?",
+  "page": [
+   4,
+   5,
+   18,
+   35
+  ],
+  "answer": "Rs\\. 500,000/-"
+ },
+ {
+  "tender": 192,
+  "question": "How long must the firewall support vendor have been doing this work?",
+  "page": [
+   31
+  ],
+  "answer": "minimum of three \\(3\\) years of experience"
+ },
+ {
+  "tender": 216,
+  "question": "What performance security must the IT park operator provide?",
+  "page": [
+   4,
+   8
+  ],
+  "answer": "PKR 280,000,000"
+ },
+ {
+  "tender": 216,
+  "question": "For how many days must the IT park proposal stay valid?",
+  "page": [
+   4,
+   6,
+   7,
+   30,
+   34
+  ],
+  "answer": "180 days"
+ },
+ {
+  "tender": 74,
+  "question": "What minimum yearly sales does the pest control firm need?",
+  "page": [
+   32
+  ],
+  "answer": "not less than 5\\.0 Milli"
+ },
+ {
+  "tender": 192,
+  "question": "What is the last date to ask the bank about the firewall renewal?",
+  "page": [
+   28
+  ],
+  "answer": "Clarification Date: Friday, December 4, 2026"
+ },
+ {
+  "tender": 216,
+  "question": "What mark must an IT park bidder reach before the price offer is opened?",
+  "page": [
+   5,
+   8,
+   13
+  ],
+  "answer": "70% of total marks"
+ },
+ {
+  "tender": 74,
+  "question": "What is the latest time to lodge a pest control offer?",
+  "page": [
+   4,
+   30
+  ],
+  "answer": "November 30, 2026 11:00 AM"
+ }
+]

@@ -18,6 +18,9 @@ class _Recorder:
         self.gateway = gateway
         self.passages, self.raw, self.error = [], None, None
 
+    def rewrite_question(self, question):
+        return self.gateway.rewrite_question(question)
+
     def answer_question(self, question, passages):
         self.passages = passages
         try:

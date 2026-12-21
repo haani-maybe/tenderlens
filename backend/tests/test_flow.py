@@ -12,9 +12,10 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from app.main import app  # noqa: E402
 from app.models import Firm  # noqa: E402
-from app.schemas import Criterion  # noqa: E402
+from app.schemas import Criterion, TenderExtraction  # noqa: E402
 from app.services.eligibility import check_criterion  # noqa: E402
-from app.services.extraction import quote_on_page  # noqa: E402
+from app.services.qa import retrieve  # noqa: E402
+from app.services.extraction import add_registrations, quote_on_page  # noqa: E402
 
 client = TestClient(app)
 client.headers["Authorization"] = "Bearer " + client.post(
@@ -122,6 +123,44 @@ def test_turnover_is_combined_as_the_tender_says():
         assert check_criterion(Criterion(**base, turnover_basis=basis), acme)["verdict"] == verdict, basis
     narrow = Criterion(**base, turnover_basis="total", specific_income=True)
     assert check_criterion(narrow, acme)["verdict"] == "needs_review"
+
+
+def test_registrations_the_model_missed_are_added_from_the_text():
+    pages = ["Documents may be downloaded from EPADS. Seek clarifications through EPADS v2.0.",
+             "Bidders are required to get themselves registered on EPADS v2.0.\nAll Active Taxpayers shall be eligible."]
+    ext = TenderExtraction()
+    add_registrations(ext, pages)
+    assert [(c.type.value, c.page) for c in ext.criteria] == [("epads_registration", 2), ("atl_status", 2)]
+    acme = Firm(epads_registered=True, atl_active=True)
+    assert all(quote_on_page(c.quote, c.page, pages) and check_criterion(c, acme)["verdict"] == "met"
+               for c in ext.criteria)
+    add_registrations(ext, pages)
+    assert len(ext.criteria) == 2  # already listed, so not added again
+    silent = TenderExtraction()
+    add_registrations(silent, pages[:1])
+    assert silent.criteria == []
+
+
+def test_a_reworded_question_finds_what_the_question_alone_misses():
+    pages = ["Cover page of the tender.", "Clarification Date: Tuesday, December 15, 2026"]
+
+    class Gateway:
+        def rewrite_question(self, question):
+            return "clarification date"
+
+    class Broken:
+        def rewrite_question(self, question):
+            raise ValueError("down")
+
+    asked = "What is the final day to raise queries?"
+    assert [p["page"] for p in retrieve(asked, pages, Gateway())] == [2]
+    assert retrieve(asked, pages, Broken()) == []
+
+
+def test_a_short_document_is_sent_whole(monkeypatch):
+    monkeypatch.setattr("app.services.qa.WHOLE_DOCUMENT_CHARS", 8000)
+    notice = "Invitation to bid.\n" + "Terms apply to all bidders.\n" * 100 + "Bid security: 60,000"
+    assert [p["text"] for p in retrieve("How much money must be deposited?", [notice], None)] == [notice]
 
 
 def test_missing_turnover_years_needs_review():

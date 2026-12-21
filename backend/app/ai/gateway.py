@@ -6,7 +6,7 @@ import httpx
 
 from ..config import settings
 from ..services.embeddings import normalize
-from .prompts import DOCUMENT_EXPERIENCE_V1, DOCUMENT_FINANCIAL_V1, EXTRACT_V5, QA_V1, SIMILAR_V1
+from .prompts import DOCUMENT_EXPERIENCE_V1, DOCUMENT_FINANCIAL_V1, EXTRACT_V5, QA_V1, REWRITE_V1, SIMILAR_V1
 from .usage import BudgetExceeded, check_budget, track
 
 
@@ -18,6 +18,10 @@ class AIGateway:
 
     def answer_question(self, question: str, passages: list[dict]) -> dict:
         raise NotImplementedError
+
+    def rewrite_question(self, question: str) -> str:
+        """The question as search words in tender terms; "" when the backend cannot reword."""
+        return ""
 
     def read_document(self, kind: str, pages: list[str]) -> dict:
         """Figures from a firm's own file. kind: "financial" -> {"turnover": [...]}, "experience" -> {"contracts": [...]}."""
@@ -105,6 +109,10 @@ class GeminiGateway(AIGateway):
         prompt = QA_V1.replace("{question}", question).replace("{passages}", _passages(passages))
         return self._call(settings.gemini_reason_model, prompt, "qa")
 
+    def rewrite_question(self, question: str) -> str:
+        raw = self._call(settings.gemini_extract_model, REWRITE_V1.replace("{question}", question), "rewrite")
+        return str(raw.get("query") or "")
+
 
     def classify_relevance(self, prompt: str, model: str | None = None) -> dict:
         return self._call(model or settings.gemini_extract_model, prompt, "relevance")
@@ -181,6 +189,10 @@ class OpenAIGateway(AIGateway):
             raise
         except (ValueError, KeyError, httpx.HTTPError):
             return self._call(settings.openai_reason_model, prompt, "extract")
+
+    def rewrite_question(self, question: str) -> str:
+        raw = self._call(settings.openai_qa_model, REWRITE_V1.replace("{question}", question), "rewrite")
+        return str(raw.get("query") or "")
 
     def answer_question(self, question: str, passages: list[dict]) -> dict:
         prompt = QA_V1.replace("{question}", question).replace("{passages}", _passages(passages))
@@ -370,6 +382,9 @@ class _LocalEmbeddings(AIGateway):
 
     def answer_question(self, question, passages):
         return self.base.answer_question(question, passages)
+
+    def rewrite_question(self, question):
+        return self.base.rewrite_question(question)
 
     def classify_relevance(self, prompt, model=None):
         return self.base.classify_relevance(prompt, model)
