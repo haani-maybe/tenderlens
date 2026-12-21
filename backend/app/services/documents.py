@@ -126,7 +126,8 @@ def attach_to_verdicts(verdicts: list[dict], docs: list[FirmDocument], today: da
             found = _ranked(docs, kind, today, closing)
             if found:
                 v["evidence"] = found[:1]
-                _judge(v, found[0], closing)
+                if v["verdict"] != "needs_review":  # marks only, or not this registration: a document cannot settle it
+                    _judge(v, found[0], closing)
             else:
                 v["reason"] += " No supporting document on file."
         elif c["type"] in _SUPPORTING:

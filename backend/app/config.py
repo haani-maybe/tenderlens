@@ -27,9 +27,9 @@ class Settings(BaseSettings):
     qa_retrieval: str = "bm25"  # bm25 | hybrid
     openai_api_key: str = ""
     openai_base_url: str = "https://api.openai.com/v1"
-    openai_extract_model: str = "gpt-5-nano"  # extraction, relevance (cheap, high volume)
-    openai_qa_model: str = "gpt-5-nano"  # cheapest that matched gpt-5-mini on the Q&A set (eval/README, 2026-12-03)
-    openai_reason_model: str = "gpt-5-mini"  # extraction fallback, document reading, similar work
+    openai_extract_model: str = "gpt-6-luna"  # extraction, relevance (cheap, high volume)
+    openai_qa_model: str = "gpt-6-luna"  # gpt-5-nano was retired; this one is not yet measured on the Q&A set
+    openai_reason_model: str = "gpt-6-luna"  # extraction fallback, document reading, similar work
     openai_embed_model: str = "text-embedding-3-small"
     # reasoning_effort per task, sent only to reasoning models. Empty = not sent (the model's default). Accepted values
     # depend on the model; a rejected value is an HTTP 400.

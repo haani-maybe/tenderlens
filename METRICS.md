@@ -6,17 +6,30 @@ Last updated 2026-12-21. All test sets are small and mostly written and labelled
 
 | Metric | Current | My number | Proposal target | Status |
 |---|---|---|---|---|
-| Field-level extraction accuracy | 100% (11 values) | 90% | ≥ 85% | Too few values to claim |
+| Field-level extraction accuracy | 99% (106 of 107 values, `gpt-6-luna`) | 90% | ≥ 85% | Meets; three clearly stated fields only |
 | Retrieval Recall@5 | 0.84 (32 held-out questions) | 0.86 | ≥ 0.85 | Just short |
-| Groundedness (`gpt-5-nano`) | 96% (50 claims) | 94% | ≥ 90% | Meets proposal; too small to separate from 94% |
-| Hallucination rate (`gpt-5-nano`) | 3% (2 of 64) | - | ≤ 5% | Meets, small sample |
-| Wrong "eligible" verdicts | 16% of "Met" after a code fix (was 30%) | 3.67% | ≤ 3% confident-wrong "Met" | Missed; labels by Claude |
+| Groundedness (`gpt-6-luna`) | 98% (57 of 58 claims) | 94% | ≥ 90% | Meets; labels not blind |
+| Hallucination rate (`gpt-6-luna`) | 2% (1 of 64) | - | ≤ 5% | Meets, small sample |
+| Wrong "eligible" verdicts | 0 of 1,206 (`gpt-6-luna`, 76 tenders); 93% are ATL or EPADS | 3.67% | ≤ 3% confident-wrong "Met" | Missed; labels by Claude |
 | QLoRA classifier macro-F1 | No model trained | 0.85 | Recall ≥ 0.90 | Not started |
 | Relevance recall (keyword rules) | 0.90 "relevant" only; 1.00 with borderline | - | ≥ 0.90 | Meets; rules adjusted on the same pairs |
-| Schema-valid extraction rate | Not measured | - | ≥ 98% | Not measured |
+| Schema-valid extraction rate | 76 of 76 (`gpt-6-luna`) | - | ≥ 98% | Meets on count; lower bound ~96% |
 | Time per tender analysis | Median 44-52 s (extraction) | - | p95 ≤ 8 s | Missed |
 
-## Q&A answers (2026-12-03)
+## Q&A answers on `gpt-6-luna` (2026-12-21)
+
+Same 64 questions. Cost $0.013.
+
+| Groundedness | Correct, of answerable | Answerable refused | Unanswerable refused | Hallucination |
+|---|---|---|---|---|
+| 98% (57 of 58 claims) | 94% (46 of 49) | 1 of 49 | 14 of 15 | 1 of 64 |
+
+- Labelled by Claude knowing the model, unlike the earlier run, and not spot-checked.
+- The one unsupported claim adds the tender notice's generic bid securing declaration to the data sheet's list.
+- The answered unanswerable question (is ISO required?) is a borderline call, labelled correct.
+- Answers and labels: `backend/eval/results/qa_answers_2026-12-21_gpt-6-luna.json`.
+
+## Q&A answers (2026-12-03, retired models)
 
 64 questions: 49 answerable, 15 not. Labelled by Claude without seeing which model wrote each answer; not yet spot-checked.
 
@@ -83,6 +96,69 @@ The table above is the result before this change.
 - Measured on the data that prompted the fix.
 - The prompt that sets the flags, `EXTRACT_V5`, has not been run against a real model.
 
+### After the registration guard (same data and labels, 2026-12-21)
+
+EPADS and ATL are now answered from the profile only when the quoted clause names them.
+
+| | Experience fix only | With the guard |
+|---|---|---|
+| "Met" verdicts | 795 | 741 |
+| Wrong | 128 (16%) | 74 (10%) |
+| EPADS "Met" (wrong) | 459 (81) | 414 (36) |
+| ATL "Met" (wrong) | 234 (9) | 225 (0) |
+
+No justified verdict was lost. Left: marking lines 55, turnover of a particular kind 10, a clarification notice read as a
+requirement 9. The guard was designed from these errors, so check it on tenders not used here.
+
+## `gpt-6-luna` with `EXTRACT_V5` (2026-12-21)
+
+OpenAI retired `gpt-5-nano` and `gpt-5-mini`, so **the extraction and Q&A figures measured on them describe models that
+can no longer be run**. Q&A has not been measured on `gpt-6-luna`.
+
+28 tenders (the 9 gold ones and all with a wrong "Met" before), first reply, no fallback needed. Cost $0.15, median 29 s.
+
+| Same 28 tenders, current code | "Met" verdicts | Wrong |
+|---|---|---|
+| Stored extractions (old model) | 328 | 74 (23%) |
+| `gpt-6-luna` | 412 | 0 |
+
+- 42 of the 46 requirements behind a "Met" are ATL or EPADS registration. Experience is never "Met".
+- The 28 were picked for their errors. This is not an overall rate. Labels by Claude, not spot-checked.
+- `scoring` and `general_experience` were never set (0 of 220 criteria). Marking lines went away because the model did not
+  list them, so the two flags are unproven.
+- One tender lost an ATL requirement it had before. Other missed requirements are not measured.
+- Some staff qualification rows are listed as firm experience (tender 94).
+- Schema-valid: 28 of 28 on the first reply (nulls dropped). With none failing in 28, the true rate could still be ~89%.
+
+### All 76 tenders with criteria
+
+Cost $0.37 in total, median 22 s per tender, 76 of 76 schema-valid on the first reply.
+
+| Same 76 tenders, current code | "Met" verdicts | Wrong |
+|---|---|---|
+| Stored extractions (old model) | 741 | 74 (10%) |
+| `gpt-6-luna` | 1,206 | 0 |
+
+| Requirement behind "Met" | Requirements | Verdicts |
+|---|---|---|
+| ATL status | 62 | 558 |
+| EPADS registration | 62 | 558 |
+| Minimum turnover | 8 | 70 |
+| Years of experience | 2 | 20 |
+
+- 0 wrong means every "Met" was supported by its quoted clause, mostly standard registration wording. It does not mean
+  every requirement was found. Labels by Claude, not spot-checked.
+- Compared with the old extractions, two tenders lost a registration requirement (tender 64 EPADS, 192 ATL).
+- 3,390 of 4,870 verdicts (70%) are "Needs review".
+- `scoring` was never set (0 of 487 criteria) and `general_experience` twice.
+
+| Gold set (9 tenders) | Field accuracy | Criteria P / R | Citations on page | Required docs |
+|---|---|---|---|---|
+| `gpt-6-luna`, V5 | 10 of 11 (91%) | 0.75 / 0.90 | 99% | 103 |
+
+The one field miss is a closing date where the document itself differs from PPRA's listing. The 3 extra criteria look
+real or differ only in a `years` value; the gold labels were not changed.
+
 ## Retrieval (keyword search, 2026-12-03)
 
 | | Original questions (used to choose settings) | Held-out questions (32) |
@@ -121,10 +197,27 @@ Criteria are labelled for only 4 of the 9 tenders (10 criteria).
 | V3 repeat | 1.00 / 0.90 | 9/9 | 91% | 80 | $0.056 | 52 s |
 | Low reasoning effort | 0.46 / 0.60 | - | - | - | $0.019 | 11.7 s |
 | V4 | Not run | | | | | |
-| V5 (current prompt) | Not run | | | | | |
+| V5, `gpt-6-luna` | 0.75 / 0.90 | 8/9 | 99% | 103 | about $0.05 | 29 s |
 
 - Field accuracy of 100% is on the stored V2 results: 9 closing dates, 1 bid security amount, 1 pre-bid date.
 - Required-document lists vary between runs: one tender gave 9, 22, 7 and 14 over four runs.
+
+### Field accuracy on 71 tenders (2026-12-21)
+
+| Field | Correct |
+|---|---|
+| Closing date | 70 of 71 |
+| Pre-bid meeting date | 25 of 25 |
+| Bid security amount | 11 of 11 |
+
+- Labels (`backend/eval/gold_fields_76.json`) were read by Claude from keyword-matched passages of the tender text. Claude
+  had already seen some model output, so this is not fully blind.
+- Only clearly stated values are labelled. Tenders with several lots or only a percentage have no bid security label, and
+  absent values are not tested, so the figure leans easy.
+- My closing dates agree with PPRA's listing for 66 of 71; the other 5 are documents that differ from the listing.
+- The one miss took a second, earlier date from a later page of the same document (tender 26).
+- Spot-check sheet for a person: `backend/eval/results/field_spotcheck_2026-12-21.csv` (20 values).
+- Scored from the saved extractions, so no model calls.
 
 ## Relevance shortlist (100 labelled pairs, 20 relevant)
 

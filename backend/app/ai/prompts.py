@@ -110,12 +110,19 @@ EXTRACT_V4 = _replace(_replace(_replace(_insert(_insert(
 EXTRACT_V5 = _insert(_replace(
     EXTRACT_V4, _CRITERIA_END,
     '"amount_pkr": int|null, "years": int|null, "count": int|null,\n'
-    '               "scoring": bool, "general_experience": bool}]'),
+    '               "scoring": bool, "general_experience": bool,\n'
+    '               "turnover_basis": "each_year"|"average"|"total"|"any_year", "specific_income": bool}]'),
     "- If a field is not stated",
     '- "scoring" is true if the condition only earns marks and a bid without it is not rejected. If every listed mark is\n'
     '  needed to pass, it is mandatory: false.\n'
     '- "general_experience" is true only for "min_experience_years" when any business activity counts, such as the age\n'
-    '  of the firm. It is false when the work must be of a particular kind, sector, product or client.\n')
+    '  of the firm. It is false when the work must be of a particular kind, sector, product or client.\n'
+    '- "turnover_basis" says how turnover over several years is judged: "average" of them, their "total" (aggregate),\n'
+    '  "any_year" of them, or "each_year". "years" is the number of years.\n'
+    '- "specific_income" is true if only turnover from a particular kind of work or product counts.\n'
+    '- "epads_registration" only when being registered on EPADS, or bidding through it, is required. EPADS named as the\n'
+    '  place to download documents or ask for clarifications is not a requirement. DGDP, GST, PEC and other\n'
+    '  registrations are "other", never "epads_registration" or "atl_status".\n')
 
 
 DOCUMENT_FINANCIAL_V1 = """You read figures from a firm's own financial statement, audit report or tax return.

@@ -102,6 +102,28 @@ def test_only_general_experience_can_be_met_and_marks_are_never_judged():
         assert check_criterion(scored, acme)["verdict"] == "needs_review"
 
 
+def test_registration_is_only_answered_when_the_quote_names_it():
+    acme = Firm(epads_registered=True, atl_active=True)
+    for kind, quote, expected in [
+        ("epads_registration", "Bidders must be registered on E-PADS v2.0", "met"),
+        ("epads_registration", "GST registration with the relevant authority", "needs_review"),
+        ("atl_status", "must be on the Active Tax payer list", "met"),
+        ("atl_status", "provide information on any litigation", "needs_review"),
+    ]:
+        c = Criterion(type=kind, text="t", quote=quote, page=1)
+        assert check_criterion(c, acme)["verdict"] == expected, quote
+
+
+def test_turnover_is_combined_as_the_tender_says():
+    acme = Firm(turnover={"2023": 20, "2024": 30, "2025": 70})
+    base = {"type": "min_turnover", "text": "t", "quote": "q", "page": 1, "years": 3, "amount_pkr": 40}
+    expected = {"each_year": "not_met", "average": "met", "total": "met", "any_year": "met", "unheard_of": "not_met"}
+    for basis, verdict in expected.items():
+        assert check_criterion(Criterion(**base, turnover_basis=basis), acme)["verdict"] == verdict, basis
+    narrow = Criterion(**base, turnover_basis="total", specific_income=True)
+    assert check_criterion(narrow, acme)["verdict"] == "needs_review"
+
+
 def test_missing_turnover_years_needs_review():
     v, _ = verdicts(upload(), firm(turnover={"2025": 99_000_000}))
     assert v["min_turnover"] == "needs_review"
@@ -744,9 +766,9 @@ def test_openai_call_is_logged_with_tokens_cost_and_ref(monkeypatch):
     with usage.usage_ref("tender:42"):
         OpenAIGateway().answer_question("q?", [{"page": 1, "text": "t"}])
     row = _calls()[before]
-    assert (row.provider, row.model, row.purpose, row.ref) == ("openai", "gpt-5-nano", "qa", "tender:42")
+    assert (row.provider, row.model, row.purpose, row.ref) == ("openai", "gpt-6-luna", "qa", "tender:42")
     assert (row.input_tokens, row.output_tokens, row.reasoning_tokens, row.ok) == (1000, 500, 300, True)
-    assert abs(row.cost_usd - (1000 * 0.05 + 500 * 0.40) / 1e6) < 1e-9 and row.latency_ms >= 0
+    assert abs(row.cost_usd - (1000 * 0.10 + 500 * 0.50) / 1e6) < 1e-9 and row.latency_ms >= 0
 
 
 def test_embedding_and_failures_are_logged(monkeypatch):
@@ -864,10 +886,10 @@ def test_langfuse_gets_generation_with_usage_cost_and_ref(monkeypatch):
         OpenAIGateway().answer_question("what?", [{"page": 1, "text": "t"}])
     span = fake.spans[-1]
     assert span.start_kw["name"] == "qa" and span.start_kw["as_type"] == "generation"
-    assert span.start_kw["model"] == "gpt-5-nano" and "what?" in span.start_kw["input"]
+    assert span.start_kw["model"] == "gpt-6-luna" and "what?" in span.start_kw["input"]
     assert span.start_kw["metadata"]["ref"] == "tender:7"
     assert span.update_kw["usage_details"] == {"input": 1000, "output": 500, "total": 1500, "reasoning": 300}
-    assert abs(span.update_kw["cost_details"]["total"] - 0.00025) < 1e-9 and "level" not in span.update_kw
+    assert abs(span.update_kw["cost_details"]["total"] - 0.00035) < 1e-9 and "level" not in span.update_kw
     assert span.update_kw["output"] and span.ended
 
 

@@ -7,6 +7,7 @@ import re
 
 from ..ai.gateway import AIGateway
 from ..models import Firm, FirmDocument
+from .eligibility import judge_turnover
 from .extraction import verify_citation, well_formed
 from .parsing import parse_pdf
 
@@ -111,10 +112,9 @@ def _check_turnover(verdict: dict, firm: Firm, docs: list[FirmDocument]) -> None
     elif len(years) < need:
         verdict.update(verdict="needs_review", reason=f"Only {len(years)} of {need} years of turnover are known.")
     else:
-        low = min(values)
-        verdict["verdict"] = "met" if low >= minimum else "not_met"
-        verdict["reason"] = (f"Lowest turnover in last {need} yr(s) is Rs. {low:,}; Rs. {minimum:,} required. "
-                             f"Your documents show {', '.join(sorted(backed))} ({len(backed)} of {need} years).")
+        verdict["verdict"], reason = judge_turnover(values, need, minimum, c.get("turnover_basis", "each_year"),
+                                                    c.get("specific_income", False))
+        verdict["reason"] = f"{reason} Your documents show {', '.join(sorted(backed))} ({len(backed)} of {need} years)."
 
 
 def _check_contracts(verdict: dict, firm: Firm, docs: list[FirmDocument]) -> None:

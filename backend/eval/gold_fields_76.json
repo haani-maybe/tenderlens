@@ -1,0 +1,251 @@
+{
+ "TS0000018504E": {
+  "closing_date": "2026-12-22"
+ },
+ "TS0000018592E": {
+  "closing_date": "2026-12-18",
+  "pre_bid_meeting_date": "2026-11-18"
+ },
+ "TS0000018591E": {
+  "closing_date": "2026-12-17",
+  "pre_bid_meeting_date": "2026-11-18"
+ },
+ "TS0000018586E": {
+  "closing_date": "2026-12-16",
+  "pre_bid_meeting_date": "2026-11-18"
+ },
+ "TS0000018587E": {
+  "closing_date": "2026-12-16",
+  "pre_bid_meeting_date": "2026-11-26"
+ },
+ "TS0000018584E": {
+  "closing_date": "2026-12-15",
+  "pre_bid_meeting_date": "2026-11-18"
+ },
+ "TS0000018583E": {
+  "closing_date": "2026-12-14",
+  "pre_bid_meeting_date": "2026-11-18"
+ },
+ "TS0000018588E": {
+  "closing_date": "2026-12-17",
+  "pre_bid_meeting_date": "2026-11-18"
+ },
+ "TS0000018580E": {
+  "closing_date": "2026-12-11",
+  "pre_bid_meeting_date": "2026-11-25"
+ },
+ "TS0000018581E": {
+  "closing_date": "2026-12-11",
+  "pre_bid_meeting_date": "2026-11-18"
+ },
+ "TS0000018579E": {
+  "closing_date": "2026-12-10",
+  "pre_bid_meeting_date": "2026-11-18"
+ },
+ "TS0000018474E": {
+  "closing_date": "2026-12-10",
+  "bid_security_amount_pkr": 60000
+ },
+ "TS0000018508E": {
+  "closing_date": "2026-12-09"
+ },
+ "TS0000018570E": {
+  "closing_date": "2026-12-09",
+  "pre_bid_meeting_date": "2026-11-30"
+ },
+ "TS0000018572E": {
+  "closing_date": "2026-12-09",
+  "pre_bid_meeting_date": "2026-11-18"
+ },
+ "TS0000018573E": {
+  "closing_date": "2026-12-09",
+  "pre_bid_meeting_date": "2026-11-21"
+ },
+ "TS0000018575E": {
+  "closing_date": "2026-12-09",
+  "pre_bid_meeting_date": "2026-11-21"
+ },
+ "TS0000018576E": {
+  "closing_date": "2026-12-09",
+  "pre_bid_meeting_date": "2026-11-21"
+ },
+ "TS0000018578E": {
+  "closing_date": "2026-12-09",
+  "pre_bid_meeting_date": "2026-11-21"
+ },
+ "TS0000018533E": {
+  "closing_date": "2026-10-22"
+ },
+ "TS0000018566E": {
+  "closing_date": "2026-12-08",
+  "pre_bid_meeting_date": "2026-11-30"
+ },
+ "TS0000018568E": {
+  "closing_date": "2026-12-08",
+  "pre_bid_meeting_date": "2026-11-30"
+ },
+ "TS0000018516E": {
+  "closing_date": "2026-12-07",
+  "bid_security_amount_pkr": 1000000
+ },
+ "TS0000018482E": {
+  "closing_date": "2026-12-07",
+  "pre_bid_meeting_date": "2026-12-04"
+ },
+ "TS0000018483E": {
+  "closing_date": "2026-12-07",
+  "pre_bid_meeting_date": "2026-11-18"
+ },
+ "FW0000018505E": {
+  "closing_date": "2026-12-04"
+ },
+ "TS0000018500E": {
+  "closing_date": "2026-12-03"
+ },
+ "TS0000018527E": {
+  "closing_date": "2026-12-03"
+ },
+ "FW0000018529E": {
+  "closing_date": "2026-12-03",
+  "pre_bid_meeting_date": "2026-11-30"
+ },
+ "TS0000018530E": {
+  "closing_date": "2026-12-03"
+ },
+ "TS0000018541E": {
+  "closing_date": "2026-12-03"
+ },
+ "TS0000018560E": {
+  "closing_date": "2026-12-02"
+ },
+ "TS0000018548E": {
+  "closing_date": "2026-12-02"
+ },
+ "TS0000018554E": {
+  "closing_date": "2026-12-02"
+ },
+ "TS0000018481E": {
+  "closing_date": "2026-12-02"
+ },
+ "TS0000018498E": {
+  "closing_date": "2026-12-01"
+ },
+ "TS0000018501E": {
+  "closing_date": "2026-12-01"
+ },
+ "TS0000018535E": {
+  "closing_date": "2026-12-01"
+ },
+ "TS0000018546E": {
+  "closing_date": "2026-12-01"
+ },
+ "TS0000018555E": {
+  "closing_date": "2026-12-01"
+ },
+ "TS0000018577E": {
+  "closing_date": "2026-12-01"
+ },
+ "TS0000018484E": {
+  "closing_date": "2026-12-01"
+ },
+ "TS0000018495E": {
+  "closing_date": "2026-11-30"
+ },
+ "TS0000018497E": {
+  "closing_date": "2026-11-30"
+ },
+ "TS0000018512E": {
+  "closing_date": "2026-11-30"
+ },
+ "TS0000018532E": {
+  "closing_date": "2026-11-30",
+  "bid_security_amount_pkr": 75000
+ },
+ "TS0000018534E": {
+  "closing_date": "2026-11-30"
+ },
+ "TS0000018542E": {
+  "closing_date": "2026-11-30",
+  "pre_bid_meeting_date": "2026-11-23"
+ },
+ "TS0000018544E": {
+  "closing_date": "2026-11-30"
+ },
+ "TS0000018558E": {
+  "closing_date": "2026-11-30",
+  "bid_security_amount_pkr": 1500000
+ },
+ "TS0000018559E": {
+  "closing_date": "2026-11-30",
+  "bid_security_amount_pkr": 500000
+ },
+ "FW0000018563E": {
+  "closing_date": "2026-11-30"
+ },
+ "TS0000017124E": {
+  "closing_date": "2026-11-30",
+  "bid_security_amount_pkr": 60000
+ },
+ "TS0000018486E": {
+  "closing_date": "2026-11-30",
+  "pre_bid_meeting_date": "2026-11-23"
+ },
+ "TS0000018499E": {
+  "closing_date": "2026-11-30"
+ },
+ "TS0000018539E": {
+  "closing_date": "2026-11-29"
+ },
+ "TS0000018556E": {
+  "closing_date": "2026-11-29"
+ },
+ "TS0000018589E": {
+  "closing_date": "2026-12-01"
+ },
+ "FW0000018590E": {
+  "closing_date": "2026-11-29"
+ },
+ "TS0000018596E": {
+  "closing_date": "2026-11-29"
+ },
+ "TS0000018597E": {
+  "closing_date": "2026-11-29"
+ },
+ "TS0000018553E": {
+  "closing_date": "2026-11-26"
+ },
+ "TS0000018557E": {
+  "closing_date": "2026-11-24"
+ },
+ "TS0000080967E": {
+  "closing_date": "2026-12-08"
+ },
+ "TS0000080895E": {
+  "closing_date": "2026-12-10",
+  "bid_security_amount_pkr": 150000
+ },
+ "TS0000080872E": {
+  "closing_date": "2026-12-08",
+  "bid_security_amount_pkr": 200000
+ },
+ "TS0000080824E": {
+  "closing_date": "2026-12-08",
+  "pre_bid_meeting_date": "2026-11-30",
+  "bid_security_amount_pkr": 500000
+ },
+ "TS0000080903E": {
+  "closing_date": "2026-12-07"
+ },
+ "TS0000074424E": {
+  "closing_date": "2026-12-21",
+  "pre_bid_meeting_date": "2026-11-26",
+  "bid_security_amount_pkr": 3600000
+ },
+ "TS0000080873E": {
+  "closing_date": "2026-12-07",
+  "bid_security_amount_pkr": 140000
+ },
+ "TS0000080889E": {
+  "closing_date": "2026-11-30"
+ }
+}

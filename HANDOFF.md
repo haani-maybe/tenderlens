@@ -7,8 +7,8 @@ Last updated 2026-12-21. Give this file to a new session first, then say what yo
 file. Keep it that way.
 
 ## Where we stopped (2026-12-21)
-Pushed up to `52cb619`. The 12-21 work (eligibility fixes, wrong-"Met" labels, `METRICS.md`, this file) is committed
-locally and **not pushed** (ask first). 166 backend tests pass; CI has not run on these changes.
+Pushed up to `52cb619`. The 12-21 work (eligibility fixes, wrong-"Met" labels, `METRICS.md`, this file) is committed and pushed (`751686c`).
+Ask before any further push. 166 backend tests pass; CI has not run on these changes.
 The only paid calls on 12-21 were embeddings (about $0.008; logged spend now $0.31, about $0.81 with the pre-logging estimate).
 Keyword / vector / hybrid on the held-out questions: R@5 0.84 / 0.78 / 0.88, R@1 0.53 / 0.31 / 0.38, answer in passages
 @8 0.91 / 0.91 / 1.00. Hybrid is not clearly better (1-3 questions); the app still uses keyword search. Also agreed
@@ -23,6 +23,27 @@ advice: record first-reply schema validity during the re-extraction, and do the 
 - New prompt `EXTRACT_V5` sets both flags. **Never run against a real model.**
 - Same data after the fixes: 128 wrong of 795 (16%). All of the gain is Fix 1; stored extractions have neither flag, so
   Fix 2 has no effect on them, and 10 justified experience verdicts are now "Needs review".
+
+**Then (same day, not committed): registration guard.** EPADS and ATL verdicts need the quote to name them, and documents
+no longer change a "Needs review" one. 167 tests pass. Same data: 74 wrong of 741 (10%); left are marking lines 55,
+turnover 10, one clarification notice 9. Designed from these errors, so unconfirmed on new tenders.
+
+**Resolved (same day):** defaults and `.env` model lines now use `gpt-6-luna`; priced in `usage.py`; 168 tests pass.
+28 tenders re-read with `EXTRACT_V5` ($0.15): 0 wrong of 412 "Met" (stored extractions on the same tenders: 74 of 328),
+28/28 schema-valid, gold criteria P/R 0.75/0.90. The `scoring` and `general_experience` flags were never set. Results in
+`backend/eval/results/*v5*`; stored extractions unchanged. Then all 76 tenders with criteria: 0 wrong of 1,206 "Met" (93% ATL/EPADS), 76/76 schema-valid,
+median 22 s. Two tenders lost a registration requirement (64 EPADS, 192 ATL). Logged spend now about $0.68 (about $1.18
+with the pre-logging estimate, of $1.50). Stored extractions still come from the retired model. **Next:** measure recall
+of requirements (missed ones are the open risk). Q&A re-run on `gpt-6-luna` ($0.013): groundedness 57/58, correct 46/49,
+hallucination 1/64; labelled by Claude, not blind, not spot-checked. Field accuracy 106/107 on 71 tenders
+(`eval/gold_fields_76.json`; no command scores saved extractions). **User:** fill
+`eval/results/field_spotcheck_2026-12-21.csv`. Committed locally, not pushed (ask first).
+
+**Blocker found 12-21 (history): `gpt-5-nano` and `gpt-5-mini` are deprecated (API 404).** The app's extraction, Q&A, document
+reading and similar work fail with the current defaults. The account lists `gpt-6-luna` (official list price $0.10 in,
+$0.50 out per 1M tokens). Not switched yet: needs `config.py`, `.env` / `.env.example` and `PRICES` in `usage.py` (an
+unpriced model is not counted by the spend cap). A 28-tender `EXTRACT_V5` run failed on this and cost nothing.
+Also uncommitted: turnover basis and specific-income rules, more `EXTRACT_V5` guidance, 168 tests pass.
 
 **Waiting for the user's answer: a paid re-extraction to test `EXTRACT_V5`** (not approved). Claude suggested 30 first.
 
@@ -40,7 +61,7 @@ advice: record first-reply schema validity during the re-extraction, and do the 
   firm, label each requirement that has a "Met", and count the verdicts that are not `justified`.
 
 **Other open work**
-1. Misread clauses are not fixed (DGDP, GST or PRA/PEC read as EPADS; warranty or project counts read as experience).
+1. Misreads are only guarded against, not fixed in extraction (DGDP, GST or PRA/PEC still extracted as EPADS).
 2. Turnover: "aggregated over 3 years" is checked year by year, and "average" uses only the latest year when `years` is
    missing. Seen while labelling; not measured.
 3. Run the testing plan (about $0.15-0.20, ask before ingestion).

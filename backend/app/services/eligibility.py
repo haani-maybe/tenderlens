@@ -1,10 +1,36 @@
 """Deterministic eligibility checks. All number/date comparisons live here, never in the LLM."""
 import hashlib
+import re
 from datetime import date
 
 from ..models import Firm
 from ..schemas import BID_SECURITY_FIELDS, Criterion, CriterionType, TenderExtraction
 from . import reminders
+
+
+# Extraction sometimes files another registration (DGDP, GST, PEC) or clause under these two types, so the quoted
+# words have to name the thing before the profile may answer it.
+_NAMES_IT = {
+    CriterionType.epads_registration: re.compile(r"e\s*-?\s*pads|e-?pak\s+acquisition", re.I),
+    CriterionType.atl_status: re.compile(r"active\s+tax\s*-?\s*payer|\bATL\b", re.I),
+}
+
+
+# How the years in the look-back period are combined before comparing; an unknown basis gets the strictest.
+_BASES = {"each_year": ("Lowest", min), "average": ("Average", lambda v: sum(v) // len(v)),
+          "total": ("Total", sum), "any_year": ("Highest", max)}
+
+
+def judge_turnover(values: list[int], need: int, minimum: int, basis: str, specific: bool) -> tuple[str, str]:
+    """Verdict and reason for the turnover of the last `need` years."""
+    word, combine = _BASES.get(basis, _BASES["each_year"])
+    figure = combine(values)
+    reason = f"{word} turnover in last {need} yr(s) is Rs. {figure:,}; Rs. {minimum:,} required."
+    if figure < minimum:
+        return "not_met", reason
+    if specific:  # all business income clears the bar, which does not show that the qualifying part does
+        return "needs_review", reason + " Only some kinds of income count here; confirm yours does."
+    return "met", reason
 
 
 def check_criterion(c: Criterion, firm: Firm) -> dict:
@@ -13,6 +39,8 @@ def check_criterion(c: Criterion, firm: Firm) -> dict:
         reason = "Quote could not be found on the cited page."
     elif c.scoring:
         reason = "Earns marks in evaluation; it is not a pass/fail requirement."
+    elif c.type in _NAMES_IT and not _NAMES_IT[c.type].search(c.quote):
+        reason = "The quoted clause does not name this registration; read it in the tender."
     elif c.type == CriterionType.epads_registration:
         verdict = "met" if firm.epads_registered else "not_met"
         reason = f"Firm EPADS registration: {firm.epads_registered}."
@@ -34,9 +62,8 @@ def check_criterion(c: Criterion, firm: Firm) -> dict:
         if len(years) < need:
             reason = "Firm has not entered enough years of turnover."
         else:
-            low = min(firm.turnover[y] for y in years)
-            verdict = "met" if low >= c.amount_pkr else "not_met"
-            reason = f"Lowest turnover in last {need} yr(s) is Rs. {low:,}; Rs. {c.amount_pkr:,} required."
+            verdict, reason = judge_turnover([firm.turnover[y] for y in years], need, c.amount_pkr,
+                                             c.turnover_basis, c.specific_income)
     elif c.type == CriterionType.similar_contracts and c.count:
         # Value and count are checked in code; "similar nature" is a judgement call -> human review.
         big = [p for p in firm.past_contracts if p.get("value_pkr", 0) >= (c.amount_pkr or 0)]

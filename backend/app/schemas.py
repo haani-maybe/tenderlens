@@ -24,6 +24,8 @@ class Criterion(BaseModel):
     verified: bool = True  # quote found on the cited page
     scoring: bool = False  # only earns marks; missing it does not reject a bid
     general_experience: bool = False  # min_experience_years: any business counts, not a particular kind of work
+    turnover_basis: str = "each_year"  # min_turnover over `years`: each_year | average | total | any_year
+    specific_income: bool = False  # min_turnover: only income from a particular kind of work counts
 
 
 class CitedItem(BaseModel):
