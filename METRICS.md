@@ -15,7 +15,7 @@ Last updated 2026-12-21. All test sets are small and mostly written and labelled
 | QLoRA classifier macro-F1 | No model trained | 0.85 | Recall ≥ 0.90 | Not started |
 | Relevance recall (keyword rules) | 0.90 "relevant" only; 1.00 with borderline | - | ≥ 0.90 | Meets; rules adjusted on the same pairs |
 | Schema-valid extraction rate | 76 of 76 (`gpt-6-luna`) | - | ≥ 98% | Meets on count; lower bound ~96% |
-| Time per tender analysis | Median 44-52 s (extraction) | - | p95 ≤ 8 s | Missed |
+| Time per tender analysis | Median 22 s (extraction, `gpt-6-luna`, 76 tenders) | - | p95 ≤ 8 s | Missed |
 
 ## Q&A answers on `gpt-6-luna` (2026-12-21)
 

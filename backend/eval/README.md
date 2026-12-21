@@ -60,8 +60,8 @@ Criteria are matched on (type, amount_pkr, years, count). Also reports how many 
 runs the app's own Q&A on each question (paid; resumable; stops at `--max-usd`). `qa_unanswerable.json` holds questions the
 document cannot answer. Read each answered item against its `cited_passages`, add the label described in
 `groundedness.py`, then run `python -m eval.cli score-groundedness answers.json`. To compare models, set `OPENAI_QA_MODEL`
-for the run. On 64 questions (2026-12-03) `gpt-5-nano` and `gpt-5-mini` were within a few questions of each other, so Q&A
-uses nano.
+for the run. `qa_pairs_100.json` (100 questions on 22 other tenders, mostly worded unlike the documents) is also accepted
+by `--qa`; do not tune anything on it. Tune on `qa_pairs_practice.json` (45 questions on 10 other tenders).
 
 ## 3. Q&A retrieval
 
@@ -74,7 +74,8 @@ comes from the right page. `qa_pairs_heldout.json` holds 32 more questions on 7 
 
 `python -m eval.cli eval-retrieval --qa qa_pairs.json` reports Recall@1, Recall@5, MRR and lists missed questions
 for error analysis. `--mode bm25|dense|hybrid|all` compares retrieval methods (dense and hybrid need an embedding model and
-cost a fraction of a cent for a handful of tenders). The repo ships `qa_pairs.json` (18 questions, gold pages checked by hand
+cost a fraction of a cent for a handful of tenders). It searches with the question as written: the app's rewording
+(`QA_REWRITE`) is not applied. The repo ships `qa_pairs.json` (18 questions, gold pages checked by hand
 in the PDFs). On it BM25 beat dense and hybrid, so Q&A defaults to BM25 (`QA_RETRIEVAL`).
 
 ## 4. Relevance fine-tune (T3 options c, d, e)

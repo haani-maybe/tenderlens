@@ -19,14 +19,16 @@ TenderLens never submits anything.
 **Understanding a tender**
 - Mandatory requirements, required documents, evaluation criteria, bid security and dates, with quotes checked verbatim
   against their pages; every cited page opens inline
-- Questions answered from the document with cited quotes, otherwise "Not stated in the document." (keyword retrieval by
-  default, hybrid keyword + embeddings optional)
+- Questions answered from the document with cited quotes, otherwise "Not stated in the document." Each question is also
+  reworded in tender terms before searching, so it need not use the document's words (keyword retrieval by default, hybrid
+  keyword + embeddings optional; a short document is read whole)
 - Closing dates follow the PPRA listing, including later changes picked up by ingestion; a different date in the document
   is flagged
 
 **Checking eligibility**
 - Code-based verdicts (met / not met / needs review) for turnover, experience, similar contracts, EPADS registration and
-  Active Taxpayer status, each with the tender clause
+  Active Taxpayer status, each with the tender clause. EPADS and Active Taxpayer requirements the model leaves out are
+  picked up from the text by pattern
 - Document vault per firm: certificates and statements with expiry dates (PDF, PNG, JPEG, 10 MB). An expired ATL or EPADS
   proof marks that requirement not met, one expiring before the tender closes needs review, and other documents are shown
   as support. Documents are matched by the type the owner gives them
@@ -97,8 +99,9 @@ All settings are environment variables in `.env`; `.env.example` lists them.
 ### AI provider
 
 `AI_BACKEND=auto` uses OpenAI when `OPENAI_API_KEY` is set and Gemini when only `GEMINI_API_KEY` is set. Force one with
-`AI_BACKEND=openai`, `gemini` or `mock`. `OPENAI_EXTRACT_MODEL` reads tenders; `OPENAI_REASON_MODEL` answers questions,
-reads firm documents, compares contracts and retries a failed extraction; `OPENAI_EMBED_MODEL` makes embeddings. Any
+`AI_BACKEND=openai`, `gemini` or `mock`. `OPENAI_EXTRACT_MODEL` reads tenders; `OPENAI_QA_MODEL` rewords and answers
+questions; `OPENAI_REASON_MODEL` reads firm documents, compares contracts and retries a failed extraction;
+`OPENAI_EMBED_MODEL` makes embeddings. Any
 OpenAI-compatible server works through `OPENAI_BASE_URL`. For reasoning models, `OPENAI_EFFORT_EXTRACT`,
 `OPENAI_EFFORT_QA` and `OPENAI_EFFORT_RELEVANCE` set `reasoning_effort` per task (empty = the model's default; lower
 extraction effort misses requirements).
@@ -124,14 +127,15 @@ Set `SPEND_CAP_USD` to refuse further paid calls once the estimated total reache
 Reading a tender with the model is the main cost. `EXTRACT_ON_INGEST` (`relevant` | `all` | `none`) decides which ingested
 tenders are read immediately, `MAX_EAGER_EXTRACTIONS_PER_DAY` caps that per rolling 24 hours, and anything else is read the
 first time someone opens it. Questions use keyword retrieval by default (`QA_RETRIEVAL=bm25`), so they make no embedding
-calls.
+calls. Rewording adds one small model call and a few seconds to each question; `QA_REWRITE=false` turns it off, at the
+cost of missing answers worded differently from the question.
 
 ## What leaves your machine
 
 | Data | Sent to | When |
 |---|---|---|
 | Tender text, including uploaded PDFs | AI provider | The tender is read or embedded |
-| A question and the matching passages | AI provider | Someone asks about a tender |
+| A question and the matching passages (the whole document if it is short) | AI provider | Someone asks about a tender |
 | A firm's sectors and past contract titles | AI provider (embeddings) | The shortlist is opened for a new or changed profile |
 | Text of one firm document | AI provider | Only when its owner asks to read its figures |
 | A requirement and the firm's contract titles | AI provider | Only when someone asks to compare them |
