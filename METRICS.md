@@ -292,6 +292,20 @@ percentage or declaration only means no amount; several lots with different amou
 - The rewording can differ between runs. `eval-retrieval` does not apply it.
 - Answers with rewording on: see "Q&A on the 100 new questions" above.
 
+## All three methods with rewording (2026-12-22)
+
+Page Recall@5, same saved rewordings for every method. Hybrid gives the rewording to its keyword half only, as the app
+does; "vector, reworded" embeds the question and rewording together.
+
+| Method | 100 questions, as asked | 100, reworded | Earlier 32, as asked | 32, reworded |
+|---|---|---|---|---|
+| Keyword (app default) | 0.63 | 0.87 | 0.84 | 0.88 |
+| Vector only | 0.66 | 0.86 | 0.78 | 0.78 |
+| Hybrid | 0.62 | 0.85 | 0.88 | 0.91 |
+
+- With rewording the three are within 2 questions of each other on the 100, so **hybrid does not beat the baselines**.
+  Keyword stays the default: it needs no embeddings.
+
 ## Retrieval on 100 new questions (2026-12-21, before rewording)
 
 `backend/eval/qa_pairs_100.json`: 22 tenders not used in earlier sets, questions mostly worded unlike the document,
@@ -321,9 +335,9 @@ written before any search was run. Gold pages are every page matching the answer
 
 | | USD |
 |---|---|
-| Logged | 0.77 |
+| Logged | 0.79 |
 | Estimated, before logging | 0.50 |
-| Total of the 1.50 budget | about 1.27 |
+| Total of the 1.50 budget | about 1.29 |
 
 Costs use estimated model prices; check the OpenAI usage page.
 

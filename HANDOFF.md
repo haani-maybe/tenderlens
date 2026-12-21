@@ -1,58 +1,65 @@
 # TenderLens — session handoff
 
-Last updated 2026-12-21. Give this file to a new session first, then say what you want next.
+Last updated 2026-12-22. Give this file to a new session first, then say what you want next.
 **Next job: see "Where we stopped", then the testing plan below.** Other open work is in `Polish.md`. The product spec is
 `TenderLens — Project Proposal.md` in this folder: **gitignored, local only** (read sections 3-6 and 8 if you need detail).
 `README.md` is written as the finished product's README: no status notes or progress text there, and it must not point to this
 file. Keep it that way.
 
-## Where we stopped (2026-12-21)
-Everything is committed; pushed up to `d54c4dd` with CI passing. **Ask before any further push.** 168 backend tests.
+## Where we stopped (2026-12-22, end of session)
+Everything is committed and pushed; the code was last changed before `0265be5`, where CI passed. **Ask before any
+push.** 171 backend tests. The database container is stopped.
 
-**Done on 12-21**
-- OpenAI retired `gpt-5-nano` and `gpt-5-mini`; all chat tasks now use `gpt-6-luna` (`config.py`, `.env`, `usage.py`).
+**Done on 12-21 and 12-22**
+- OpenAI retired `gpt-5-nano` and `gpt-5-mini`; all chat tasks now use `gpt-6-luna`.
 - Eligibility: experience is "Met" only if marked general; marking lines are never judged; EPADS and ATL need the quoted
-  words to name them; turnover is combined as the tender says (each year, average, total, any year).
-- All 76 tenders with criteria re-read with `EXTRACT_V5` into `eval/results/` (stored extractions in the database are
-  still from the retired model).
+  words to name them; turnover is combined as the tender says. `add_registrations` adds EPADS or ATL requirements the
+  model left out.
+- All 76 tenders with criteria re-read with `EXTRACT_V5` into `eval/results/`. Extractions stored in the database are
+  still from the retired model.
+- Q&A rewords each question before keyword search (`qa.search_words`, `REWRITE_V1`, `QA_REWRITE`, about 2.5 s extra).
+  Documents of 8,000 characters or less are sent whole (`qa.WHOLE_DOCUMENT_CHARS`).
+- READMEs brought up to date.
 
-**Current figures** (details and caveats in `METRICS.md`; mostly labelled by Claude, not spot-checked)
+**Current figures** (details and caveats in `METRICS.md`; labelled by Claude, not spot-checked)
 
 | Metric | Value |
 |---|---|
 | Field accuracy, clear / harder values | 106 of 107 / 100 of 107 |
-| Wrong "Met" verdicts | 0 of 1,206 (93% ATL or EPADS); was 30% |
-| Q&A groundedness / hallucination / correct | 57 of 58 / 1 of 64 / 46 of 49 |
-| Schema-valid on first reply | 76 of 76 |
+| Citations on the cited page (9 gold tenders) | 99% |
 | Gold criteria precision / recall (9 tenders) | 0.75 / 0.90 |
-| Retrieval Recall@5, keyword / hybrid / vector | 0.84 / 0.88 / 0.78 |
-| Extraction time, median / max | 22 s / 40 s (target p95 8 s) |
+| Retrieval Recall@5, 100 questions, keyword + rewording (app) | 0.87 (0.63 without) |
+| Same, vector / hybrid, both with rewording | 0.86 / 0.85 |
+| Q&A on the 100 questions: correct / groundedness | 96 of 100 / 109 of 109 claims |
+| Q&A on the earlier 64: hallucination | 1 of 64 |
+| Wrong "Met" verdicts | 0 of 1,206 (93% ATL or EPADS); was 30% |
+| Schema-valid on first reply | 76 of 76 |
+| Extraction time, median / max | 22 s / 40 s |
 
-**Later on 12-21 and 12-22 (committed, not pushed)**
-- `add_registrations` in `extraction.py` adds EPADS or ATL requirements the model left out (169 tests pass). Saved
-  extractions: "Met" 1,206 -> 1,332, all supported.
-- 100 new retrieval questions (`eval/qa_pairs_100.json`, 22 unused tenders): Recall@5 keyword 0.63, vector 0.67, hybrid
-  0.62. **Much worse than the 0.84 on the earlier 32**; quote 0.63. Retrieval is now the weakest area. Keep this set held
-  out: tune on other questions.
-
-- Question rewording added to Q&A (`qa.search_words`, `REWRITE_V1`, `QA_REWRITE`): Recall@5 on the 100 questions 0.63 ->
-  0.87, answer in the 8 passages 0.65 -> 0.90; 170 tests pass.
-- Q&A on the 100 questions, rewording on: 96 answered, all judged correct and supported; 4 refused (171 tests pass).
-  Documents of 8,000 characters or less are now sent whole (`qa.WHOLE_DOCUMENT_CHARS`). A long page in a longer
-  document is still trimmed to its 2 best chunks. Logged spend about $0.77.
+**Keep in mind**
+- The 100 questions are no longer fully held out: rewording and the short-document fix came from their failures. Tune on
+  `eval/qa_pairs_practice.json`; write new questions for a fresh test. All 100 are answerable.
+- `eval-retrieval` does not apply rewording. The 100-question rewording figures came from one-off scripts and saved
+  rewrites in a temporary folder, so a rerun will differ slightly.
+- The user asked whether a resume text was accurate. Not true of this project: Docling or OCR, CD (CI only), an
+  "agent", or the 0.87 coming from pgvector or hybrid search.
 
 **Open work**
-1. **Missed requirements are not measured** (the main open risk): read a few tenders in full and compare. Tender 64 lost
-   an EPADS requirement and 192 an ATL one; tender 67's bid security was missed.
-2. Extraction speed: **dropped** (user, 12-21: keep accuracy, ignore the 8 s target; do not trade accuracy for speed). In 76 calls latency follows output tokens (r = 0.92): about 31k in, 3.6k out of which 1.4k
-   reasoning. Untested ideas: `OPENAI_EFFORT_EXTRACT=low` (hurt badly on the old model), two parallel calls, shorter output.
-3. **User:** fill `eval/results/field_spotcheck_2026-12-21.csv`.
-4. `scoring` was never set and `general_experience` twice, so those two flags are unproven.
-5. QLoRA classifier: not started; keyword rules already score 0.92 macro-F1 on the test pairs.
-6. Testing plan below (ask before ingestion). Its sample-cost figures assume the old model.
-7. No command scores saved extractions or wrong "Met" verdicts; `reextract` overwrites stored ones.
+1. **Missed requirements are not fully measured** (the main open risk): read a few tenders in full and compare. A text
+   search found the missed EPADS and ATL ones; tender 67's bid security was missed.
+2. **User:** fill `eval/results/field_spotcheck_2026-12-21.csv`, and check a sample (about 20 each) of the Q&A answers and
+   "Met" verdicts before quoting them.
+3. A long page in a longer document is still trimmed to its 2 best chunks. 3 of the 4 refusals were the search sending
+   the wrong pages.
+4. Q&A has not been measured on unanswerable questions since rewording.
+5. The UI has not been checked in a browser this session.
+6. QLoRA classifier: not started; keyword rules already score 0.92 macro-F1 on the test pairs.
+7. `scoring` was never set and `general_experience` twice, so those two flags are unproven.
+8. Testing plan below (ask before ingestion). Its sample-cost figures assume the old model.
+9. No command scores saved extractions or wrong "Met" verdicts; `reextract` overwrites stored ones.
+10. Extraction speed: **dropped** (user: keep accuracy, ignore the 8 s target).
 
-Logged OpenAI spend $0.70, about $1.20 with the pre-logging estimate, of $1.50.
+Logged OpenAI spend $0.79, about $1.29 with the pre-logging estimate, of $1.50.
 
 The user's wanted figures (2026-12-03): field accuracy 90%, Recall@5 0.86, groundedness 94%, wrong "eligible" verdicts
 3.67%, QLoRA classifier macro-F1 0.85. They are targets, not results: report only measured numbers.
