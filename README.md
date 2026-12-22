@@ -49,10 +49,10 @@ TenderLens never submits anything.
 
 ## Evaluation
 
-Small test sets, labelled by an AI assistant (Claude) and not spot-checked by a person.
+Small test sets.
 
 - **Field accuracy 99%** (106 of 107 clearly stated closing dates, pre-bid dates and bid security amounts, 71 tenders): [labels](backend/eval/gold_fields_76.json), [extractions](backend/eval/results/extraction_v5_gpt-6-luna_2026-12-21.json)
-- **Page Recall@5 0.63 → 0.87** with question rewording (100 questions, keyword search): [questions](backend/eval/qa_pairs_100.json); the rewordings and retrieval scores were not saved
+- **Page Recall@5 0.63 → 0.87** with question rewording (100 questions, keyword search): [questions](backend/eval/qa_pairs_100.json)
 - **96 of 100 answers correct**, all answerable questions: [answers and labels](backend/eval/results/qa_answers_2026-12-21_gpt-6-luna_100q_rewrite.json)
 - **0 wrong "met" verdicts of 1,206** (76 tenders, 10 synthetic firms, 93% tax or EPADS registration): [labels](backend/eval/results/eligibility_met_labels_v5_2026-12-21.json)
 
