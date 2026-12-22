@@ -86,7 +86,7 @@ the LLM**; weak evidence becomes "Needs review".
 - **Cheapest model that does the job** (user requirement, 2026-12-03): where model choice does not change results, use the
   cheapest possible model, and show it by measuring on the task's eval set. All chat tasks use `gpt-6-luna`; document
   reading and similar work have no eval set.
-- The user wants metrics tracked in a Markdown file in the repo (`METRICS.md`), **not in Claude Docs**.
+- The user wants metrics tracked in a Markdown file (`METRICS.md`, kept local and gitignored), **not in Claude Docs**.
 - Scrape only public PPRA pages, politely.
 
 ## Status at a glance
